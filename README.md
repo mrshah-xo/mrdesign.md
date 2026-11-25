@@ -88,6 +88,15 @@ flowchart LR
 | 6 | Design system | Tokens (palette scale, typography, radius, shadows, buttons), `DESIGN.md`, live preview, visual and spec editing |
 | 7 | Export | Full package as a `.zip` |
 
+### Refine passes (Unslop + Pro UI)
+
+Step 6 adds two one-click design reviews over the finished system, each producing a Before / After / Why changelog that is saved into `DESIGN.md`:
+
+- **Unslop pass** - audits the design for the AI-slop tells (RGB glow edges, gradient hero washes, saturated AI-purple primaries, emoji labels, ALL-CAPS shouting, hype wording like "seamless" or "unleash"), replaces them with brand-derived, quiet choices, and rewrites the preview copy in the brand voice when AI credentials are available. Works keyless - the deterministic rules always apply.
+- **Pro UI pass** - applies the professional interaction-craft spec: `-0.02em` display tracking, comfortable body leading, ordered radius scale, soft layered shadows, and a full motion & interaction spec section (easing tokens, duration table, press states, popover origins, reduced-motion policy, tabular numerals).
+
+Both passes are codified from the bundled agent skills (see [Agent skills](#agent-skills)) - unslop by Damir Sokolovsky and the pro-ui craft from Emil Kowalski's design-engineering work.
+
 ### What the export contains
 
 ```text

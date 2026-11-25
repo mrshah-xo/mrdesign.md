@@ -12,10 +12,13 @@ import type {
   DesignTokens,
   ProjectDetail,
   ProjectSummary,
+  RefineMode,
+  RefineResult,
   ResearchSections,
   ResearchSource,
   ThemeVariant,
 } from '@/lib/types'
+import { RefineChangelog } from '@/components/wizard/refine-changelog'
 
 import { Header } from '@/components/wizard/header'
 import { Footer } from '@/components/wizard/footer'
@@ -120,6 +123,11 @@ export function WizardShell() {
   const [savingEdits, setSavingEdits] = useState(false)
   const [generating, setGenerating] = useState(false)
   const [savingDesign, setSavingDesign] = useState(false)
+  // Refine passes (unslop / pro-ui) over the existing design.
+  const [refining, setRefining] = useState(false)
+  // Changelog of the last completed refine pass (dialog state lives here so
+  // it survives the DesignStep remount that follows a design replacement).
+  const [refineResult, setRefineResult] = useState<{ mode: RefineMode; changes: RefineResult['changes'] } | null>(null)
   // Live pipeline progress (what the AI is actually doing), tracked per job.
   const [researchLive, setResearchLive] = useState<LiveProgress | null>(null)
   const [designLive, setDesignLive] = useState<LiveProgress | null>(null)
@@ -405,6 +413,39 @@ export function WizardShell() {
     [project, refresh]
   )
 
+  // ---------------- Step 6: refine passes (unslop / pro-ui) ----------------
+  const runRefine = useCallback(
+    async (mode: RefineMode): Promise<RefineResult | null> => {
+      if (!project) return null
+      const id = project.id
+      setRefining(true)
+      setDesignLive(null)
+      try {
+        const result = await api.refineDesign(id, mode, trackProgress(setDesignLive))
+        setProject((p) => (p && p.id === id ? { ...p, design: result.design } : p))
+        setDesignNonce((n) => n + 1)
+        await refresh(id)
+        const label = mode === 'unslop' ? 'Unslop pass complete' : 'Pro UI pass complete'
+        if (result.changes.length === 0) {
+          toast.success(`${label} - nothing needed fixing`)
+        } else {
+          toast.success(`${label} - ${result.changes.length} change${result.changes.length === 1 ? '' : 's'}`)
+          setRefineResult({ mode: result.mode, changes: result.changes })
+        }
+        return result
+      } catch (err) {
+        toast.error(mode === 'unslop' ? 'Unslop pass failed' : 'Pro UI pass failed', {
+          description: errMsg(err),
+        })
+        return null
+      } finally {
+        setRefining(false)
+        setDesignLive(null)
+      }
+    },
+    [project, refresh]
+  )
+
   // ---------------- Project navigation ----------------
   const openProject = useCallback(
     async (id: string) => {
@@ -531,12 +572,14 @@ export function WizardShell() {
             project={project}
             saving={savingDesign}
             generating={generating}
+            refining={refining}
             designLive={designLive}
             themesLive={themesLive}
             onSaveTokens={saveDesignTokens}
             onSaveMarkdown={saveDesignMarkdown}
             onRegenerate={() => generateDesign(false)}
             onGenerateThemes={generateThemes}
+            onRefine={runRefine}
           />
         )
       case 7:
@@ -616,6 +659,8 @@ export function WizardShell() {
       </main>
 
       <Footer />
+
+      <RefineChangelog result={refineResult} onDismiss={() => setRefineResult(null)} />
     </div>
   )
 }

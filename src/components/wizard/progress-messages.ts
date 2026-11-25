@@ -19,3 +19,10 @@ export const DESIGN_MESSAGES = [
   'Building color system…',
   'Writing your DESIGN.md…',
 ]
+
+export const REFINE_MESSAGES = [
+  'Auditing the design for slop tells…',
+  'Checking chrome, color and copy…',
+  'Applying the interaction craft spec…',
+  'Saving the audit into DESIGN.md…',
+]

@@ -22,7 +22,7 @@
 
 import { db } from '@/lib/db';
 
-export type JobKind = 'analyze' | 'research' | 'design' | 'themes';
+export type JobKind = 'analyze' | 'research' | 'design' | 'themes' | 'refine';
 export type JobStatus = 'running' | 'done' | 'error';
 
 export interface JobRecord {

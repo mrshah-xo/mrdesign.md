@@ -7,6 +7,7 @@ import {
   Check,
   Copy,
   Download,
+  Eraser,
   Eye,
   FileText,
   Loader2,
@@ -15,6 +16,7 @@ import {
   Save,
   SlidersHorizontal,
   Sparkles,
+  Wand2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -47,7 +49,7 @@ import { STYLE_FEATURES, isFeatureOn, toggleStyleFeature, activeFeaturePreset, t
 import { Switch } from '@/components/ui/switch'
 import { DesignGenerating, type LiveProgress } from '@/components/wizard/design-generating'
 import { InlineProgress } from '@/components/wizard/inline-progress'
-import { DESIGN_MESSAGES } from '@/components/wizard/progress-messages'
+import { DESIGN_MESSAGES, REFINE_MESSAGES } from '@/components/wizard/progress-messages'
 import { copyToClipboard, downloadText } from '@/lib/client/api'
 import {
   FONT_OPTIONS,
@@ -55,6 +57,8 @@ import {
   type ColorToken,
   type DesignTokens,
   type ProjectDetail,
+  type RefineMode,
+  type RefineResult,
   type ThemeVariant,
 } from '@/lib/types'
 
@@ -62,6 +66,8 @@ interface DesignStepProps {
   project: ProjectDetail
   saving: boolean
   generating: boolean
+  /** True while an unslop / pro-ui refine pass runs. */
+  refining: boolean
   /** Live pipeline steps while the design generates. */
   designLive: LiveProgress | null
   /** Live pipeline steps while AI theme suggestions generate. */
@@ -70,6 +76,8 @@ interface DesignStepProps {
   onSaveMarkdown: (markdown: string) => Promise<void>
   onRegenerate: () => Promise<void>
   onGenerateThemes: () => Promise<ThemeVariant[]>
+  /** Run a refine pass; resolves with the changelog (null on failure). */
+  onRefine: (mode: RefineMode) => Promise<RefineResult | null>
 }
 
 const COLOR_ROLES = Object.keys(FALLBACK_HEX) as ColorRole[]
@@ -112,12 +120,14 @@ export function DesignStep({
   project,
   saving,
   generating,
+  refining,
   designLive,
   themesLive,
   onSaveTokens,
   onSaveMarkdown,
   onRegenerate,
   onGenerateThemes,
+  onRefine,
 }: DesignStepProps) {
   const serverDesign = project.design
 
@@ -145,6 +155,19 @@ export function DesignStep({
     return (
       <div className="rounded-lg border border-border bg-card shadow-sm">
         <DesignGenerating messages={DESIGN_MESSAGES} live={designLive} subtext="Takes 45-90 seconds." />
+      </div>
+    )
+  }
+
+  // ---------- Refine pass in progress ----------
+  if (refining) {
+    return (
+      <div className="rounded-lg border border-border bg-card shadow-sm">
+        <DesignGenerating
+          messages={REFINE_MESSAGES}
+          live={designLive}
+          subtext="Mostly instant - the copy voice pass is the only AI step."
+        />
       </div>
     )
   }
@@ -301,6 +324,10 @@ export function DesignStep({
     toast.info('Reverted to the last saved design')
   }
 
+  const handleRefine = (mode: RefineMode) => {
+    void onRefine(mode)
+  }
+
   return (
     <Tabs defaultValue="preview" className="gap-4">
       <TabsList className="h-auto w-full flex-wrap sm:w-auto">
@@ -320,6 +347,38 @@ export function DesignStep({
 
       {/* ---------------- Live preview ---------------- */}
       <TabsContent value="preview" className="mt-2 space-y-3">
+        {/* Refine passes - unslop + pro UI design reviews over the whole system */}
+        <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-50">Refine passes</h3>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                One-click design reviews over the whole system - what changed and why, saved into DESIGN.md.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={saving || generating || themesLoading}
+                onClick={() => handleRefine('unslop')}
+              >
+                <Eraser className="size-3.5" />
+                Unslop pass
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={saving || generating || themesLoading}
+                onClick={() => handleRefine('pro_ui')}
+              >
+                <Wand2 className="size-3.5" />
+                Pro UI pass
+              </Button>
+            </div>
+          </div>
+        </div>
+
         {/* AI theme directions - switch themes live, apply the best outcome */}
         <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
           <div className="mb-3 flex flex-wrap items-start justify-between gap-2">

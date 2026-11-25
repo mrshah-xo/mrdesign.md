@@ -13,6 +13,8 @@ import type {
   JobInfo,
   ProjectDetail,
   ProjectSummary,
+  RefineMode,
+  RefineResult,
   ResearchData,
   ResearchSections,
   ResearchSource,
@@ -161,8 +163,19 @@ async function runJob<T>(
   extract: (data: { job: JobInfo } & Record<string, unknown>) => T,
   startedLabel: string,
   onProgress?: (step: string) => void,
+  /** Optional JSON body sent with the POST that starts the job. */
+  body?: unknown,
 ): Promise<T> {
-  const start = await request<{ job: JobInfo }>(startUrl, { method: 'POST' })
+  const start = await request<{ job: JobInfo }>(
+    startUrl,
+    body === undefined
+      ? { method: 'POST' }
+      : {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+  )
   const jobId = start.job?.id
   if (!jobId) throw new Error(`${startedLabel}: no job id returned`)
 
@@ -300,6 +313,28 @@ export const api = {
       `/api/projects/${encodeURIComponent(id)}/design/themes`,
     )
     return data.themes ?? []
+  },
+
+  /** Refine pass over an existing design: unslop audit or pro-ui interaction spec. */
+  refineDesign(
+    id: string,
+    mode: RefineMode,
+    onProgress?: (step: string) => void
+  ): Promise<RefineResult> {
+    const base = `/api/projects/${encodeURIComponent(id)}/refine`
+    return runJob<RefineResult>(
+      base,
+      (jobId) => `${base}?jobId=${encodeURIComponent(jobId)}`,
+      (data) =>
+        ({
+          mode: (data.mode as RefineMode) ?? mode,
+          design: data.design as RefineResult['design'],
+          changes: (data.changes as RefineResult['changes']) ?? [],
+        }) satisfies RefineResult,
+      mode === 'unslop' ? 'Unslop pass' : 'Pro UI pass',
+      onProgress,
+      { mode },
+    )
   },
 
   async fetchExportJson(id: string): Promise<ExportJson> {

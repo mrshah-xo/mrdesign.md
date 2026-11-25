@@ -87,6 +87,9 @@ model DesignSpec {
   matchScore   Int
   // JSON: { verdict, issues: [{severity,title,detail}], suggestions: [{title,detail}] }
   logoFeedback String
+  // JSON: [{ area, before, after, why }] - changelog from the last refine pass
+  // (unslop / pro-ui). Null when the design has never been refined.
+  changes      String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }

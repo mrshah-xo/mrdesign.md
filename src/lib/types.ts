@@ -360,8 +360,28 @@ export interface ApiEnvelope<T> {
 export const ZAI_KEY_URL = 'https://z.ai/manage-apikey/apikey-list';
 
 // Async generation job (started via POST, polled via GET?jobId=...)
-export type JobKind = 'analyze' | 'research' | 'design' | 'themes';
+export type JobKind = 'analyze' | 'research' | 'design' | 'themes' | 'refine';
 export type JobStatus = 'running' | 'done' | 'error';
+
+// ---------- Refine passes (Unslop / Pro UI) ----------
+/** Which refine pass to run on an existing design system. */
+export type RefineMode = 'unslop' | 'pro_ui';
+
+/** One Before/After/Why row from a refine pass (the design-review protocol). */
+export interface RefineChange {
+  /** Which part of the design changed: 'Style' | 'Color' | 'Copy' | 'Type' | 'Motion' | 'Shape' | 'Depth'. */
+  area: string;
+  before: string;
+  after: string;
+  why: string;
+}
+
+/** Result of a refine pipeline: the updated design plus its changelog. */
+export interface RefineResult {
+  mode: RefineMode;
+  design: DesignData;
+  changes: RefineChange[];
+}
 
 export interface JobInfo {
   id: string;
