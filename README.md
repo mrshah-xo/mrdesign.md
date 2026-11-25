@@ -273,6 +273,17 @@ On serverless there is no credentials file, so the AI variables must be set in t
 
 Secrets are never committed. `.env` and `.ai-credentials.json` are git-ignored; use `.env.example` as the template and keep real credentials in your host's environment settings. Visitor keys live only in the visitor's browser.
 
+## Agent skills
+
+The repository bundles two AI-agent skills in `.claude/skills/`, so any coding agent working in this repo shares the same design standards:
+
+| Skill | What it does | Source |
+| --- | --- | --- |
+| **unslop** | Audits AI-looking screens (purple gradients, glows, emoji labels, uneven spacing), sets a direction from the product and fixes spacing, color, icons, copy, type, layout, details, visuals and motion in that order. | [heydamir/unslop](https://github.com/heydamir/unslop) — CC BY 4.0, verbatim copy with credit kept |
+| **pro-ui** | Everyday design-engineering craft: animation decision framework, easings and durations, press states, popover/tooltip behavior, gesture details, reduced-motion and performance rules, and a Before/After/Why review protocol — adapted to the Next.js 16 + Tailwind 4 + shadcn/ui stack. | Synthesized from [emilkowalski/skills](https://github.com/emilkowalski/skills), [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills), [benjitaylor/skills](https://github.com/benjitaylor/skills) and [oil-oil/oil-ui](https://github.com/oil-oil/oil-ui) — all MIT, see its `NOTICE.md` |
+
+Use **unslop** when a screen looks AI-generated and needs a full de-slop pass; follow **pro-ui** for component, animation and review work. Claude Code discovers both automatically; other agents can read the `SKILL.md` files directly (see [`AGENTS.md`](AGENTS.md)).
+
 ## Contributing
 
 Issues and pull requests are welcome. For larger changes, please open an issue first to discuss the approach.
