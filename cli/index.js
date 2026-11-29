@@ -20,7 +20,17 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { basename, extname, resolve, dirname, join } from 'node:path';
 
-const VERSION = '0.3.0';
+// The CLI version mirrors cli/package.json (single source of truth).
+// readFileSync at module load works for the installed package and a clone;
+// the curl-pipe path (`... | node -`) has no package.json next to stdin,
+// so it falls back to a literal - kept in sync with the npm release.
+const VERSION = (() => {
+  try {
+    return JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
+  } catch {
+    return '1.0.0';
+  }
+})();
 const DEFAULT_SERVER = 'https://ltd-xo.vercel.app';
 const CONFIG_FILE = '.mrdesign.json';
 const AGENTS_MARK_START = '<!-- mrdesign:start -->';
