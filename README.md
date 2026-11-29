@@ -171,6 +171,11 @@ Requires Node 18+. Pick one:
 # the one-liner (no npm needed)
 curl -fsSL https://raw.githubusercontent.com/mrshah-xo/mrdesign.md/main/cli/install.sh | sh
 
+# or as an npm package from GitHub Packages (needs any github token with read:packages)
+npm config set @mrshah-xo:registry https://npm.pkg.github.com
+npm config set //npm.pkg.github.com/:_authToken YOUR_GITHUB_TOKEN
+npm install -g @mrshah-xo/mrdesign
+
 # or run it straight from the web without installing
 curl -fsSL https://raw.githubusercontent.com/mrshah-xo/mrdesign.md/main/cli/index.js | node - --help
 

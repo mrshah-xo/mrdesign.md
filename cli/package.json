@@ -1,6 +1,6 @@
 {
-  "name": "mrdesign",
-  "version": "0.3.0",
+  "name": "@mrshah-xo/mrdesign",
+  "version": "1.0.0",
   "description": "Run the MrDesign.md pipeline from any agent - a logo and one line about your app in, a complete design system out.",
   "license": "MIT",
   "author": "Ayush Shah",
@@ -30,6 +30,9 @@
     "type": "git",
     "url": "git+https://github.com/mrshah-xo/mrdesign.md.git",
     "directory": "cli"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
   },
   "homepage": "https://github.com/mrshah-xo/mrdesign.md#cli",
   "bugs": "https://github.com/mrshah-xo/mrdesign.md/issues"
