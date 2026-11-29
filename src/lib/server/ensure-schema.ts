@@ -47,6 +47,7 @@ const DDL: string[] = [
     "audienceGuess" TEXT NOT NULL,
     "trustSignals" TEXT NOT NULL,
     "description" TEXT NOT NULL,
+    "backgroundSuggestion" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "LogoAnalysis_projectId_key" UNIQUE ("projectId")
   )`,
@@ -81,6 +82,7 @@ const DDL: string[] = [
     "markdown" TEXT NOT NULL,
     "matchScore" INTEGER NOT NULL,
     "logoFeedback" TEXT NOT NULL,
+    "changes" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "DesignSpec_projectId_key" UNIQUE ("projectId")
@@ -122,6 +124,16 @@ const COLUMN_MIGRATIONS: Array<{ table: string; column: string; ddl: string }> =
     // Nullable TEXT, matching `String?` in schema.prisma. Valid DDL on
     // both SQLite and Postgres.
     ddl: `ALTER TABLE "LogoAnalysis" ADD COLUMN "backgroundSuggestion" TEXT`,
+  },
+  {
+    table: 'DesignSpec',
+    column: 'changes',
+    // Nullable TEXT, matching `String?` - the unslop / pro-ui refine-pass
+    // changelog. Databases created before the refine-passes commit kept
+    // the old shape and every project open 500-ed with P2022 ("The
+    // column `DesignSpec.changes` does not exist in the current
+    // database").
+    ddl: `ALTER TABLE "DesignSpec" ADD COLUMN "changes" TEXT`,
   },
 ];
 
