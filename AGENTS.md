@@ -18,3 +18,7 @@ This repository bundles two AI-agent skills in `.claude/skills/`:
 - **Claude Code**: the skills are auto-discovered from `.claude/skills/` in this repo.
 - **Codex and other agents**: copy or symlink the skill folders into your host's skill directory (for example `.agents/skills/`), or read the `SKILL.md` files directly - they are host-neutral markdown.
 - Platform runtime skills (the git-ignored `skills/` directory) are managed separately and are unrelated to these project skills.
+
+## Repository layout notes
+
+- `cli/` - the zero-dependency `mrdesign` command line that drives the app's REST pipeline (logo + product blurb in, design system out). Its own docs live in `cli/README.md`; user-facing install instructions in the root `README.md` under "CLI". Pure Node, no build step - keep `cli/index.js` self-contained.

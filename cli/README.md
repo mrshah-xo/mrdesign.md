@@ -1,0 +1,69 @@
+# mrdesign CLI
+
+Run the whole [MrDesign.md](https://github.com/mrshah-xo/mrdesign.md) pipeline from a terminal — built for AI agents (Claude Code, Cursor, Codex, any assistant that can run commands). A logo plus one line about the product goes in; palette, typography, tokens and `DESIGN.md` come out.
+
+Zero dependencies. Node 18+.
+
+## Install
+
+```bash
+# the one-liner (no npm needed)
+curl -fsSL https://raw.githubusercontent.com/mrshah-xo/mrdesign.md/main/cli/install.sh | sh
+
+# or run it straight from the web without installing
+curl -fsSL https://raw.githubusercontent.com/mrshah-xo/mrdesign.md/main/cli/index.js | node - --help
+
+# or from a clone
+git clone https://github.com/mrshah-xo/mrdesign.md.git
+cd mrdesign.md/cli && npm i -g .
+```
+
+## The agent workflow
+
+Paste your logo and a line about the product into your agent, and ask it to run:
+
+```bash
+mrdesign generate --logo ./logo.png --about "LedgerMate - invoicing and expense tracking for solo freelancers"
+```
+
+One command drives every stage: upload → logo analysis → audience → research → research approval → design generation, then writes the result to disk:
+
+```text
+mrdesign-out/ledgermate/
+├── DESIGN.md       the agent-ready design spec
+├── tokens.json     structured design tokens
+├── metadata.json   project, audience, analysis, match score
+├── logo.*          the original logo
+└── brand-sheet.svg palette and type samples
+```
+
+For a richer brief, have your agent fill the template from `mrdesign brief` (a `<<<MRDESIGN_BRIEF>>>` block), save the reply to a file, and run `mrdesign generate --logo ./logo.png --brief reply.txt`.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `mrdesign generate --logo <file\|url> --about "<text>"` | Full pipeline in one command |
+| `mrdesign generate --resume <id> ...` | Continue an interrupted run |
+| `mrdesign status <id>` | What stage a project is at |
+| `mrdesign refine <id> <unslop\|pro_ui>` | One-click design review passes (Before/After/Why) |
+| `mrdesign export <id> [--zip] [--out dir]` | Write the export package to disk |
+| `mrdesign projects` | List projects on the server |
+| `mrdesign brief` | Print the agent brief template |
+| `mrdesign parse [--file f]` | Parse a brief block to JSON (offline) |
+| `mrdesign init [--server url]` | Write the AGENTS.md section + `.mrdesign.json` so agents discover the flow |
+
+## Configuration
+
+| Precedence | Source |
+| --- | --- |
+| 1 | Flags `--server`, `--key` |
+| 2 | Env `MRDESIGN_SERVER`, `MRDESIGN_KEY` (or `ZAI_API_KEY`) |
+| 3 | `.mrdesign.json` in the working directory (written by `mrdesign init`) |
+| 4 | Default: the public live app |
+
+On public servers the AI stages are **bring-your-own-key**: grab a free key at [z.ai](https://z.ai/manage-apikey/apikey-list) and pass it with `--key` — it is sent per request and never stored.
+
+## Docs
+
+Full documentation: [github.com/mrshah-xo/mrdesign.md#cli](https://github.com/mrshah-xo/mrdesign.md#cli)

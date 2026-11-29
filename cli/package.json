@@ -1,0 +1,36 @@
+{
+  "name": "mrdesign",
+  "version": "0.3.0",
+  "description": "Run the MrDesign.md pipeline from any agent - a logo and one line about your app in, a complete design system out.",
+  "license": "MIT",
+  "author": "Ayush Shah",
+  "type": "module",
+  "bin": {
+    "mrdesign": "index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "keywords": [
+    "design",
+    "design-system",
+    "tokens",
+    "ai",
+    "cli",
+    "agents",
+    "claude",
+    "cursor",
+    "codex"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mrshah-xo/mrdesign.md.git",
+    "directory": "cli"
+  },
+  "homepage": "https://github.com/mrshah-xo/mrdesign.md#cli",
+  "bugs": "https://github.com/mrshah-xo/mrdesign.md/issues"
+}

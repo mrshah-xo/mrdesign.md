@@ -20,7 +20,7 @@
 ![PRs welcome](https://img.shields.io/badge/PRs-welcome-3fb950?style=flat)
 ![License](https://img.shields.io/github/license/mrshah-xo/mrdesign.md?style=flat&logo=github&color=383838)
  
-[Why](#why-mrdesignmd) · [Screenshots](#screenshots) · [Pipeline](#pipeline) · [Getting started](#getting-started) · [Deployment](#deployment) · [API](#api) · [Troubleshooting](#troubleshooting)
+[Why](#why-mrdesignmd) · [Screenshots](#screenshots) · [Pipeline](#pipeline) · [Getting started](#getting-started) · [CLI](#cli) · [Deployment](#deployment) · [API](#api) · [Troubleshooting](#troubleshooting)
 
 <img src="docs/screenshots/Dashboard" alt="MrDesign.md design system with live preview — dark variant generated for a fintech logo" width="920" />
 
@@ -48,6 +48,7 @@ Most design systems begin with a blank page and a guess at a color palette. MrDe
 - **Visual and spec editing.** Adjust tokens in a visual editor or edit the `DESIGN.md` spec directly — both stay in sync.
 - **Bring-your-own-key.** On public deployments every visitor uses their own AI key, stored only in their browser. Strangers never spend your credits.
 - **Works without an AI key.** The "Want a prompt?" flows generate a copy-paste prompt block; an external assistant fills it in and you paste the result back.
+- **Runs from any agent.** The bundled `mrdesign` CLI drives the whole pipeline from a terminal — paste a logo and a one-liner into any agent and it does the rest (see [CLI](#cli)).
 
 ---
 
@@ -155,6 +156,95 @@ The file can also point at a mounted secret — `{ "credentialsFile": "/run/secr
 > No AI key at all? The app still works end-to-end for free: the "Want a prompt?"
 > flows on the brief and research steps generate a copy-paste prompt block, an
 > external assistant fills it in, and you paste the result back.
+
+---
+
+## CLI
+
+`mrdesign` is a zero-dependency command line that runs the entire pipeline for you — built for AI agents. Paste your logo and a line about your product into any agent (Claude Code, Cursor, Codex, ...), and the agent turns them into a complete design system from the terminal. No browser needed.
+
+### Install
+
+Requires Node 18+. Pick one:
+
+```bash
+# the one-liner (no npm needed)
+curl -fsSL https://raw.githubusercontent.com/mrshah-xo/mrdesign.md/main/cli/install.sh | sh
+
+# or run it straight from the web without installing
+curl -fsSL https://raw.githubusercontent.com/mrshah-xo/mrdesign.md/main/cli/index.js | node - --help
+
+# or from a clone
+git clone https://github.com/mrshah-xo/mrdesign.md.git
+cd mrdesign.md/cli && npm i -g .
+```
+
+### The agent workflow
+
+Tell your agent where the logo is and what the app does. One command drives every stage — upload, logo analysis, audience, research (web), research approval, design generation:
+
+```bash
+mrdesign generate --logo ./logo.png --about "LedgerMate - invoicing and expense tracking for solo freelancers"
+```
+
+```text
+==> composing the brief - LedgerMate
+    Invoicing and expense tracking built for solo freelancers.
+    category fintech / platform web / monetization subscription / trust critical
+==> uploading the logo (logo.png, 34 KB)
+==> analyzing the logo (palette extraction + vision pass)
+    palette: #134E4A  #5EEAD4  #F1F5F9
+==> researching the domain (web search + synthesis)
+==> approving the research (the agent review gate)
+==> generating the design system (tokens + DESIGN.md)
+==> done - design system written to mrdesign-out/ledgermate
+```
+
+Everything lands on disk, ready for the agent to keep building with:
+
+```text
+mrdesign-out/ledgermate/
+├── DESIGN.md       the agent-ready design spec
+├── tokens.json     structured design tokens
+├── metadata.json   project, audience, analysis, match score
+├── logo.*          the original logo
+└── brand-sheet.svg palette and type samples
+```
+
+For a richer brief, have your agent fill the template from `mrdesign brief` (a `<<<MRDESIGN_BRIEF>>>` block), save the reply to a file, and run:
+
+```bash
+mrdesign generate --logo ./logo.png --brief agent-reply.txt --refine unslop
+```
+
+### Commands
+
+| Command | Purpose |
+| --- | --- |
+| `mrdesign generate --logo <file\|url> --about "<text>"` | Full pipeline in one command |
+| `mrdesign generate --resume <id> ...` | Continue an interrupted run |
+| `mrdesign status <id>` | What stage a project is at |
+| `mrdesign refine <id> <unslop\|pro_ui>` | One-click design review passes (Before/After/Why) |
+| `mrdesign export <id> [--zip] [--out dir]` | Write the export package to disk |
+| `mrdesign projects` | List projects on the server |
+| `mrdesign brief` | Print the agent brief template |
+| `mrdesign parse [--file f]` | Parse a brief block to JSON (offline) |
+| `mrdesign init [--server url]` | Write the `AGENTS.md` section + `.mrdesign.json` so agents in that directory discover the flow |
+
+### Configuration
+
+| Precedence | Source |
+| --- | --- |
+| 1 | Flags `--server`, `--key` |
+| 2 | Env `MRDESIGN_SERVER`, `MRDESIGN_KEY` (or `ZAI_API_KEY`) |
+| 3 | `.mrdesign.json` in the working directory (written by `mrdesign init`) |
+| 4 | Default: the public live app |
+
+On public servers the AI stages are **bring-your-own-key**, same as the web app: grab a free key at [z.ai](https://z.ai/manage-apikey/apikey-list) and pass it with `--key`. The key is sent per request and never stored. Project creation and audience steps work without any key.
+
+### How it talks to the server
+
+The CLI is a thin, honest client over the public REST API (see [API](#api)) — the same endpoints the web app uses. If you prefer not to install anything, every step is a plain HTTP call; `mrdesign init` documents the exact sequence in your `AGENTS.md` so any agent can drive the pipeline with or without the CLI.
 
 ---
 
