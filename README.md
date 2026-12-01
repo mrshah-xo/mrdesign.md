@@ -45,6 +45,7 @@ Most design systems begin with a blank page and a guess at a color palette. MrDe
 - **Research with a review gate.** Generation never starts until you approve the research. Edit any section inline before approving.
 - **Logo fit report.** A match score, detected issues and suggestions — plus a ready-to-paste image-tool prompt for upgrading a logo that clashes with the domain.
 - **Live preview with style directions.** The generated tokens drive real components (hero, buttons, badges, forms) in light and dark variants, with optional style features like Liquid Glass, ambient finishes and cursor packs.
+- **Template library.** 84 prebuilt DESIGN.md systems from real brands, organized by category and "best for" (SaaS, e-commerce, user-focused products) — drop in a logo and the library scores every system against its palette so you start from a proven design instead of a blank canvas.
 - **Visual and spec editing.** Adjust tokens in a visual editor or edit the `DESIGN.md` spec directly — both stay in sync.
 - **Bring-your-own-key.** On public deployments every visitor uses their own AI key, stored only in their browser. Strangers never spend your credits.
 - **Works without an AI key.** The "Want a prompt?" flows generate a copy-paste prompt block; an external assistant fills it in and you paste the result back.

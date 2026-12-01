@@ -22,6 +22,7 @@ import type {
   ApiEnvelope,
 } from '@/lib/types'
 import type { ParsedBrief } from '@/lib/brief'
+import type { TemplateCategory, TemplateBestFor, TemplateMeta, TemplateStats } from '@/lib/templates'
 
 // ---------- Export JSON payload ----------
 export interface ExportJson {
@@ -339,6 +340,62 @@ export const api = {
 
   async fetchExportJson(id: string): Promise<ExportJson> {
     return request<ExportJson>(`/api/projects/${encodeURIComponent(id)}/export?format=json`)
+  },
+
+  // ---------- Template library ----------
+
+  async listTemplates(): Promise<{
+    categories: TemplateCategory[];
+    bestFor: Record<string, TemplateBestFor>;
+    templates: (TemplateMeta & TemplateStats)[];
+  }> {
+    return request('/api/templates')
+  },
+
+  /** Bookmark counter (the SAVE button). Returns the fresh counters. */
+  async saveTemplate(slug: string): Promise<TemplateStats> {
+    return request(`/api/templates/${encodeURIComponent(slug)}/save`, { method: 'POST' })
+  },
+
+  /** Direct DESIGN.md download through the counting route. */
+  downloadTemplateDesign(slug: string, name: string): void {
+    triggerDownload(
+      `/api/templates/${encodeURIComponent(slug)}/download`,
+      `${slugify(name)}.DESIGN.md`
+    )
+  },
+
+  /** Deterministic logo-driven recommendations (no AI call). */
+  async recommendTemplates(payload: {
+    palette: Array<{ hex: string; weight?: number }>;
+    styleTags: string[];
+    industry: string;
+    mood?: string;
+  }): Promise<{
+    recommendations: Array<{
+      template: TemplateMeta & TemplateStats;
+      score: number;
+      reasons: string[];
+    }>;
+  }> {
+    return request('/api/templates/recommend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+  },
+
+  /** "Start from a template": seed the project's design spec from a prebuilt system. */
+  async applyTemplate(id: string, slug: string): Promise<{ design: DesignData }> {
+    const data = await request<{ design: DesignData }>(
+      `/api/projects/${encodeURIComponent(id)}/design/template`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug }),
+      }
+    )
+    return data
   },
 
   async downloadZip(id: string, fallbackName?: string): Promise<void> {

@@ -11,6 +11,7 @@ import { LogoDropzone } from '@/components/steps/logo-dropzone'
 import { DesignGenerating } from '@/components/wizard/design-generating'
 import { BriefDialog } from '@/components/wizard/brief-dialog'
 import { VenomButton } from '@/components/wizard/venom-button'
+import { TemplatesSection } from '@/components/templates/template-gallery'
 import { ANALYSIS_MESSAGES } from '@/components/wizard/progress-messages'
 import type { AudienceData } from '@/lib/types'
 import { audiencePrefillFromBrief, type ParsedBrief } from '@/lib/brief'
@@ -167,6 +168,9 @@ export function Landing({ analyzing, onStart, onAudiencePrefill, audiencePrefill
           ))}
         </div>
       </section>
+
+      {/* Template library - prebuilt DESIGN.md systems by category */}
+      <TemplatesSection />
 
       <BriefDialog
         open={briefOpen}

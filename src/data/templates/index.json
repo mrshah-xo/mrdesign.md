@@ -1,0 +1,4356 @@
+{
+  "generatedAt": "2026-12-01T03:23:38.279Z",
+  "source": "VoltAgent/awesome-design-md (130k stars) - independent design-system analyses",
+  "categories": [
+    {
+      "id": "ai",
+      "label": "AI & LLM Platforms",
+      "count": 13
+    },
+    {
+      "id": "devtools",
+      "label": "Developer Tools & IDEs",
+      "count": 7
+    },
+    {
+      "id": "backend",
+      "label": "Backend, Database & DevOps",
+      "count": 9
+    },
+    {
+      "id": "saas",
+      "label": "Productivity & SaaS",
+      "count": 9
+    },
+    {
+      "id": "design",
+      "label": "Design & Creative Tools",
+      "count": 6
+    },
+    {
+      "id": "fintech",
+      "label": "Fintech & Crypto",
+      "count": 9
+    },
+    {
+      "id": "ecommerce",
+      "label": "E-commerce & Retail",
+      "count": 6
+    },
+    {
+      "id": "consumer",
+      "label": "Media & Consumer Tech",
+      "count": 16
+    },
+    {
+      "id": "automotive",
+      "label": "Automotive",
+      "count": 7
+    },
+    {
+      "id": "retro",
+      "label": "Retro Web · DESIGN.md Nostalgia",
+      "count": 2
+    }
+  ],
+  "bestFor": {
+    "SaaS & dashboards": {
+      "id": "saas",
+      "slugs": [
+        "linear.app",
+        "cal",
+        "notion",
+        "vercel",
+        "resend"
+      ]
+    },
+    "E-commerce": {
+      "id": "ecommerce",
+      "slugs": [
+        "nike",
+        "shopify",
+        "airbnb",
+        "starbucks"
+      ]
+    },
+    "User-focused products": {
+      "id": "consumer",
+      "slugs": [
+        "apple",
+        "spotify",
+        "oura",
+        "pinterest",
+        "uber"
+      ]
+    },
+    "Fintech & trust": {
+      "id": "fintech",
+      "slugs": [
+        "stripe",
+        "mercury",
+        "wise",
+        "coinbase"
+      ]
+    },
+    "Developer tools": {
+      "id": "devtools",
+      "slugs": [
+        "cursor",
+        "raycast",
+        "supabase",
+        "warp"
+      ]
+    }
+  },
+  "templates": [
+    {
+      "slug": "1win",
+      "name": "1win",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "Crypto casino and sportsbook. Near-black canvas, vivid green action color, dense game-tile rails",
+      "description": "An analysis of 1win's design language — a near-black crypto casino and sportsbook built on Inter at heavy weights, where a vivid green action color and an electric blue secondary carry every CTA across dense, full-bleed game-tile rails, promo cards, and live betting panels on a flat dark-grey surface ladder.",
+      "dark": true,
+      "colors": {
+        "bg": "#141415",
+        "fg": "#f0f2f5",
+        "primary": "#00b24b",
+        "accent": "#00b24b",
+        "swatches": [
+          "#00b24b",
+          "#0075ff",
+          "#2e3035",
+          "#9aa1b1",
+          "#53575f",
+          "#2d2f33",
+          "#141415",
+          "#f0f2f5",
+          "#ffffff",
+          "#000000"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "Inter",
+          "stack": "'Inter', system-ui, sans-serif",
+          "weight": 800,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 33
+        },
+        "body": {
+          "role": "ui",
+          "family": "Inter",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "1.3"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "10px",
+        "xl": "12px",
+        "card": "16px",
+        "full": "999px"
+      }
+    },
+    {
+      "slug": "airbnb",
+      "name": "Airbnb",
+      "category": "ecommerce",
+      "categoryLabel": "E-commerce & Retail",
+      "tagline": "Travel marketplace. Warm coral accent, photography-driven, rounded UI",
+      "description": "A warm, generous consumer marketplace anchored on a clean white canvas and Airbnb Rausch (#ff385c), the single brand voltage that carries every primary CTA, search-button orb, and rating dot. Type runs Airbnb Cereal VF at modest weights — display sits at 22–28px in weight 500/600 rather than the heavy 700+ that fintech and enterprise systems use; the brand trusts photography and generous whitespace over typographic muscle. Three product entries (Homes, Experiences, Services) sit in the top nav with hand-illustrated 32-icon glyphs and \"NEW\" badges, signaling a marketplace expansion rather than a feature dump. Pill-shaped search bars (`{rounded.full}`), softly rounded property cards (`{rounded.lg}` ~14px), and 32px button radii read as friendly and human — there is no hard corner anywhere except the body grid.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#222222",
+        "primary": "#ff385c",
+        "accent": "#b32505",
+        "swatches": [
+          "#b32505",
+          "#460479",
+          "#e00b41",
+          "#c13515",
+          "#92174d",
+          "#ff385c",
+          "#428bff",
+          "#ffd1da",
+          "#222222",
+          "#3f3f3f"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "rating-display",
+          "family": "'Airbnb Cereal VF', Circular, sans-serif",
+          "stack": "'Circular', 'Avenir Next', 'Futura', system-ui, sans-serif",
+          "weight": 700,
+          "tracking": "-1px",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "'Airbnb Cereal VF', Circular, sans-serif",
+          "stack": "'Circular', 'Avenir Next', 'Futura', system-ui, sans-serif",
+          "lineHeight": "1.43"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "8px",
+        "md": "14px",
+        "lg": "20px",
+        "xl": "32px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "airtable",
+      "name": "Airtable",
+      "category": "design",
+      "categoryLabel": "Design & Creative Tools",
+      "tagline": "Spreadsheet-database hybrid. Colorful, friendly, structured data aesthetic",
+      "description": "A sober, editorial workflow-software interface anchored on white canvas and dark-ink type, where brand voltage comes from full-bleed signature cards in coral, dark green, peach, and dark navy that punctuate long-scroll explainer pages. Primary actions use a near-black pill CTA; secondary actions sit in a white outlined button. Type runs Haas Grotesk in modest weights — never bold for its own sake.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#181d26",
+        "primary": "#181d26",
+        "accent": "#aa2d00",
+        "swatches": [
+          "#aa2d00",
+          "#006400",
+          "#1b61c9",
+          "#254fad",
+          "#0a2e0e",
+          "#1a3866",
+          "#458fff",
+          "#39bf45",
+          "#d9a441",
+          "#f4d35e"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Haas Groot Disp, Haas, sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 500,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 48
+        },
+        "body": {
+          "role": "body-md",
+          "family": "Haas, sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.25"
+        }
+      },
+      "radius": {
+        "xs": "2px",
+        "sm": "6px",
+        "md": "10px",
+        "lg": "12px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "aljazeera",
+      "name": "Al Jazeera",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "Global news network. Flat white paper, dense Roboto headlines, orange signature and live red",
+      "description": "An analysis of Al Jazeera's design language — a hard-news editorial system built on flat white paper and dense Roboto headline stacks, signed by one saturated orange used as logo block and section-eyebrow bar, punctuated by a live-red that marks breaking coverage with timeline dots and LIVE badges, and interfaced through compact black pills; the corporate network pages extend the same identity onto a near-black canvas with royal-indigo hero panels, gold rules and amber links, and vivid teal and crimson section rails beside monochrome leadership portraiture.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#fa9000",
+        "accent": "#fa9000",
+        "swatches": [
+          "#fa9000",
+          "#dba200",
+          "#ffa000",
+          "#ffc500",
+          "#00cbca",
+          "#bc0000",
+          "#c31833",
+          "#100e2f",
+          "#272967",
+          "#ffffff"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "headline-xl",
+          "family": "Roboto",
+          "stack": "'Roboto', 'Inter', sans-serif",
+          "weight": 700,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 40
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Roboto",
+          "stack": "'Roboto', 'Inter', sans-serif",
+          "lineHeight": "1.45"
+        }
+      },
+      "radius": {
+        "xs": "2px",
+        "sm": "4px",
+        "md": "10px",
+        "lg": "18px",
+        "xl": "22px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "apple",
+      "name": "Apple",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "Consumer electronics. Premium white space, SF Pro, cinematic imagery",
+      "description": "A photography-first interface that turns marketing into a museum gallery. Edge-to-edge product tiles alternate light and dark canvases, framed by SF Pro Display headlines with negative letter-spacing and a single Action Blue (#0066cc) interactive color. UI chrome recedes so the product can speak — no decorative gradients, no shadows on chrome, only the one signature drop-shadow under product imagery resting on a surface.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#1d1d1f",
+        "primary": "#0066cc",
+        "accent": "#0066cc",
+        "swatches": [
+          "#0066cc",
+          "#0071e3",
+          "#2997ff",
+          "#1d1d1f",
+          "#252527",
+          "#272729",
+          "#2a2a2c",
+          "#d2d2d7",
+          "#f5f5f7",
+          "#fafafc"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "hero-display",
+          "family": "SF Pro Display, system-ui, -apple-system, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 600,
+          "tracking": "-0.28px",
+          "uppercase": false,
+          "size": 56
+        },
+        "body": {
+          "role": "body-strong",
+          "family": "SF Pro Text, system-ui, -apple-system, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "lineHeight": "1.24"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "5px",
+        "sm": "8px",
+        "md": "11px",
+        "lg": "18px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "binance",
+      "name": "Binance",
+      "category": "fintech",
+      "categoryLabel": "Fintech & Crypto",
+      "tagline": "Crypto exchange. Bold Binance Yellow on monochrome, trading-floor urgency",
+      "description": "A confident financial-platform interface anchored on a deep near-black canvas, where Binance's iconic yellow (#FCD535) carries every primary CTA, brand accent, and value-claim moment. Type runs Binance's custom BinanceNova / BinancePlex stack at modest weights — the system trusts size and yellow voltage over bold weight. Marketing and product surfaces default to the dark theme; transactional surfaces (buy crypto, deposit, exchange) flip to a light theme that shares the same yellow CTAs and gray-blue hairlines. Trading green (up) and red (down) accents thread through both modes for price-direction signals.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#181a20",
+        "primary": "#fcd535",
+        "accent": "#f0b90b",
+        "swatches": [
+          "#f0b90b",
+          "#0ecb81",
+          "#fcd535",
+          "#2dbdb6",
+          "#3b82f6",
+          "#f6465d",
+          "#3a3a1f",
+          "#0b0e11",
+          "#1e2329",
+          "#181a20"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "hero-display",
+          "family": "BinanceNova, -apple-system, BlinkMacSystemFont, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 700,
+          "tracking": "-1px",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "BinanceNova, sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "xs": "2px",
+        "sm": "4px",
+        "md": "6px",
+        "lg": "8px",
+        "xl": "12px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "bmw",
+      "name": "BMW",
+      "category": "automotive",
+      "categoryLabel": "Automotive",
+      "tagline": "Luxury automotive. Dark premium surfaces, precise German engineering aesthetic",
+      "description": "BMW's corporate site — distinct from BMW M's motorsport-bombastic variant, this is a measured and settled corporate-automotive interface. On a light (cream-tinted white) canvas, BMW corporate blue (#1c69d4) carries every primary CTA; dark navy hero bands frame model photography. BMW Type Next Latin sets the entire hierarchy on two weights — heavy 700 display and Light 300 body. Configuration and reservation flows ride a card-based 4-up grid, where each card holds a model render, a name, and a \"Learn More\" link.",
+      "dark": true,
+      "colors": {
+        "bg": "#1a2129",
+        "fg": "#ffffff",
+        "primary": "#f59e0b",
+        "accent": "#0066b1",
+        "swatches": [
+          "#0066b1",
+          "#0653b6",
+          "#f59e0b",
+          "#e22718",
+          "#1c69d4",
+          "#22c55e",
+          "#dc2626",
+          "#1a2129",
+          "#262e38",
+          "#d6d6d6"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "'BMW Type Next Latin', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 700,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "'BMW Type Next Latin', sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.55"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "2px",
+        "sm": "4px",
+        "md": "8px",
+        "lg": "12px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "bmw-m",
+      "name": "BMW M",
+      "category": "automotive",
+      "categoryLabel": "Automotive",
+      "tagline": "Performance automotive. Motorsport-inspired contrast, M color accents, precision-driven layout",
+      "description": "A motorsport-engineering interface anchored on a near-black canvas with white BMW Type Next Latin display headlines in confident UPPERCASE. The brand carries no decorative voltage — its energy comes from full-bleed automotive photography (cars on tracks, driver-cockpit shots, carbon-fiber detail) and the iconic M tricolor stripe (light blue → dark blue → red) used sparingly as a brand signature on logos, dividers, and motorsport chrome. Type stays light to medium weight to feel European-engineered, never American-bombastic.",
+      "dark": true,
+      "colors": {
+        "bg": "#000000",
+        "fg": "#ffffff",
+        "primary": "#ffffff",
+        "accent": "#0066b1",
+        "swatches": [
+          "#0066b1",
+          "#f4b400",
+          "#0653b6",
+          "#0fa336",
+          "#e22718",
+          "#1c69d4",
+          "#ffffff",
+          "#bbbbbb",
+          "#e6e6e6",
+          "#7e7e7e"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "BMWTypeNextLatin, sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 700,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 80
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "BMWTypeNextLatin Light, sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "2px",
+        "sm": "4px",
+        "md": "6px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "bugatti",
+      "name": "Bugatti",
+      "category": "automotive",
+      "categoryLabel": "Automotive",
+      "tagline": "Luxury hypercar. Cinema-black canvas, monochrome austerity, monumental display type",
+      "description": "An austere luxury-automotive interface that uses near-pure black canvas, white uppercase letterspaced display, and full-bleed automotive photography as the only voltage. The system runs three custom Bugatti typefaces — Bugatti Display, Bugatti Text Regular, and Bugatti Monospace — and combines them at modest weights with wide tracking to feel European-engineered, hyper-minimal, and quietly expensive. There is no accent color, no decorative element, no chrome — only photography, typography, and the brand wordmark.",
+      "dark": true,
+      "colors": {
+        "bg": "#000000",
+        "fg": "#ffffff",
+        "primary": "#ffffff",
+        "accent": "#d4a017",
+        "swatches": [
+          "#d4a017",
+          "#5fa657",
+          "#c3d9f3",
+          "#ffffff",
+          "#cccccc",
+          "#e6e6e6",
+          "#999999",
+          "#666666",
+          "#262626",
+          "#3a3a3a"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Bugatti Display, sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 400,
+          "tracking": "4px",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Bugatti Text Regular, serif",
+          "stack": "Georgia, 'Times New Roman', serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "cal",
+      "name": "Cal.com",
+      "category": "saas",
+      "categoryLabel": "Productivity & SaaS",
+      "tagline": "Open-source scheduling. Clean neutral UI, developer-oriented simplicity",
+      "description": "A clean, calendar-software-first interface anchored on white canvas with black primary CTAs and custom Cal Sans display typography. The system reads as friendly modern SaaS — generous whitespace, soft-rounded cards (~12px), product UI fragments shown directly inside cards, and a dark navy footer that visually closes long-scroll pages. Brand voltage comes from the Cal Sans display headline (a custom geometric face) and from product UI artifacts shown in-card rather than from accent colors.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#111111",
+        "primary": "#111111",
+        "accent": "#f59e0b",
+        "swatches": [
+          "#f59e0b",
+          "#10b981",
+          "#fb923c",
+          "#3b82f6",
+          "#34d399",
+          "#ef4444",
+          "#ec4899",
+          "#8b5cf6",
+          "#374151",
+          "#6b7280"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Cal Sans, Inter, sans-serif",
+          "stack": "'Inter', system-ui, sans-serif",
+          "weight": 600,
+          "tracking": "-2px",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Inter, sans-serif",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "claude",
+      "name": "Claude",
+      "category": "ai",
+      "categoryLabel": "AI & LLM Platforms",
+      "tagline": "Anthropic's AI assistant. Warm terracotta accent, clean editorial layout",
+      "description": "A warm-canvas editorial interface for Anthropic's Claude product. The system anchors on a tinted cream canvas with serif display headlines, warm coral CTAs, and dark navy product surfaces (code editor mockups, model showcase cards). Brand voltage comes from the cream/coral pairing — deliberately warm and humanist where most AI brands use cool blue + slate. Type voice runs a slab-serif display (\"Copernicus\" / Tiempos Headline) for h1/h2 and a humanist sans for body. The signature Anthropic black-radial-spike mark anchors the wordmark.",
+      "dark": false,
+      "colors": {
+        "bg": "#faf9f5",
+        "fg": "#141413",
+        "primary": "#cc785c",
+        "accent": "#d4a017",
+        "swatches": [
+          "#d4a017",
+          "#c64545",
+          "#a9583e",
+          "#e8a55a",
+          "#cc785c",
+          "#5db8a6",
+          "#5db872",
+          "#252320",
+          "#1f1e1b",
+          "#181715"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Copernicus, Tiempos Headline, serif",
+          "stack": "Georgia, 'Times New Roman', serif",
+          "weight": 400,
+          "tracking": "-1.5px",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "StyreneB, Inter, sans-serif",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "1.55"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "clay",
+      "name": "Clay",
+      "category": "design",
+      "categoryLabel": "Design & Creative Tools",
+      "tagline": "Creative agency. Organic shapes, soft gradients, art-directed layout",
+      "description": "A vibrant claymation-meets-data interface for Clay.com (GTM data-orchestration platform). Anchors on white canvas with dark-navy primary CTAs, custom rounded display type, and saturated single-color feature cards — hot pink, deep teal, lavender, peach, ochre — that punctuate long-scroll explainer pages. Brand voltage comes from 3D-rendered claymation illustrations (mountains, characters, mascots) used as full-bleed hero artifacts and the bright multi-color card surfaces showing product UI fragments.",
+      "dark": false,
+      "colors": {
+        "bg": "#fffaf0",
+        "fg": "#0a0a0a",
+        "primary": "#0a0a0a",
+        "accent": "#f59e0b",
+        "swatches": [
+          "#f59e0b",
+          "#22c55e",
+          "#ef4444",
+          "#ff4d8b",
+          "#e8b94a",
+          "#ff6b5a",
+          "#0a1a1a",
+          "#1a3a3a",
+          "#ffb084",
+          "#1a2a2a"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Plain Black, Inter, sans-serif",
+          "stack": "'Inter', system-ui, sans-serif",
+          "weight": 500,
+          "tracking": "-2.5px",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Inter, sans-serif",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "1.55"
+        }
+      },
+      "radius": {
+        "xs": "6px",
+        "sm": "8px",
+        "md": "12px",
+        "lg": "16px",
+        "xl": "24px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "clickhouse",
+      "name": "ClickHouse",
+      "category": "backend",
+      "categoryLabel": "Backend, Database & DevOps",
+      "tagline": "Fast analytics database. Yellow-accented, technical documentation style",
+      "description": "A high-performance database interface anchored on near-pure black canvas with electric yellow as the brand voltage. White typography in confident sans, yellow CTAs, and yellow-text stat numbers carry the brand voice across every page. Code blocks and product UI fragments embed directly in dark cards. The yellow + black pairing (and yellow used scarcely as accent) is the system's signature — brand identity without atmospheric decoration.",
+      "dark": true,
+      "colors": {
+        "bg": "#0a0a0a",
+        "fg": "#ffffff",
+        "primary": "#faff69",
+        "accent": "#f59e0b",
+        "swatches": [
+          "#f59e0b",
+          "#22c55e",
+          "#3b82f6",
+          "#ef4444",
+          "#e6eb52",
+          "#faff69",
+          "#3a3a1f",
+          "#ffffff",
+          "#cccccc",
+          "#e6e6e6"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Inter, sans-serif",
+          "stack": "'Inter', system-ui, sans-serif",
+          "weight": 700,
+          "tracking": "-2.5px",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Inter, sans-serif",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "1.55"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "cohere",
+      "name": "Cohere",
+      "category": "ai",
+      "categoryLabel": "AI & LLM Platforms",
+      "tagline": "Enterprise AI platform. Vibrant gradients, data-rich dashboard aesthetic",
+      "description": "Cohere's 2026 web system is a controlled enterprise AI interface built from stark white editorial space, deep green-black product bands, soft mineral surfaces, rounded media cards, and a distinctive type split between monospaced-feeling display headlines and precise Unica77 UI text.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#212121",
+        "primary": "#17171c",
+        "accent": "#003c33",
+        "swatches": [
+          "#003c33",
+          "#b30000",
+          "#1863dc",
+          "#071829",
+          "#4c6ee6",
+          "#ff7759",
+          "#9b60aa",
+          "#ffad9b",
+          "#17171c",
+          "#75758a"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "hero-display",
+          "family": "CohereText",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 400,
+          "tracking": "-1.92px",
+          "uppercase": false,
+          "size": 96
+        },
+        "body": {
+          "role": "body",
+          "family": "Unica77 Cohere Web",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "8px",
+        "md": "16px",
+        "lg": "22px",
+        "xl": "30px",
+        "pill": "32px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "coinbase",
+      "name": "Coinbase",
+      "category": "fintech",
+      "categoryLabel": "Fintech & Crypto",
+      "tagline": "Crypto exchange. Clean blue identity, trust-focused, institutional feel",
+      "description": "An institutional-grade crypto exchange whose marketing surfaces read like a quietly-confident financial-services brand. The base canvas is pure white; Coinbase Blue (`#0052ff`) is the single brand voltage, used scarcely on primary CTAs, signature glyphs, and inline accent moments. Type runs Coinbase's licensed CoinbaseDisplay (display) and CoinbaseSans (body) at modest weights — display sits at weight 400 not 700, signaling editorial calm rather than fintech-bombastic. Page rhythm rotates between bright white sections, soft gray elevation bands, and full-bleed dark editorial heroes (`#0a0b0d`) carrying product-ui mockup cards. Iconography is geometric and minimal; depth comes from card-on-card layering, never decorative shadows.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#0a0b0d",
+        "primary": "#0052ff",
+        "accent": "#0052ff",
+        "swatches": [
+          "#0052ff",
+          "#003ecc",
+          "#f4b000",
+          "#05b169",
+          "#cf202f",
+          "#0a0b0d",
+          "#16181c",
+          "#a8b8cc",
+          "#5b616e",
+          "#7c828a"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-mega",
+          "family": "'Coinbase Display', -apple-system, system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
+          "stack": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "weight": 400,
+          "tracking": "-2px",
+          "uppercase": false,
+          "size": 80
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "'Coinbase Sans', sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "8px",
+        "md": "12px",
+        "lg": "16px",
+        "xl": "24px",
+        "pill": "100px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "composio",
+      "name": "Composio",
+      "category": "backend",
+      "categoryLabel": "Backend, Database & DevOps",
+      "tagline": "Tool integration platform. Modern dark with colorful integration icons",
+      "description": "A developer-tools brand for AI-agent tool integration whose marketing surfaces lean into a dark, technical aesthetic with a single deep-electric-blue voltage (`#0007cd`). The page floor is near-black (`#0f0f0f`); cards float above on subtle gray-tinted surfaces. abcDiatype carries display and body in a single sans family with weights 400-600. The brand's strongest visual signature is a four-pane terminal-style mockup (a 2×2 grid of dark code/output panels) with a central blue spotlight glow — used as the homepage hero anchor.",
+      "dark": true,
+      "colors": {
+        "bg": "#0f0f0f",
+        "fg": "#ffffff",
+        "primary": "#00d4ff",
+        "accent": "#0007cd",
+        "swatches": [
+          "#0007cd",
+          "#0005a3",
+          "#00d4ff",
+          "#1a26ff",
+          "#33d17a",
+          "#7b3aed",
+          "#ff4d4d",
+          "#ffffff",
+          "#a8a8a8",
+          "#888888"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-mega",
+          "family": "'abcDiatype', ui-sans-serif, system-ui, sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 500,
+          "tracking": "-2.16px",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "'abcDiatype', ui-sans-serif, system-ui, sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "cursor",
+      "name": "Cursor",
+      "category": "devtools",
+      "categoryLabel": "Developer Tools & IDEs",
+      "tagline": "AI-first code editor. Sleek dark interface, gradient accents",
+      "description": "An AI-first code editor whose marketing site reads like a quietly-confident developer-tools brand with a warm-cream editorial canvas (`#f7f7f4`) instead of the typical dark IDE atmosphere. Near-black warm ink (`#26251e`) carries body and display alike — display sits at weight 400 with negative letter-spacing for a magazine feel rather than a bold tech voice. The single brand voltage is **Cursor Orange** (`#f54e00`) reserved for primary CTAs and the wordmark. A signature pastel timeline palette (peach, mint, blue, lavender, gold) marks AI-action stages (Thinking / Reading / Editing / Grepping / Done) — only inside in-product timeline visualizations. Cards use minimal hairlines, no shadows, generous 80px section rhythm. CursorGothic for display/body, JetBrains Mono on every code surface (which is roughly half the page).",
+      "dark": true,
+      "colors": {
+        "bg": "#26251e",
+        "fg": "#ffffff",
+        "primary": "#f54e00",
+        "accent": "#f54e00",
+        "swatches": [
+          "#f54e00",
+          "#d04200",
+          "#cf2d56",
+          "#1f8a65",
+          "#c08532",
+          "#dfa88f",
+          "#9fbbe0",
+          "#c0a8dd",
+          "#26251e",
+          "#9fc9a2"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-mega",
+          "family": "'CursorGothic', system-ui, 'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "stack": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "weight": 400,
+          "tracking": "-2.16px",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "'CursorGothic', sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "dell-1996",
+      "name": "Dell (1996)",
+      "category": "retro",
+      "categoryLabel": "Retro Web · DESIGN.md Nostalgia",
+      "tagline": "Catalog-era enterprise web. Literal black page frame, flat color-block \"ribbon cards\", chunky Helvetica-Black titles over Times Roman body, and hand-cut GIF stickers (NEW! bursts, award seals, beveled product photos).",
+      "description": "An inspired interpretation of Dell.com's 1996 design language — a catalog-era enterprise web design built around a literal black page frame, vivid flat color-block \"ribbon cards\" tinted in sage, salmon, periwinkle, sky, peach and lime, chunky Helvetica-Black display titles, Times Roman body copy, and an entire visual vocabulary of pre-Photoshop hand-cut GIF stickers (NEW! bursts, award seals, beveled product photos).",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#e91d2a",
+        "accent": "#0000ee",
+        "swatches": [
+          "#0000ee",
+          "#fcc20f",
+          "#e91d2a",
+          "#6a26a4",
+          "#8e8a25",
+          "#e6915d",
+          "#d77a7a",
+          "#8c9ae0",
+          "#9ab6c8",
+          "#c0d4a7"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "Arial Black",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 900,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 36
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Times New Roman",
+          "stack": "Georgia, 'Times New Roman', serif",
+          "lineHeight": "1.4"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "dji",
+      "name": "DJI",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "Drone and camera maker. Studio product tiles, engineering-blue pills, tight Open Sans",
+      "description": "An analysis of DJI's design language — a product-photography showroom for drones and cameras, where full-bleed studio renders sit in square, gutter-separated tiles on a white canvas, every action is a rounded pill in a single engineering blue, type is a tightly tracked Open Sans set in near-black ink at stepped opacities, small orange tier labels mark product rank, and the store layers 8px option cards, a sticky purchase bar and pale grey panels on top of the same restrained system before closing on a charcoal footer.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#111111",
+        "primary": "#111111",
+        "accent": "#111111",
+        "swatches": []
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Open Sans",
+          "stack": "'Open Sans', 'Inter', sans-serif",
+          "weight": 600,
+          "tracking": "-1.44px",
+          "uppercase": false,
+          "size": 48
+        },
+        "body": {
+          "role": "ui",
+          "family": "Open Sans",
+          "stack": "'Open Sans', 'Inter', sans-serif",
+          "lineHeight": "1.43"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "8px",
+        "xl": "60px",
+        "xxl": "64px",
+        "pill": "100px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "elevenlabs",
+      "name": "ElevenLabs",
+      "category": "ai",
+      "categoryLabel": "AI & LLM Platforms",
+      "tagline": "AI voice platform. Dark cinematic UI, audio-waveform aesthetics",
+      "description": "A voice-AI brand whose marketing surfaces read like a quietly editorial print magazine. The base canvas is off-white (`#f5f5f5`) holding warm near-black ink (`#292524`); the brand voltage is photographic, not chromatic — soft pastel atmospheric gradient orbs (mint → peach → lavender → sky) drift through the page as the only \"color\" moments. Display runs Waldenburg Light at weight 300 — the editorial signature. Inter carries body, navigation, captions. CTAs are subtle: a near-black ink pill is the primary, a transparent outline is the secondary. The brand trusts atmospheric photography and modest type weights to do all of the brand work; there is no neon accent, no saturated CTA color, no developer-tools dark canvas.",
+      "dark": true,
+      "colors": {
+        "bg": "#0c0a09",
+        "fg": "#ffffff",
+        "primary": "#a7e5d3",
+        "accent": "#16a34a",
+        "swatches": [
+          "#16a34a",
+          "#dc2626",
+          "#f4c5a8",
+          "#a8c8e8",
+          "#a7e5d3",
+          "#0c0a09",
+          "#e8b8c4",
+          "#1c1917",
+          "#c8b8e0",
+          "#292524"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-mega",
+          "family": "'Waldenburg', 'Times New Roman', serif",
+          "stack": "Georgia, 'Times New Roman', serif",
+          "weight": 300,
+          "tracking": "-1.92px",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "'Inter', sans-serif",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "1.47"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "xxl": "24px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "expo",
+      "name": "Expo",
+      "category": "devtools",
+      "categoryLabel": "Developer Tools & IDEs",
+      "tagline": "React Native platform. Dark theme, tight letter-spacing, code-centric",
+      "description": "A React Native developer-platform whose marketing site reads like a quietly-confident infrastructure brand. The base canvas is pure white with a soft sky-blue gradient atmospheric wash behind the hero; near-black ink (`#171717`) carries body and display alike. The single brand voltage is **pure black** (`#000000`) for primary CTAs — minimal and editorial-feeling, paired with a small blue text-link accent (`#0d74ce`) reserved for inline body links. Type pairs Inter at modest weights (display 600, body 400) with JetBrains Mono on every code surface. The brand's strongest visual signature is the **device-mockup hero** — a centered MacBook + iPhone composite showing real Expo dev surfaces — over the gradient sky wash.",
+      "dark": true,
+      "colors": {
+        "bg": "#171717",
+        "fg": "#ffffff",
+        "primary": "#cfe7ff",
+        "accent": "#ab6400",
+        "swatches": [
+          "#ab6400",
+          "#0d74ce",
+          "#16a34a",
+          "#476cff",
+          "#47c2ff",
+          "#8145b5",
+          "#eb8e90",
+          "#a8c8e8",
+          "#cfe7ff",
+          "#60646c"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-mega",
+          "family": "'Inter', -apple-system, system-ui, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 600,
+          "tracking": "-1.92px",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "'Inter', sans-serif",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "xxl": "24px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "ferrari",
+      "name": "Ferrari",
+      "category": "automotive",
+      "categoryLabel": "Automotive",
+      "tagline": "Luxury automotive. Chiaroscuro black-white editorial, Ferrari Red with extreme sparseness",
+      "description": "A luxury-automotive brand whose marketing surfaces read as cinematic editorial. The base canvas is **near-black** (`#181818`) holding pure white display type; white-canvas bands appear only inside specific editorial contexts (preowned listings, pricing tables). The single brand voltage is **Rosso Corsa** (`#da291c`) — the iconic Ferrari racing red — used scarcely on primary CTAs, the Cavallino mark, and Formula 1 race-position highlights. Type runs **FerrariSans** at modest weights (display 500, body 400) — never bombastic. Spacing follows an explicit 8px token ladder (`xxxs` 4px through `super` 128px); generous editorial pacing throughout. The brand's strongest visual signature is the **full-bleed cinematic hero photograph** that fills the viewport top with car photography, model details, or trackside livery — followed by a tighter editorial body layout below.",
+      "dark": true,
+      "colors": {
+        "bg": "#181818",
+        "fg": "#ffffff",
+        "primary": "#da291c",
+        "accent": "#fff200",
+        "swatches": [
+          "#fff200",
+          "#f6e500",
+          "#03904a",
+          "#b01e0a",
+          "#9d2211",
+          "#da291c",
+          "#f13a2c",
+          "#4c98b9",
+          "#ffffff",
+          "#969696"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-mega",
+          "family": "'FerrariSans', -apple-system, system-ui, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 500,
+          "tracking": "-1.6px",
+          "uppercase": false,
+          "size": 80
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "'FerrariSans', sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "2px",
+        "sm": "4px",
+        "md": "6px",
+        "lg": "8px",
+        "xl": "12px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "figma",
+      "name": "Figma",
+      "category": "design",
+      "categoryLabel": "Design & Creative Tools",
+      "tagline": "Collaborative design tool. Vibrant multi-color, playful yet professional",
+      "description": "A confident black-and-white editorial frame interrupted by oversized, hand-cut pastel color blocks. The marketing canvas is rigorously monochrome — figmaSans variable type, pure white surfaces, pure black ink, pill-shaped CTAs — while each story section drops the page into a saturated lime, lavender, cream, mint, or pink panel that reads like a sticky note placed on a clean desk. The result is a design system that feels both technical and joyful — a tool for serious work, made by people who like color.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#000000",
+        "accent": "#1ea64a",
+        "swatches": [
+          "#1ea64a",
+          "#ff3d8b",
+          "#1f1d3d",
+          "#c5b0f4",
+          "#dceeb1",
+          "#f3c9b6",
+          "#c8e6cd",
+          "#f4ecd6",
+          "#efd4d4",
+          "#f7f7f5"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "figmaSans",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 340,
+          "tracking": "-1.72px",
+          "uppercase": false,
+          "size": 86
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "figmaSans",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.45"
+        }
+      },
+      "radius": {
+        "xs": "2px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "24px",
+        "xl": "32px",
+        "pill": "50px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "framer",
+      "name": "Framer",
+      "category": "design",
+      "categoryLabel": "Design & Creative Tools",
+      "tagline": "Website builder. Bold black and blue, motion-first, design-forward",
+      "description": "A confident dark-canvas builder marketing site that treats the page like a working artboard — pure black surfaces, white display type set in GT Walsheim Medium with aggressive negative tracking, and a single confident blue (#0099ff) reserved for hyperlinks and selection states. The page rhythm is broken by oversized vibrant gradient atmosphere panels — magenta, violet, orange spotlights — that act as living showcase tiles, not decoration. Every CTA is a white pill on dark; every card is a translucent or charcoal surface; every section title pulls letter-spacing tight enough to feel like a poster.",
+      "dark": true,
+      "colors": {
+        "bg": "#090909",
+        "fg": "#ffffff",
+        "primary": "#ffffff",
+        "accent": "#0099ff",
+        "swatches": [
+          "#0099ff",
+          "#22c55e",
+          "#ff7a3d",
+          "#6a4cf5",
+          "#d44df0",
+          "#ff5577",
+          "#ffffff",
+          "#000000",
+          "#999999",
+          "#090909"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xxl",
+          "family": "GT Walsheim Framer Medium",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 500,
+          "tracking": "-5.5px",
+          "uppercase": false,
+          "size": 110
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Inter Variable",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "1.40"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "10px",
+        "lg": "15px",
+        "xl": "20px",
+        "xxl": "30px",
+        "pill": "100px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "hashicorp",
+      "name": "HashiCorp",
+      "category": "backend",
+      "categoryLabel": "Backend, Database & DevOps",
+      "tagline": "Infrastructure automation. Enterprise-clean, black and white",
+      "description": "An enterprise-infrastructure marketing canvas built around a near-black ground (#000000) and a system of per-product accent colors — Terraform purple, Vault yellow, Consul pink, Waypoint cyan, Vagrant blue — that act as identity tokens rather than decorative palette. Display type is hashicorpSans set in 600/700 with tight 1.17–1.21 line-heights; body type runs the same family at 500 weight with relaxed 1.50–1.71 line-heights. Cards live as charcoal surfaces with 1px translucent gray borders; product showcase cards lift into per-product chromatic gradients. The system reads as confident, technical, and intentionally multi-product — every section quietly signals which HashiCorp tool it represents.",
+      "dark": true,
+      "colors": {
+        "bg": "#000000",
+        "fg": "#ffffff",
+        "primary": "#fbeabf",
+        "accent": "#00ca8e",
+        "swatches": [
+          "#00ca8e",
+          "#bb5a00",
+          "#12b6bb",
+          "#14c6cb",
+          "#1868f2",
+          "#911ced",
+          "#e62b1e",
+          "#ffcf25",
+          "#2b89ff",
+          "#101a59"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "hashicorpSans",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 700,
+          "tracking": "-2.5px",
+          "uppercase": false,
+          "size": 80
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "hashicorpSans",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.71"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "xxl": "24px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "hp",
+      "name": "HP",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "PC and printer maker. Pure white canvas, HP Electric Blue signal CTA, geometric Forma DJR Micro, blue chevron decorations",
+      "description": "An inspired interpretation of HP's design language — a white-paper enterprise-consumer system anchored by HP Electric Blue (`#024ad8`) as the lone signal CTA, near-black ink (`#1a1a1a`) for headlines, geometric Forma-DJR sans throughout, and angular blue-chevron decorations that nod to the HP wordmark's slashes. Cards round at 8–16px, photos sit in soft 16px frames, and dark navy slabs anchor the customer-story and \"how can we help\" closing bands.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#1a1a1a",
+        "primary": "#024ad8",
+        "accent": "#024ad8",
+        "swatches": [
+          "#024ad8",
+          "#0e3191",
+          "#296ef9",
+          "#5a1313",
+          "#b3262b",
+          "#ff5050",
+          "#356373",
+          "#7fadbe",
+          "#8ebdce",
+          "#c9e0fc"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xxl",
+          "family": "Forma DJR Micro",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 500,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": {
+          "role": "body-md",
+          "family": "Forma DJR Micro",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.38"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "2px",
+        "sm": "3px",
+        "md": "4px",
+        "lg": "8px",
+        "xl": "16px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "ibm",
+      "name": "IBM",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "Enterprise technology. Carbon design system, structured blue palette",
+      "description": "An enterprise-marketing canvas faithful to Carbon Design System: white surfaces, charcoal type, IBM Blue (#0f62fe) as the single confident accent, and a deliberately flat-square aesthetic where corners stay at 0–4px. Type runs IBM Plex Sans at light weight 300 for display sizes (a brand signature) and 400/600 for body and emphasis. Cards live as thin-bordered tiles with no shadow; sections separate via subtle gray rows. The chrome is square, the typography is light, and the only color in the system is one assertive blue — the result reads as old-world enterprise gravitas reframed for the cloud era.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#161616",
+        "primary": "#0f62fe",
+        "accent": "#0043ce",
+        "swatches": [
+          "#0043ce",
+          "#002d9c",
+          "#0050e6",
+          "#0f62fe",
+          "#f1c21b",
+          "#da1e28",
+          "#24a148",
+          "#ffffff",
+          "#161616",
+          "#525252"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "IBM Plex Sans",
+          "stack": "'IBM Plex Sans', 'Helvetica Neue', sans-serif",
+          "weight": 300,
+          "tracking": "-0.5px",
+          "uppercase": false,
+          "size": 76
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "IBM Plex Sans",
+          "stack": "'IBM Plex Sans', 'Helvetica Neue', sans-serif",
+          "lineHeight": "1.29"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "2px",
+        "sm": "4px",
+        "md": "6px",
+        "lg": "8px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "intercom",
+      "name": "Intercom",
+      "category": "saas",
+      "categoryLabel": "Productivity & SaaS",
+      "tagline": "Customer messaging. Friendly blue palette, conversational UI patterns",
+      "description": "An editorial customer-service marketing canvas built around a soft cream-white ground, charcoal type set in Saans (Intercom's proprietary geometric sans), and a single confident Fin Orange (#ff5600) reserved for the Fin AI brand. Cards live as floating white tiles with thin hairline borders and minimal radii (8–16px). Display headlines run Saans at weight 500 with measured negative tracking. The system reads as a careful, product-led publication: product screenshots dominate, ornament is rare, and the only place chromatic energy enters is the Fin Orange CTA.",
+      "dark": false,
+      "colors": {
+        "bg": "#f5f1ec",
+        "fg": "#111111",
+        "primary": "#111111",
+        "accent": "#ff5600",
+        "swatches": [
+          "#ff5600",
+          "#0007cb",
+          "#fe4c02",
+          "#03b2cb",
+          "#0bdf50",
+          "#b3e01c",
+          "#ff2067",
+          "#c41c1c",
+          "#65b5ff",
+          "#d3cec6"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Saans",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 500,
+          "tracking": "-2.0px",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Saans",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.50"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "xxl": "24px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "jobright",
+      "name": "Jobright",
+      "category": "ai",
+      "categoryLabel": "AI & LLM Platforms",
+      "tagline": "AI job-hunting platform. Spring-mint green, black pill buttons, condensed Titillium headlines",
+      "description": "An analysis of Jobright's design language — an AI job-hunting platform built on an energetic spring-mint green against black and white, with pale-mint section bands carrying the page rhythm. Bold condensed Titillium Web display headings pair with a clean Inter UI, and the CTA system runs on high-contrast pill buttons — black pills for primary actions, a mint-green pill for the signature accent. Rounded product-mockup cards, a scrolling black job ticker, and generous whitespace give it a friendly, high-energy startup feel.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#00f0a0",
+        "accent": "#00f0a0",
+        "swatches": [
+          "#00f0a0",
+          "#86909c",
+          "#ecffe0",
+          "#e5e7eb",
+          "#f2f4f5",
+          "#000000",
+          "#ffffff"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "Titillium Web",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 700,
+          "tracking": "-1px",
+          "uppercase": false,
+          "size": 80
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Inter",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "sm": "12px",
+        "md": "16px",
+        "lg": "24px",
+        "xl": "28px",
+        "pill-nav": "18px",
+        "pill": "36px",
+        "card": "40px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "kraken",
+      "name": "Kraken",
+      "category": "fintech",
+      "categoryLabel": "Fintech & Crypto",
+      "tagline": "Crypto trading platform. Purple-accented dark UI, data-dense dashboards",
+      "description": "Kraken's website is a clean, trustworthy crypto exchange that uses purple as its commanding brand color. The design operates on white backgrounds with Kraken Purple (`#7132f5`, `#5741d8`, `#5b1ecf`) creating a distinctive, professional crypto identity. The proprietary Kraken-Brand font handles display headings with bold (700) weight and negative tracking, while Kraken-Product (with IBM Plex Sans fallback) serves as the UI workhorse.",
+      "dark": true,
+      "colors": {
+        "bg": "#101114",
+        "fg": "#ffffff",
+        "primary": "#149e61",
+        "accent": "#026b3f",
+        "swatches": [
+          "#026b3f",
+          "#149e61",
+          "#5b1ecf",
+          "#7132f5",
+          "#5741d8",
+          "#484b5e",
+          "#101114",
+          "#686b82",
+          "#9497a9",
+          "#dedee5"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "grotesque display",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 800,
+          "tracking": "-0.03em",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": null
+      },
+      "radius": {}
+    },
+    {
+      "slug": "lamborghini",
+      "name": "Lamborghini",
+      "category": "automotive",
+      "categoryLabel": "Automotive",
+      "tagline": "Luxury automotive. True black cathedral, gold accent, LamboType custom Neo-Grotesk",
+      "description": "Lamborghini's website is a cathedral of darkness — a digital stage where jet-black surfaces stretch infinitely and every element emerges from the void like a machine under a spotlight. The page is almost entirely black. Not dark gray, not near-black — true, uncompromising black (`#000000`) that saturates the viewport and refuses to yield. Into this abyss, white type and Lamborghini Gold (`#FFC000`) are deployed with surgical precision, creating a visual language that feels like walking through a nighttime motorsport event where every surface absorbs light except the things that matter.",
+      "dark": true,
+      "colors": {
+        "bg": "#000000",
+        "fg": "#FFFFFF",
+        "primary": "#FFCE3E",
+        "accent": "#FFC000",
+        "swatches": [
+          "#FFC000",
+          "#917300",
+          "#1EAEDB",
+          "#29ABE2",
+          "#FFCE3E",
+          "#3860BE",
+          "#000000",
+          "#FFFFFF",
+          "#202020",
+          "#181818"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "grotesque display",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 300,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": null
+      },
+      "radius": {}
+    },
+    {
+      "slug": "linear.app",
+      "name": "Linear",
+      "category": "saas",
+      "categoryLabel": "Productivity & SaaS",
+      "tagline": "Project management for engineers. Ultra-minimal, precise, purple accent",
+      "description": "A near-black product-focused marketing canvas built around #010102 (the deepest dark surface of any tool in this collection), light gray text (#f7f8f8), and the signature Linear lavender-blue (#5e6ad2) used as the single chromatic accent. The system reads as software-craft documentation: dense, technical, and quietly luxurious. Display type is set in the Linear custom sans (SF Pro Display fallback) at 500–700 with measured negative tracking. Cards live as charcoal panels (#0f1011) with hairline borders. The accent lavender appears on the brand mark, focus rings, and a few intentional CTAs — never decoratively. Page rhythm leans on product UI screenshots framed in dark panels rather than atmospheric color.",
+      "dark": true,
+      "colors": {
+        "bg": "#010102",
+        "fg": "#f7f8f8",
+        "primary": "#5e6ad2",
+        "accent": "#27a644",
+        "swatches": [
+          "#27a644",
+          "#5e6ad2",
+          "#5e69d1",
+          "#010102",
+          "#828fff",
+          "#7a7fad",
+          "#23252a",
+          "#0f1011",
+          "#34343a",
+          "#62666d"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Linear Display",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 600,
+          "tracking": "-3.0px",
+          "uppercase": false,
+          "size": 80
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Linear Text",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.50"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "xxl": "24px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "lovable",
+      "name": "Lovable",
+      "category": "devtools",
+      "categoryLabel": "Developer Tools & IDEs",
+      "tagline": "AI full-stack builder. Playful gradients, friendly dev aesthetic",
+      "description": "Lovable's website radiates warmth through restraint. The entire page sits on a creamy, parchment-toned background (`#f7f4ed`) that immediately separates it from the cold-white conventions of most developer tool sites. This isn't minimalism for minimalism's sake — it's a deliberate choice to feel approachable, almost analog, like a well-crafted notebook. The near-black text (`#1c1c1c`) against this warm cream creates a contrast ratio that's easy on the eyes while maintaining sharp readability.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#1c1c1c",
+        "primary": "#3b82f6",
+        "accent": "#3b82f6",
+        "swatches": [
+          "#3b82f6",
+          "#f7f4ed",
+          "#eceae4",
+          "#5f5f5d",
+          "#fcfbf8",
+          "#1c1c1c",
+          "#ffffff"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "grotesque display",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 800,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": null
+      },
+      "radius": {}
+    },
+    {
+      "slug": "mastercard",
+      "name": "Mastercard",
+      "category": "fintech",
+      "categoryLabel": "Fintech & Crypto",
+      "tagline": "Global payments network. Warm cream canvas, orbital pill shapes, editorial warmth",
+      "description": "Mastercard's experience reads like a warm, editorial magazine built from soft stone and signal orange. The canvas is a muted putty-cream (`#F3F0EE`) — not white, not gray, but a color that feels like the paper of a premium annual report. On top of that canvas, everything that matters is shaped like a stadium, a pill, or a perfect circle. The dominant visual gesture is the **oversized radius**: heroes carry 40-point corners, cards go fully pill-shaped, service images are cropped into circular orbits, and buttons either complete the pill or fit snugly at 20 points. There are almost no sharp corn",
+      "dark": true,
+      "colors": {
+        "bg": "#000000",
+        "fg": "#FFFFFF",
+        "primary": "#F79E1B",
+        "accent": "#EB001B",
+        "swatches": [
+          "#EB001B",
+          "#CF4500",
+          "#9A3A0A",
+          "#F79E1B",
+          "#F37338",
+          "#3860BE",
+          "#E8E2DA",
+          "#141413",
+          "#D1CDC7",
+          "#262627"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "grotesque display",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 300,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": null
+      },
+      "radius": {}
+    },
+    {
+      "slug": "mercury",
+      "name": "Mercury",
+      "category": "fintech",
+      "categoryLabel": "Fintech & Crypto",
+      "tagline": "Startup banking platform. Ink-violet night world, indigo action pill, light custom sans",
+      "description": "An analysis of Mercury's design language — a fintech system that moves between a deep ink-violet night world on the homepage and a pale, near-white light world on its product and pricing pages, held together by one confident indigo action pill, soft translucent secondary pills, gently rounded cards and a quiet custom sans set at unusually light weights.",
+      "dark": false,
+      "colors": {
+        "bg": "#fbfcfd",
+        "fg": "#28253b",
+        "primary": "#5266eb",
+        "accent": "#5266eb",
+        "swatches": [
+          "#5266eb",
+          "#28253b",
+          "#554e7b",
+          "#9cb4e8",
+          "#171721",
+          "#1e1e2a",
+          "#70707d",
+          "#edecfb",
+          "#c3c3cc",
+          "#ededf3"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "arcadiaDisplay",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 480,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 52
+        },
+        "body": {
+          "role": "ui-sm",
+          "family": "arcadia",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "8px",
+        "md": "12px",
+        "lg": "16px",
+        "xl": "32px",
+        "pill": "40px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "meta",
+      "name": "Meta",
+      "category": "ecommerce",
+      "categoryLabel": "E-commerce & Retail",
+      "tagline": "Tech retail store. Photography-first, binary light/dark surfaces, Meta Blue CTAs",
+      "description": "Meta's design system spans hardware commerce (Quest VR, Ray-Ban Meta AI glasses) and brand surfaces with a confident product-merchandising voice. The system pairs a stark white canvas with full-bleed photographic product cards, a confident Optimistic VF wordmark/headline face, dual-CTA hero patterns (black primary + outlined secondary), and a saturated cobalt blue (#0064E0) for in-product purchase actions. Pill-shaped 100px-radius buttons, generous 24-32px card rounding, and tight three-tier text hierarchy carry across homepage, product detail (PDP), buy-now configurator, and accessory subpages.",
+      "dark": true,
+      "colors": {
+        "bg": "#000000",
+        "fg": "#ffffff",
+        "primary": "#ffe200",
+        "accent": "#0064e0",
+        "swatches": [
+          "#0064e0",
+          "#0091ff",
+          "#24e400",
+          "#ffe200",
+          "#0457cb",
+          "#1876f2",
+          "#f2a918",
+          "#e41e3f",
+          "#a121ce",
+          "#f7b928"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "hero-display",
+          "family": "Optimistic VF",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 500,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-sm-bold",
+          "family": "Optimistic VF",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.43"
+        }
+      },
+      "radius": {
+        "xs": "2px",
+        "sm": "4px",
+        "md": "6px",
+        "lg": "8px",
+        "xl": "16px",
+        "xxl": "24px",
+        "xxxl": "32px",
+        "feature": "40px",
+        "full": "100px",
+        "circle": "9999px"
+      }
+    },
+    {
+      "slug": "minimax",
+      "name": "Minimax",
+      "category": "ai",
+      "categoryLabel": "AI & LLM Platforms",
+      "tagline": "AI model provider. Bold dark interface with neon accents",
+      "description": "MiniMax presents itself as a premium AI infrastructure brand through a striking duality — bold black-pill CTAs and stark white canvas for marketing, paired with vibrant gradient product cards (orange-red, magenta-pink, purple, blue) that turn each model release into a distinctive visual identity. The system uses DM Sans across all surfaces, employs an oversized 80px hero display, anchors major actions in deep near-black pills, and layers content density via a 3-column documentation grid with sidebar nav, prose body, and TOC. Coverage spans the marketing homepage, model showcase pages, developer documentation, and platform pricing surfaces.",
+      "dark": true,
+      "colors": {
+        "bg": "#0a0a0a",
+        "fg": "#ffffff",
+        "primary": "#bfdbfe",
+        "accent": "#1456f0",
+        "swatches": [
+          "#1456f0",
+          "#1d4ed8",
+          "#1ba673",
+          "#17437d",
+          "#ff5530",
+          "#3daeff",
+          "#3b82f6",
+          "#a855f7",
+          "#ea5ec1",
+          "#181e25"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "hero-display",
+          "family": "DM Sans",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 600,
+          "tracking": "-2px",
+          "uppercase": false,
+          "size": 80
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "DM Sans",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.50"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "xxl": "20px",
+        "xxxl": "24px",
+        "hero": "32px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "mintlify",
+      "name": "Mintlify",
+      "category": "saas",
+      "categoryLabel": "Productivity & SaaS",
+      "tagline": "Documentation platform. Clean, green-accented, reading-optimized",
+      "description": "Mintlify presents documentation infrastructure with a dual-mode aesthetic — atmospheric sky-gradient marketing heroes (cloud illustration backdrops, soft cream-to-blue washes) paired with dense developer-grade documentation surfaces. The system uses Inter for UI prose, Geist Mono for code, and a signature Mintlify green () reserved for accent CTAs and active states. Black-pill primary buttons dominate marketing, white-on-dark inversions appear on dark hero bands, and a 3-column documentation layout (sidebar / prose / TOC) anchors the developer experience. Coverage spans homepage, startups program, pricing comparison, and the live tabs documentation page.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#0a0a0a",
+        "primary": "#0a0a0a",
+        "accent": "#00d4a4",
+        "swatches": [
+          "#00d4a4",
+          "#00b48a",
+          "#c37d0d",
+          "#cc3a1f",
+          "#1ba673",
+          "#f55a3c",
+          "#3772cf",
+          "#1a3d4a",
+          "#d45656",
+          "#2d5a4f"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "hero-display",
+          "family": "Inter",
+          "stack": "'Inter', system-ui, sans-serif",
+          "weight": 600,
+          "tracking": "-2px",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Inter",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "1.50"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "xxl": "24px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "miro",
+      "name": "Miro",
+      "category": "design",
+      "categoryLabel": "Design & Creative Tools",
+      "tagline": "Visual collaboration. Bright yellow accent, infinite canvas aesthetic",
+      "description": "Miro presents itself as the AI-powered visual workspace through a confident, almost playful brand voice — anchored by its signature canary yellow () wordmark over white canvas, broken open by colorful pastel feature tints (rose, teal, coral, orange, mint) that echo the actual sticky-note color palette used on the live whiteboard. Black-pill primary buttons dominate marketing, real Miro-board mockups serve as feature illustrations, and a 4-tier pricing grid leads into a dense comparison table. Roobert PRO carries display headlines; the system supports homepage, pricing, AI Workflows product page, agile vertical, and customer stories surfaces.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#1c1c1e",
+        "primary": "#1c1c1e",
+        "accent": "#fcb900",
+        "swatches": [
+          "#fcb900",
+          "#600000",
+          "#00b473",
+          "#050038",
+          "#0fbcb0",
+          "#ffd02f",
+          "#187574",
+          "#746019",
+          "#2a41b6",
+          "#4262ff"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "hero-display",
+          "family": "Roobert PRO",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 500,
+          "tracking": "-2px",
+          "uppercase": false,
+          "size": 80
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Roobert PRO",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.50"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "xxl": "20px",
+        "xxxl": "28px",
+        "feature": "32px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "mistral.ai",
+      "name": "Mistral AI",
+      "category": "ai",
+      "categoryLabel": "AI & LLM Platforms",
+      "tagline": "Open-weight LLM provider. French-engineered minimalism, purple-toned",
+      "description": "Mistral AI brands itself with a singular signature — atmospheric sunset gradients (mustard, orange, deep red) layered over photography of mountains, plus a horizontal \"sunset stripe\" bar that closes every page. The system pairs warm cream-yellow surfaces () with a saturated orange primary CTA () and uses an elegant near-serif voice for hero displays. Coverage spans homepage (Frontier AI hero), Le Studio product page, Coding solutions, news article surfaces, contact form, and services tier page — all anchored by the signature gradient closing band.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#1f1f1f",
+        "primary": "#fa520f",
+        "accent": "#ff8a00",
+        "swatches": [
+          "#ff8a00",
+          "#ffd900",
+          "#ff8105",
+          "#cc3a05",
+          "#fa520f",
+          "#ffa110",
+          "#ffb83e",
+          "#ffd06a",
+          "#ffe295",
+          "#e6d5a8"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "hero-display",
+          "family": "PP Editorial Old",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 400,
+          "tracking": "-1.5px",
+          "uppercase": false,
+          "size": 84
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Inter",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "1.50"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "xxl": "20px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "mongodb",
+      "name": "MongoDB",
+      "category": "backend",
+      "categoryLabel": "Backend, Database & DevOps",
+      "tagline": "Document database. Green leaf branding, developer documentation focus",
+      "description": "MongoDB carries a strong dual-mode visual identity — dark deep-teal hero bands with bright MongoDB green () CTAs paired with stark white documentation surfaces. The signature green pill button is unmistakable across product, pricing, learning, and AI use-case surfaces. The system uses Euclid Circular A as its display face, anchors a 3-tier pricing comparison (Free / Flex / Dedicated), and presents extensive course catalogs in card grids with colored category tags. Coverage spans homepage, Atlas product page, Community Edition, MongoDB University, AI use cases, and pricing.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#001e2b",
+        "primary": "#00ed64",
+        "accent": "#00ed64",
+        "swatches": [
+          "#00ed64",
+          "#00b545",
+          "#008c34",
+          "#001e2b",
+          "#00684a",
+          "#00a35c",
+          "#003d4f",
+          "#fa6e39",
+          "#7b3ff2",
+          "#3d4f9f"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "hero-display",
+          "family": "Euclid Circular A",
+          "stack": "'Circular', 'Avenir Next', 'Futura', system-ui, sans-serif",
+          "weight": 500,
+          "tracking": "-1.5px",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Euclid Circular A",
+          "stack": "'Circular', 'Avenir Next', 'Futura', system-ui, sans-serif",
+          "lineHeight": "1.50"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "xxl": "24px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "mydealz",
+      "name": "mydealz",
+      "category": "ecommerce",
+      "categoryLabel": "E-commerce & Retail",
+      "tagline": "German deals community. Dense white-card feed, hot and cold voting pill, brand green",
+      "description": "An analysis of mydealz's design language — a high-density German deals-community system built on a confident brand green, where a stacked white-card feed carries thousands of deals and every card wears the signature hot/cold temperature control that turns pricing into a crowd vote. Fully-round 540px pill buttons, Averta CY at two weights, cool-gray page canvas, and a compact red/blue/orange status vocabulary keep the information-dense feed scannable and playful at once.",
+      "dark": false,
+      "colors": {
+        "bg": "#f3f5f7",
+        "fg": "#000000",
+        "primary": "#30a83c",
+        "accent": "#fb6001",
+        "swatches": [
+          "#fb6001",
+          "#034eb1",
+          "#9f5c0c",
+          "#ce1736",
+          "#197e25",
+          "#30a83c",
+          "#7457dd",
+          "#faf9ca",
+          "#defde4",
+          "#6b6d70"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "Averta CY",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 700,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 48
+        },
+        "body": {
+          "role": "ui",
+          "family": "Averta CY",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.3"
+        }
+      },
+      "radius": {
+        "xs": "2px",
+        "sm": "4px",
+        "md": "8px",
+        "full": "540px",
+        "circle": "9999px"
+      }
+    },
+    {
+      "slug": "nerdwallet",
+      "name": "NerdWallet",
+      "category": "fintech",
+      "categoryLabel": "Fintech & Crypto",
+      "tagline": "Personal finance comparison platform. Deep spruce green, mint washes, near-square corners",
+      "description": "An analysis of NerdWallet's design language — a personal-finance comparison platform built almost entirely from one deep green and a ladder of mints beneath it. Editorial pages open on a green gradient band, then drop to near-white where dense comparison tables do the real work. Corners are almost square, shadows are nearly absent, and the whole system separates content with hairlines and pale mint washes rather than elevation.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#008254",
+        "accent": "#008254",
+        "swatches": [
+          "#008254",
+          "#006642",
+          "#00482f",
+          "#9ae600",
+          "#005fb9",
+          "#de2828",
+          "#8dc63f",
+          "#a8ea4c",
+          "#4b99e6",
+          "#ddfa88"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Gotham",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 700,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 52
+        },
+        "body": {
+          "role": "ui-sm",
+          "family": "Gotham",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.3"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xxs": "1px",
+        "xs": "2px",
+        "sm": "4px",
+        "md": "6px",
+        "lg": "8px",
+        "xl": "10px",
+        "xxl": "12px",
+        "xxxl": "16px",
+        "tooltip": "20px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "nike",
+      "name": "Nike",
+      "category": "ecommerce",
+      "categoryLabel": "E-commerce & Retail",
+      "tagline": "Athletic retail. Monochrome UI, massive uppercase Futura, full-bleed photography",
+      "description": "A photography-first commerce system built on extreme typographic contrast — towering uppercase Futura display lockups burned into editorial campaign imagery, sitting above a dense, neutral, near-monochrome retail chrome of pill-shaped black CTAs, gray search and tag pills, and tight 8px-grid product cards. The brand's voice is athletic, kinetic, and absolute: pure black, pure white, a single soft surface gray, and a deliberately small set of semantic accents (sale red, success green, restrained category tints) — every chromatic moment is reserved for editorial photography or pricing signal, never decorative chrome.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#111111",
+        "primary": "#111111",
+        "accent": "#d30005",
+        "swatches": [
+          "#d30005",
+          "#780700",
+          "#007d48",
+          "#0034e3",
+          "#4c012d",
+          "#1151ff",
+          "#0a7281",
+          "#ed1aa0",
+          "#1eaa52",
+          "#ffb0dd"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-campaign",
+          "family": "Nike Futura ND",
+          "stack": "'Futura', 'Futura PT', 'Century Gothic', 'Jost', sans-serif",
+          "weight": 500,
+          "tracking": "0",
+          "uppercase": true,
+          "size": 96
+        },
+        "body": {
+          "role": "body-md",
+          "family": "Helvetica Now Text",
+          "stack": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "sm": "18px",
+        "md": "24px",
+        "lg": "30px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "nintendo-2001",
+      "name": "Nintendo.com (2001)",
+      "category": "retro",
+      "categoryLabel": "Retro Web · DESIGN.md Nostalgia",
+      "tagline": "Y2K \"console chrome\" web. Brushed-periwinkle beveled metal panels, a halftone-dotted carbon nav glowing amber, outlined Arial-Black box-art wordmarks over circuit-board hero fields, and a pixel Mario welcome bubble.",
+      "description": "An analysis of Nintendo.com's 2001 design language — a brushed-periwinkle \"console chrome\" interface where every panel is a beveled metal plate, navigation glows amber over a halftone-dotted carbon bar, and bold outlined display type sits on circuit-board hero fields. A Y2K hardware aesthetic that treats the web page like the faceplate of a game system.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#111111",
+        "primary": "#111111",
+        "accent": "#111111",
+        "swatches": []
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "Arial Black",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 900,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 44
+        },
+        "body": {
+          "role": "ui-label",
+          "family": "Arial",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.1"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "2px",
+        "sm": "4px",
+        "md": "6px",
+        "lg": "10px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "notion",
+      "name": "Notion",
+      "category": "saas",
+      "categoryLabel": "Productivity & SaaS",
+      "tagline": "All-in-one workspace. Warm minimalism, serif headings, soft surfaces",
+      "description": "Notion presents itself as the all-in-one workspace through a confident, illustration-rich brand voice — anchored by a deep navy hero band () decorated with brand-colored sticky-note dots and mesh wire illustrations, a signature purple pill primary CTA (), and a rich palette of pastel-tinted feature cards that echo the colorful database properties of the live product. The system uses a Notion-Sans (Inter-based) typeface across every UI surface, anchors a 4-tier pricing comparison (Free / Plus / Business / Enterprise), and presents the live workspace UI mockup directly inside the hero band. Coverage spans homepage, Enterprise, Product AI, Product Agents, Startups, and Pricing surfaces.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#1a1a1a",
+        "primary": "#5645d4",
+        "accent": "#0075de",
+        "swatches": [
+          "#0075de",
+          "#005bab",
+          "#dd5b00",
+          "#793400",
+          "#1aae39",
+          "#070f24",
+          "#523410",
+          "#0a1530",
+          "#e03131",
+          "#7b3ff2"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "hero-display",
+          "family": "Notion Sans",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 600,
+          "tracking": "-2px",
+          "uppercase": false,
+          "size": 80
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Notion Sans",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.50"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "xxl": "20px",
+        "xxxl": "24px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "nvidia",
+      "name": "NVIDIA",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "GPU computing. Green-black energy, technical power aesthetic",
+      "description": "An engineering-grade marketing system organized around two surface modes — a deep black canvas for hero and footer chapters and a flat paper-white canvas for body content — connected by a single, almost violently saturated NVIDIA Green accent that carries every CTA, every active tab, and the small decorative corner squares that mark out cards. The system is unapologetically angular: 2px radius across every surface, tight bold sans-serif typography in NVIDIA's proprietary EMEA cut, and a hairline gray rule that separates dense multi-column technical content. There is no decorative gradient, no atmospheric mesh, no soft drop shadow — just black, white, gray, and green stacked into a structured editorial grid that scales from product cards to massive industry landing pages without bending its rules.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#76b900",
+        "accent": "#76b900",
+        "swatches": [
+          "#76b900",
+          "#5a8d00",
+          "#0046a4",
+          "#df6500",
+          "#ef9100",
+          "#3f8500",
+          "#650b0b",
+          "#e52020",
+          "#4d1368",
+          "#bff230"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "NVIDIA-EMEA",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 700,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 48
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "NVIDIA-EMEA",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.67"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "1px",
+        "sm": "2px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "ollama",
+      "name": "Ollama",
+      "category": "ai",
+      "categoryLabel": "AI & LLM Platforms",
+      "tagline": "Run LLMs locally. Terminal-first, monochrome simplicity",
+      "description": "An almost defiantly minimal documentation-first system that treats the home page like a Markdown README — paper-white canvas, 36px center-aligned heading, a single black pill CTA, an inline terminal install snippet, and a hand-drawn llama mascot as the only ornamental element. No gradient, no hero photography, no marketing pyrotechnics. The chrome is a tiny utility palette of pure black, pure white, and three neutral grays; every interactive element is fully rounded into a pill (`{rounded.full}`); typography is SF Pro Rounded for headings paired with system sans for body and ui-monospace for code. Pricing tiers, FAQs, and \"your data stays yours\" guarantees all sit on the same flat canvas inside thin-border cards — the system is the documentation, and the documentation is the system.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#000000",
+        "accent": "#ffbd2e",
+        "swatches": [
+          "#ffbd2e",
+          "#27c93f",
+          "#ff5f56",
+          "#000000",
+          "#ffffff",
+          "#090909",
+          "#525252",
+          "#737373",
+          "#a3a3a3",
+          "#fafafa"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "SF Pro Rounded",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 500,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 36
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "ui-sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.43"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "opencode.ai",
+      "name": "OpenCode AI",
+      "category": "ai",
+      "categoryLabel": "AI & LLM Platforms",
+      "tagline": "AI coding platform. Developer-centric dark theme",
+      "description": "A terminal-native marketing system rendered entirely in Berkeley Mono — every word on the page, from the hero headline down to the footer fine print, is monospaced. The page itself reads like a manpage or a static-site README: warm cream canvas (`#fdfcfc`), nearly-black ink (`#201d1d`), 4px-radius rectangles for the few interactive elements, and bracketed `[+]`/`[-]` ASCII markers used as bullets. The brand's only \"visual moment\" is a single dark hero card that mocks up the OpenCode TUI itself — black background, monospaced terminal output, ASCII pipe characters, and a wordmark rendered as block-pixel ASCII. Every section sits as a hairline-bordered text block on the cream canvas with no shadows, no gradients, no decorative imagery, and no non-monospaced character anywhere in the system.",
+      "dark": true,
+      "colors": {
+        "bg": "#201d1d",
+        "fg": "#fdfcfc",
+        "primary": "#30d158",
+        "accent": "#0f0000",
+        "swatches": [
+          "#0f0000",
+          "#007aff",
+          "#0056b3",
+          "#004085",
+          "#d70015",
+          "#a50011",
+          "#ff9f0a",
+          "#cc7f08",
+          "#995f06",
+          "#ff3b30"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Berkeley Mono",
+          "stack": "ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace",
+          "weight": 700,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 38
+        },
+        "body": {
+          "role": "body-md",
+          "family": "Berkeley Mono",
+          "stack": "ui-monospace, 'SF Mono', 'Cascadia Mono', Menlo, monospace",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "sm": "4px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "oracle",
+      "name": "Oracle",
+      "category": "backend",
+      "categoryLabel": "Backend, Database & DevOps",
+      "tagline": "Enterprise cloud and database software. Warm neutral ladder, charcoal-only actions, red saved for the wordmark",
+      "description": "An analysis of Oracle's design language — an enterprise system built on a warm neutral ladder rather than a colour palette. Six numbered greys carry almost every surface, a single dark charcoal carries every action, and the famous red is held back for the wordmark alone. Two display registers coexist, being a very light sans on the corporate index and a Georgia serif across the product pages, and the only chromatic moments are a thin gold rule under a headline and the occasional full-width band of teal or forest green.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#161513",
+        "primary": "#312d2a",
+        "accent": "#006b8f",
+        "swatches": [
+          "#006b8f",
+          "#d63b25",
+          "#227e9e",
+          "#c74634",
+          "#f0cc71",
+          "#33553c",
+          "#f7e0a1",
+          "#211e1c",
+          "#312d2a",
+          "#161513"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-serif-xl",
+          "family": "Georgia",
+          "stack": "Georgia, 'Times New Roman', serif",
+          "weight": 400,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 56
+        },
+        "body": {
+          "role": "body",
+          "family": "Oracle Sans",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "22.4px"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "15px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "oura",
+      "name": "Oura",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "Smart ring wellness brand. Warm paper cream, editorial serif, earth-tone accents",
+      "description": "An analysis of Oura's design language — a warm-paper wellness system that pairs a high-contrast Editorial serif with a quiet grotesque sans, wraps every surface in a cream-and-earth palette drawn from mustard, clay and olive, and drives conversion with a single decisive action blue against otherwise calm, photography-led layouts.",
+      "dark": false,
+      "colors": {
+        "bg": "#f7f1e8",
+        "fg": "#1c1b1a",
+        "primary": "#2a72de",
+        "accent": "#684d07",
+        "swatches": [
+          "#684d07",
+          "#e33a22",
+          "#af751b",
+          "#2a72de",
+          "#bc924c",
+          "#ddaa61",
+          "#224228",
+          "#39221e",
+          "#ddbe78",
+          "#6b443d"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "Editorial New",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 300,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 110
+        },
+        "body": {
+          "role": "ui",
+          "family": "AkkuratLL",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.4"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "8px",
+        "md": "12px",
+        "lg": "24px",
+        "xl": "40px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "pinterest",
+      "name": "Pinterest",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "Visual discovery platform. Red accent, masonry grid, image-first",
+      "description": "A photography-first discovery system organized around the Pinterest Red CTA, the masonry pin grid, and a soft warm-cream chrome that gets out of the imagery's way. The home page is a content-discovery tool wearing the chrome of a magazine publisher: 70px display headlines, friendly Pin Sans typography, fully-rounded pill buttons (16px) on a cream-tinted neutral palette, and a sticky red \"Sign up\" CTA that anchors every viewport. Pin imagery is the system's load-bearing visual element — square, portrait, and landscape pins tile in a column-based masonry grid where each tile is a fully-rounded 16px-radius card, separated by tight 8px gutters. The chrome is otherwise quiet: warm grays, true whites, and a single saturated red — no decorative gradients, no atmospheric backgrounds, no shadows beyond a soft modal scrim.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#e60023",
+        "accent": "#e60023",
+        "swatches": [
+          "#e60023",
+          "#cc001f",
+          "#9e0a0a",
+          "#7e238b",
+          "#103c25",
+          "#435ee5",
+          "#617bff",
+          "#6845ab",
+          "#211922",
+          "#c7f0da"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Pin Sans",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 600,
+          "tracking": "-1.2px",
+          "uppercase": false,
+          "size": 70
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Pin Sans",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.4"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "sm": "8px",
+        "md": "16px",
+        "lg": "32px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "playstation",
+      "name": "PlayStation",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "Gaming console retail. Three-surface channel layout, cyan hover-scale interaction",
+      "description": "A three-surface marketing system organized around alternating black, white, and PlayStation Blue chapters that scroll past the viewer like a console launch trailer. Each section has a single editorial purpose — hero photography, console product render, PS Plus tier callout, news strip — and each owns one of three full-bleed canvas modes. The chrome is unusually quiet for a gaming brand: bright PlayStation Blue (`#0070d1`) carries every primary CTA as a fully-rounded pill, the proprietary SST face renders display copy at a signature weight 300 (light) for an airy, premium feel, and a crisp 8px-radius secondary card system carries product info on either canvas mode. The system never decorates — no gradient backgrounds on chrome, no atmospheric mesh, no drop shadows beyond a faint section-divide. Imagery does all the heavy lifting: console glamour shots, game key art, and PS Plus tier illus",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#0070d1",
+        "accent": "#0070d1",
+        "swatches": [
+          "#0070d1",
+          "#0064b7",
+          "#004d8d",
+          "#d53b00",
+          "#aa2f00",
+          "#d63d00",
+          "#ee8e00",
+          "#deff20",
+          "#ffce21",
+          "#c81b3a"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "PlayStation SST",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 300,
+          "tracking": "-0.1px",
+          "uppercase": false,
+          "size": 54
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "PlayStation SST",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "sm": "4px",
+        "md": "8px",
+        "lg": "16px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "posthog",
+      "name": "PostHog",
+      "category": "backend",
+      "categoryLabel": "Backend, Database & DevOps",
+      "tagline": "Product analytics. Playful hedgehog branding, developer-friendly dark UI",
+      "description": "A playful developer-tools system rendered on a warm cream canvas with hand-drawn hedgehog mascots dotted across every page like marginalia in a sketchbook. The chrome reads like a friendly engineering blog: olive-gray ink (#4d4f46) for body, deep olive-charcoal (#23251d) for headlines, IBM Plex Sans Variable typography in tight 1.43-line-height paragraphs, and a single saturated yellow-orange CTA pill (#f7a501) carrying every primary action. The system actively rejects the genre's typical somber dark-tech aesthetic in favor of a creamy, textbook-illustration sensibility — bordered cards stack on the cream canvas with 4–6px radii, doc sidebars use rounded outline-icon mini-illustrations, and the home page leans on cartoon characters (hedgehogs in lab coats, hedgehogs at terminals, hedgehogs in lounge chairs) as its signature decoration. Code samples and product analytics charts live insid",
+      "dark": true,
+      "colors": {
+        "bg": "#23251d",
+        "fg": "#ffffff",
+        "primary": "#f7a501",
+        "accent": "#f7a501",
+        "swatches": [
+          "#f7a501",
+          "#dd9001",
+          "#1078a3",
+          "#b17816",
+          "#1d4ed8",
+          "#2c84e0",
+          "#cd4239",
+          "#2c8c66",
+          "#7c44a6",
+          "#23251d"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "IBM Plex Sans Variable",
+          "stack": "'IBM Plex Sans', 'Helvetica Neue', sans-serif",
+          "weight": 700,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 36
+        },
+        "body": {
+          "role": "body-xs",
+          "family": "IBM Plex Sans Variable",
+          "stack": "'IBM Plex Sans', 'Helvetica Neue', sans-serif",
+          "lineHeight": "1.43"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "2px",
+        "sm": "4px",
+        "md": "6px",
+        "lg": "8px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "raycast",
+      "name": "Raycast",
+      "category": "devtools",
+      "categoryLabel": "Developer Tools & IDEs",
+      "tagline": "Productivity launcher. Sleek dark chrome, vibrant gradient accents",
+      "description": "Raycast's marketing system reads like an extended product screenshot. The chrome IS the in-product chrome at marketing scale: pure-near-black canvas, hairline 1px borders, command-palette-style cards, Inter typography with the ss03 stylistic set enabled site-wide, white CTA pill, and a small set of saturated category accent colors (yellow / red / green / blue) reserved for extension and feature illustrations. Section rhythm is generous (~96px) but the page never breaks tonal continuity — the whole site sits in one continuous dark mode.",
+      "dark": true,
+      "colors": {
+        "bg": "#07080a",
+        "fg": "#f4f4f6",
+        "primary": "#ffffff",
+        "accent": "#a1131a",
+        "swatches": [
+          "#a1131a",
+          "#ffc533",
+          "#57c1ff",
+          "#ff5757",
+          "#ff6161",
+          "#59d499",
+          "#07080a",
+          "#242728",
+          "#18191a",
+          "#101111"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Inter",
+          "stack": "'Inter', system-ui, sans-serif",
+          "weight": 600,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Inter",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "1.6"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "10px",
+        "xl": "16px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "renault",
+      "name": "Renault",
+      "category": "automotive",
+      "categoryLabel": "Automotive",
+      "tagline": "French automotive. Vivid aurora gradients, NouvelR proprietary typeface, zero-radius buttons",
+      "description": "Renault's web presence pairs the freshly-modernised Renault diamond\n(the 2021 flat-line rhombus mark) with a stark black-and-white canvas, a\nsignature Sunlight Yellow accent, and the proprietary NouvelR display\ntypeface. The system reads as confident, photography-first automotive — large\nhero cars on neutral or atmospheric backdrops, square-edged or barely-rounded\ncontainers, and a small disciplined palette where every coloured element is\nintentional. Tile grids, full-bleed banners, and a recurring \"configurator\"\nsurface (white card, yellow accent dots, neutral product chrome) carry the\nmass-market dealership tone without crossing into luxury.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#ffed00",
+        "accent": "#ffed00",
+        "swatches": [
+          "#ffed00",
+          "#e6d200",
+          "#0000ee",
+          "#337ab7",
+          "#f0ad4e",
+          "#be6464",
+          "#8dc572",
+          "#000000",
+          "#222222",
+          "#333333"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "NouvelR",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 700,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 56
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "NouvelR",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.57"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "2px",
+        "sm": "3px",
+        "md": "4px",
+        "pill": "46px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "replicate",
+      "name": "Replicate",
+      "category": "ai",
+      "categoryLabel": "AI & LLM Platforms",
+      "tagline": "Run ML models via API. Clean white canvas, code-forward",
+      "description": "Replicate's marketing surfaces pair the warm-cream developer-tools aesthetic\nof an indie ML playground with a confident hot-orange brand accent and a\nsignature display typeface (rb-freigeist-neue) sized aggressively large at\n72px+. The system reads as \"AI lab notebook crossed with print magazine\":\ncream and bone surfaces, dark ink type, monospace code wells, irregular\nhand-drawn-feeling diagrams, and a rich orange used scarcely on the most\nconsequential CTA. Photography of contributors and example outputs is\nsquare-ish with mid-radius corners; everything else is borderless or hairline.",
+      "dark": false,
+      "colors": {
+        "bg": "#f9f7f3",
+        "fg": "#202020",
+        "primary": "#ea2804",
+        "accent": "#c01f00",
+        "swatches": [
+          "#c01f00",
+          "#ea2804",
+          "#ff6a3d",
+          "#2b9a66",
+          "#f4a8a0",
+          "#24292e",
+          "#f3f0e8",
+          "#f9f7f3",
+          "#ffffff",
+          "#202020"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xxl",
+          "family": "rb-freigeist-neue",
+          "stack": "'Geist', 'Inter', system-ui, sans-serif",
+          "weight": 700,
+          "tracking": "-3px",
+          "uppercase": false,
+          "size": 128
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "basier-square",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.43"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "6px",
+        "md": "10px",
+        "lg": "16px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "resend",
+      "name": "Resend",
+      "category": "saas",
+      "categoryLabel": "Productivity & SaaS",
+      "tagline": "Email API for developers. Minimal dark theme, monospace accents",
+      "description": "Resend's marketing surfaces sit on a near-pure black canvas with off-white\ntext and a single signature color — the deep editorial-serif Domaine\nDisplay headline mark — that gives an otherwise utilitarian developer-tool\nbrand its print-magazine confidence. The system pairs Domaine Display\n(oversized 76px–96px serif, ss01/ss04/ss11 features on) with ABC Favorit\nfor body and Inter for UI. Surfaces rely on subtle 6–9% opacity gradient\nglows, hairline 1px borders made from translucent white, and a strict\nrounded-12px container vocabulary. There is no decorative chrome — just\ntype, code, and atmospheric depth.",
+      "dark": true,
+      "colors": {
+        "bg": "#000000",
+        "fg": "#fcfdff",
+        "primary": "#fcfdff",
+        "accent": "#11ff99",
+        "swatches": [
+          "#11ff99",
+          "#ff801f",
+          "#ff2047",
+          "#3b9eff",
+          "#ffc53d",
+          "#06060a",
+          "#0a0a0c",
+          "#101012",
+          "#464a4d",
+          "#888e90"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xxl",
+          "family": "Domaine Display",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 400,
+          "tracking": "-0.96px",
+          "uppercase": false,
+          "size": 96
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Inter",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "1.43"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "revolut",
+      "name": "Revolut",
+      "category": "fintech",
+      "categoryLabel": "Fintech & Crypto",
+      "tagline": "Digital banking. Sleek dark interface, gradient cards, fintech precision",
+      "description": "Revolut's marketing surfaces pair a stark black canvas with the brand's\ncobalt-violet (`#494fdf`) and a wide accent palette of deep, fully-saturated\nproduct colours — teal, light-blue, deep pink, light-green, warning orange.\nThe system reads as fintech-meets-product-brochure: oversized 80px–136px\nAeonik Pro display headlines, generous whitespace, photography-led hero\nbands, and full-width product mockups (cards, phones, terminals) shown as\nhero objects inside near-black sections. Most surfaces are either black or\noff-white; pill-shaped buttons and rounded-12/20px content cards carry the\nconsumer-financial-app feel without crossing into playful territory.",
+      "dark": true,
+      "colors": {
+        "bg": "#000000",
+        "fg": "#ffffff",
+        "primary": "#ec7e00",
+        "accent": "#00a87e",
+        "swatches": [
+          "#00a87e",
+          "#007bc2",
+          "#006400",
+          "#b09000",
+          "#ec7e00",
+          "#8b0000",
+          "#e61e49",
+          "#428619",
+          "#376cd5",
+          "#e23b4a"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xxl",
+          "family": "Aeonik Pro",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 500,
+          "tracking": "-2.72px",
+          "uppercase": false,
+          "size": 136
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Inter",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "1.43"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "sm": "8px",
+        "md": "12px",
+        "lg": "20px",
+        "xl": "28px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "runwayml",
+      "name": "Runway",
+      "category": "ai",
+      "categoryLabel": "AI & LLM Platforms",
+      "tagline": "AI creative-tools platform with an editorial film-festival aesthetic — cinematic dark heroes, paper-white reading bands, single proprietary sans, and pure black pill CTAs.",
+      "description": "Runway's interface is a cinematic reel brought to life as a website — a dark, editorial, film-production-grade design where full-bleed photography and video ARE the primary UI elements. This is not a typical tech product page; it's a visual manifesto for AI-powered creativity. Every section feels like a frame from a film: dramatic lighting, sweeping landscapes, and intimate human moments captured in high-quality imagery that dominates the viewport.",
+      "dark": true,
+      "colors": {
+        "bg": "#000000",
+        "fg": "#ffffff",
+        "primary": "#6b7280",
+        "accent": "#6b7280",
+        "swatches": [
+          "#6b7280",
+          "#767d88",
+          "#7d848e",
+          "#27272a",
+          "#c9ccd1",
+          "#e9ecf2",
+          "#d0d4d4",
+          "#000000",
+          "#030303",
+          "#1a1a1a"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "grotesque display",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 300,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": null
+      },
+      "radius": {}
+    },
+    {
+      "slug": "sanity",
+      "name": "Sanity",
+      "category": "backend",
+      "categoryLabel": "Backend, Database & DevOps",
+      "tagline": "Headless content platform with a dark-first editorial marketing surface — 112px display type, IBM Plex Mono technical eyebrows, and a single coral-red accent reserved for the highest-priority CTA.",
+      "description": "Sanity's website is a developer-content platform rendered as a nocturnal command center -- dark, precise, and deeply structured. The entire experience sits on a near-black canvas (`#0b0b0b`) that reads less like a \"dark mode toggle\" and more like the natural state of a tool built for people who live in terminals. Where most CMS marketing pages reach for friendly pastels and soft illustration, Sanity leans into the gravity of its own product: structured content deserves a structured stage.",
+      "dark": true,
+      "colors": {
+        "bg": "#000000",
+        "fg": "#ffffff",
+        "primary": "#afe3ff",
+        "accent": "#0052ef",
+        "swatches": [
+          "#0052ef",
+          "#19d600",
+          "#dd0000",
+          "#072227",
+          "#37cd84",
+          "#55beff",
+          "#f36458",
+          "#afe3ff",
+          "#0b0b0b",
+          "#212121"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "monospace display",
+          "stack": "ui-monospace, 'SF Mono', Menlo, monospace",
+          "weight": 800,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": null
+      },
+      "radius": {}
+    },
+    {
+      "slug": "sap",
+      "name": "SAP",
+      "category": "saas",
+      "categoryLabel": "Productivity & SaaS",
+      "tagline": "Enterprise business software. White canvas, flat blue bands, application-frame chrome",
+      "description": "An analysis of SAP's design language — an enterprise system that keeps almost everything on white and spends its structure on two greys and one blue. The chrome is deliberately quiet, a 60px light-grey bar over a product tab rail, so the page reads as an application frame rather than a marketing surface. Depth comes from broad flat bands rather than shadow, corners stay at 8px on controls and 12px on media, and the brand's own variable typeface carries a 350-to-700 weight range that lets a 15px list item and a 15px nav link read as different classes of text at the same size.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#0057d2",
+        "accent": "#0057d2",
+        "swatches": [
+          "#0057d2",
+          "#0040b0",
+          "#022879",
+          "#6bc0ff",
+          "#223548",
+          "#354a5f",
+          "#475e75",
+          "#ebf8ff",
+          "#f7f4ff",
+          "#eaecee"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "72 Brand Variable",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 700,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 57
+        },
+        "body": {
+          "role": "body",
+          "family": "72 Brand Variable",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "27px"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "sm": "4px",
+        "md": "8px",
+        "lg": "12px"
+      }
+    },
+    {
+      "slug": "sentry",
+      "name": "Sentry",
+      "category": "backend",
+      "categoryLabel": "Backend, Database & DevOps",
+      "tagline": "Error monitoring. Dark dashboard, data-dense, pink-purple accent",
+      "description": "An inspired interpretation of Sentri's design language — a developer-tools brand built on a deep purple-violet midnight canvas, electric lime accents, and a slightly subversive illustrated personality. The system pairs a custom display sans (chunky, playful, near-condensed) with the open Rubik family for UI copy and Monaco for code, then leans on dark-on-light pricing surfaces, sticker-style mascots, and a single-color CTA hierarchy where black-violet buttons read as the primary action against either polarity.",
+      "dark": true,
+      "colors": {
+        "bg": "#1a1a1a",
+        "fg": "#ffffff",
+        "primary": "#c2ef4e",
+        "accent": "#422082",
+        "swatches": [
+          "#422082",
+          "#c2ef4e",
+          "#150f23",
+          "#1f1633",
+          "#6a5fc1",
+          "#362d59",
+          "#fa7faa",
+          "#9dc1f5",
+          "#79628c",
+          "#3f3849"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-hero",
+          "family": "Sentri Display, Rubik, system-ui, sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 700,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 88
+        },
+        "body": {
+          "role": "body-lg",
+          "family": "Rubik, -apple-system, system-ui, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "lineHeight": "2.0"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "10px",
+        "xl": "12px",
+        "xxl": "18px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "shopify",
+      "name": "Shopify",
+      "category": "ecommerce",
+      "categoryLabel": "E-commerce & Retail",
+      "tagline": "E-commerce platform. Dark-first cinematic, neon green accent, ultra-light display type",
+      "description": "An inspired interpretation of Shopifi's design language — a cinematic commerce platform that runs two parallel design tracks. The marketing-hero and product-narrative pages live on near-black canvases with full-bleed photography of merchants, giant Neue Haas Grotesk display type at thin weights, and a single black-pill CTA stroked in white. The transactional pages (pricing, signup, dashboards) flip to a cream-mint canvas with pastel aloe and pistachio greens, the same pill button vocabulary, and Inter for UI body. The two tracks share typographic DNA but diverge sharply in canvas polarity — and that choice is the brand.",
+      "dark": true,
+      "colors": {
+        "bg": "#000000",
+        "fg": "#ffffff",
+        "primary": "#c1fbd4",
+        "accent": "#1e2c31",
+        "swatches": [
+          "#1e2c31",
+          "#c1fbd4",
+          "#d4f9e0",
+          "#99b3ad",
+          "#3f3f46",
+          "#52525b",
+          "#9dabad",
+          "#71717a",
+          "#9797a2",
+          "#bdbdca"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xxl",
+          "family": "NeueHaasGrotesk Display, Helvetica, Arial, sans-serif",
+          "stack": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "weight": 330,
+          "tracking": "2.4px",
+          "uppercase": false,
+          "size": 96
+        },
+        "body": {
+          "role": "body-md",
+          "family": "Inter Variable, Inter, Helvetica, Arial, sans-serif",
+          "stack": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "5px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "20px",
+        "pill": "9999px"
+      }
+    },
+    {
+      "slug": "slack",
+      "name": "slack",
+      "category": "saas",
+      "categoryLabel": "Productivity & SaaS",
+      "tagline": "An inspired interpretation of Slacc's design language — a workplace messaging brand built on a deep aubergine primary, with cream-lavender h",
+      "description": "An inspired interpretation of Slacc's design language — a workplace messaging brand built on a deep aubergine primary, with cream-lavender hero gradients, blue inline links, and pill CTAs. The system pairs a proprietary humanist sans for display with a separate utility sans for body, and stages product UI mockups inside soft pastel-mesh hero composites that act as both decoration and feature explanation.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#1d1d1d",
+        "primary": "#4a154b",
+        "accent": "#007a5a",
+        "swatches": [
+          "#007a5a",
+          "#1264a3",
+          "#cc4117",
+          "#4a154b",
+          "#3860be",
+          "#611f69",
+          "#481a54",
+          "#592466",
+          "#d9bdde",
+          "#f4ede4"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xxl",
+          "family": "Salesforce-Avant-Garde, system-ui, -apple-system, BlinkMacSystemFont, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 700,
+          "tracking": "-0.768px",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-md",
+          "family": "Salesforce-Sans, system-ui, -apple-system, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "lineHeight": "1.55"
+        }
+      },
+      "radius": {
+        "xs": "2px",
+        "sm": "4px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "xxl": "48px",
+        "pill": "90px"
+      }
+    },
+    {
+      "slug": "spacex",
+      "name": "SpaceX",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "Space technology. Stark black and white, full-bleed imagery, futuristic",
+      "description": "An inspired interpretation of Spasex's design language — a mission-oriented aerospace brand built on pure black canvas, full-bleed photographic and video heroes of rockets and Mars landscapes, and uppercase D-DIN display type set in tight vertical leading. UI chrome is intentionally minimal a single ghost outlined pill button per band, all-caps eyebrow microtext, and a fixed top nav over photography. The system is unapologetically austere — black, white, and the imagery itself.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#000000",
+        "accent": "#0000ee",
+        "swatches": [
+          "#0000ee",
+          "#3a3a3f",
+          "#5a5a5f",
+          "#f0f0fa",
+          "#e0e0e8",
+          "#000000",
+          "#ffffff",
+          "#0a0a0a"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xxl",
+          "family": "D-DIN-Bold, Arial Narrow, Arial, Verdana, sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 700,
+          "tracking": "1.6px",
+          "uppercase": false,
+          "size": 80
+        },
+        "body": {
+          "role": "body-lg",
+          "family": "D-DIN, Arial, Verdana, sans-serif",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "lineHeight": "1.7"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "8px",
+        "md": "16px",
+        "pill": "32px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "spotify",
+      "name": "Spotify",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "Music streaming. Vibrant green on dark, bold type, album-art-driven",
+      "description": "Spotify's web interface is a dark, immersive music player that wraps listeners in a near-black cocoon (`#121212`, `#181818`, `#1f1f1f`) where album art and content become the primary source of color. The design philosophy is \"content-first darkness\" — the UI recedes into shadow so that music, podcasts, and playlists can glow. Every surface is a shade of charcoal, creating a theater-like environment where the only true color comes from the iconic Spotify Green (`#1ed760`) and the album artwork itself.",
+      "dark": true,
+      "colors": {
+        "bg": "#000000",
+        "fg": "#ffffff",
+        "primary": "#1ed760",
+        "accent": "#1ed760",
+        "swatches": [
+          "#1ed760",
+          "#1db954",
+          "#ffa42b",
+          "#539df5",
+          "#f3727f",
+          "#121212",
+          "#181818",
+          "#1f1f1f",
+          "#ffffff",
+          "#b3b3b3"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "grotesque display",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 800,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": null
+      },
+      "radius": {}
+    },
+    {
+      "slug": "starbucks",
+      "name": "Starbucks",
+      "category": "ecommerce",
+      "categoryLabel": "E-commerce & Retail",
+      "tagline": "Coffee retail flagship. Four-tier earth-green system, warm cream canvas, proprietary SoDoSans typography",
+      "description": "Starbucks' design system is a **warm, confident retail flagship** wearing the green of their storefront apron across every surface. The canvas alternates between a neutral-warm cream (`#f2f0eb`) and a ceramic off-white (`#edebe9`) — colors that reference actual store materials: the paper napkins, the café walls, the wood finishes — while the signature **Starbucks Green** (`#006241`) anchors the brand moment on hero bands, CTAs, and the Rewards experience. The greens come in four calibrated shades (Starbucks, Accent, House, Uplift) each mapped to a specific surface role, and gold (`#cba258`) ap",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#1E3932",
+        "accent": "#006241",
+        "swatches": [
+          "#006241",
+          "#00754A",
+          "#fbbc05",
+          "#c82014",
+          "#cba258",
+          "#1E3932",
+          "#2b5148",
+          "#dfc49d",
+          "#33433d",
+          "#d4e9e2"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "grotesque display",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 800,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": null
+      },
+      "radius": {}
+    },
+    {
+      "slug": "stripe",
+      "name": "Stripe",
+      "category": "fintech",
+      "categoryLabel": "Fintech & Crypto",
+      "tagline": "Payment infrastructure. Signature purple gradients, weight-300 elegance",
+      "description": "An inspired interpretation of Stripi's design language — a financial-infrastructure brand built on a deep navy ink, an electric indigo primary, and a recurring atmospheric gradient mesh that occupies the upper third of nearly every marketing page. The system pairs the proprietary Sohne family at thin (300) weights with negative letter-spacing for editorial-density display headlines, and uses tabular-figure body type where money and numerics matter. Buttons are tight-radius pills, cards live on near-white surfaces, and the dashboard track flips polarity to a familiar dark-app shell.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#0d253d",
+        "primary": "#533afd",
+        "accent": "#003770",
+        "swatches": [
+          "#003770",
+          "#ea2261",
+          "#0d253d",
+          "#533afd",
+          "#4434d4",
+          "#9b6829",
+          "#2e2b8c",
+          "#1c1e54",
+          "#665efd",
+          "#f96bee"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xxl",
+          "family": "sohne-var, 'SF Pro Display', system-ui, -apple-system, sans-serif",
+          "stack": "'Inter', 'Sohne', 'Helvetica Neue', sans-serif",
+          "weight": 300,
+          "tracking": "-1.4px",
+          "uppercase": false,
+          "size": 56
+        },
+        "body": {
+          "role": "body-tabular",
+          "family": "sohne-var, 'SF Pro Display', system-ui, -apple-system, sans-serif",
+          "stack": "'Inter', 'Sohne', 'Helvetica Neue', sans-serif",
+          "lineHeight": "1.4"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "pill": "9999px"
+      }
+    },
+    {
+      "slug": "supabase",
+      "name": "Supabase",
+      "category": "backend",
+      "categoryLabel": "Backend, Database & DevOps",
+      "tagline": "Open-source Firebase alternative. Dark emerald theme, code-first",
+      "description": "An inspired interpretation of Supabaze's design language — an open-source database platform built on a clean white-and-near-black system with a single signature emerald-green CTA, a custom humanist sans display tier, and dense product UI mockups composited above the hero. The brand reads as quietly technical: minimal chrome, a near-monochrome palette, and the green primary acting as the only chromatic event on the page.",
+      "dark": true,
+      "colors": {
+        "bg": "#1c1c1c",
+        "fg": "#ffffff",
+        "primary": "#3ecf8e",
+        "accent": "#c7007e",
+        "swatches": [
+          "#c7007e",
+          "#e2005a",
+          "#ff2201",
+          "#6b01c2",
+          "#054cff",
+          "#ffdb13",
+          "#24b47e",
+          "#3ecf8e",
+          "#4ade80",
+          "#644fc1"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xxl",
+          "family": "Circular, 'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "stack": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "weight": 500,
+          "tracking": "-1.92px",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-md",
+          "family": "Circular, 'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "stack": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "superhuman",
+      "name": "Superhuman",
+      "category": "devtools",
+      "categoryLabel": "Developer Tools & IDEs",
+      "tagline": "Fast email client. Premium dark UI, keyboard-first, purple glow",
+      "description": "An inspired interpretation of Superhumon's design language — a fast-email productivity brand split between an editorial dark hero (deep indigo navy with violet-sky atmospheric backdrop and a portrait subject) and a quiet white content body with off-warm-grey ink. The system uses a single proprietary variable display sans, heavy weight 460–540 with tight tracking, and a deep-teal closing CTA band that breaks the indigo/white rhythm with a warm dark interlude. Buttons are tight rounded rectangles, pricing is sober and dense, and the brand reads more like a high-end newsletter than a SaaS app.",
+      "dark": true,
+      "colors": {
+        "bg": "#0e3030",
+        "fg": "#ffffff",
+        "primary": "#c9b4fa",
+        "accent": "#155555",
+        "swatches": [
+          "#155555",
+          "#0e3030",
+          "#0e0c1f",
+          "#1b1938",
+          "#3f3a52",
+          "#c9b4fa",
+          "#5a5772",
+          "#bcbac9",
+          "#73706d",
+          "#292827"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xxl",
+          "family": "'Super Sans VF', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 540,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-md",
+          "family": "'Super Sans VF', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "lineHeight": "1.5"
+        }
+      },
+      "radius": {
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "tesla",
+      "name": "Tesla",
+      "category": "automotive",
+      "categoryLabel": "Automotive",
+      "tagline": "Electric vehicles. Radical subtraction, cinematic full-viewport photography, Universal Sans",
+      "description": "Tesla's website is an exercise in radical subtraction — a digital showroom where the product is everything and the interface is almost nothing. The page opens with a full-viewport hero that fills the entire screen with cinematic car photography: three vehicles arranged on polished concrete against a hazy cityscape sky, with a single model name floating above in translucent white type. There are no decorative borders, no gradients, no patterns, no shadows. The UI exists only to provide just enough navigational structure to get out of the way. Every pixel that isn't product imagery is white spac",
+      "dark": false,
+      "colors": {
+        "bg": "#FFFFFF",
+        "fg": "#393C41",
+        "primary": "#171A20",
+        "accent": "#3E6AE1",
+        "swatches": [
+          "#3E6AE1",
+          "#171A20",
+          "#393C41",
+          "#5C5E62",
+          "#D0D1D2",
+          "#FFFFFF",
+          "#F4F4F4",
+          "#8E8E8E",
+          "#EEEEEE"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "grotesque display",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 300,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": null
+      },
+      "radius": {}
+    },
+    {
+      "slug": "theverge",
+      "name": "The Verge",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "Tech editorial media. Acid-mint and ultraviolet accents, Manuka display type",
+      "description": "The Verge's 2024 redesign feels like somebody wired a Condé Nast magazine to a chiptune soundboard. The canvas is almost-black (`#131313`), the headlines are built from a brutally heavy display face (Manuka) that runs up to 107px, and the whole page is peppered with acid-mint `#3cffd0` and ultraviolet `#5200ff` that behave less like brand colors and more like hazard tape. Story tiles are not quiet gray cards — they're saturated, full-bleed color blocks (yellow, pink, orange, blue, purple) that feel like pasted-up rave flyers arranged into a timeline. The mood is \"developer console meets club n",
+      "dark": true,
+      "colors": {
+        "bg": "#000000",
+        "fg": "#ffffff",
+        "primary": "#3cffd0",
+        "accent": "#5200ff",
+        "swatches": [
+          "#5200ff",
+          "#3d00bf",
+          "#0500ff",
+          "#1eaedb",
+          "#3cffd0",
+          "#3860be",
+          "#309875",
+          "#131313",
+          "#ffffff",
+          "#2d2d2d"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display",
+          "family": "grotesque display",
+          "stack": "system-ui, 'Segoe UI', sans-serif",
+          "weight": 800,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 72
+        },
+        "body": null
+      },
+      "radius": {}
+    },
+    {
+      "slug": "together.ai",
+      "name": "Together AI",
+      "category": "ai",
+      "categoryLabel": "AI & LLM Platforms",
+      "tagline": "Open-source AI infrastructure. Technical, blueprint-style design",
+      "description": "An inspired interpretation of Together AI's design language — an AI infrastructure platform whose surface alternates between near-black hero bands (with a three-color orange-magenta-periwinkle gradient as the single piece of brand chrome) and bright white research / pricing / docs bands, knit together by a custom display sans and an uppercase mono eyebrow face.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#000000",
+        "accent": "#fc4c02",
+        "swatches": [
+          "#fc4c02",
+          "#010120",
+          "#ef2cc1",
+          "#bdbbff",
+          "#313641",
+          "#c8f6f9",
+          "#959494",
+          "#000000",
+          "#ffffff"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xxl",
+          "family": "The Future, Inter, Helvetica Neue, Arial, sans-serif",
+          "stack": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "weight": 500,
+          "tracking": "-1.92px",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-md",
+          "family": "The Future, Inter, Helvetica Neue, Arial, sans-serif",
+          "stack": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "lineHeight": "20.8px"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "3.25px",
+        "sm": "4px",
+        "md": "8px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "uber",
+      "name": "Uber",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "Mobility platform. Bold black and white, tight type, urban energy",
+      "description": "An inspired interpretation of Uber's design language — a transportation-and-delivery super-app brand whose web surface is a black-and-white duet, framed by a custom geometric display sans, accented by a single signature pill shape (radius 999px) on every interactive element, and decorated only by editorial 4:3 illustrations of riders, drivers, and city objects.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#000000",
+        "accent": "#0000ee",
+        "swatches": [
+          "#0000ee",
+          "#000000",
+          "#ffffff",
+          "#5e5e5e",
+          "#afafaf",
+          "#4b4b4b",
+          "#efefef",
+          "#f3f3f3",
+          "#e2e2e2",
+          "#282828"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xxl",
+          "family": "UberMove, UberMoveText, system-ui, Helvetica Neue, Arial, sans-serif",
+          "stack": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "weight": 700,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 52
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "UberMoveText, system-ui, Helvetica Neue, Arial, sans-serif",
+          "stack": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "lineHeight": "20px"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "pill": "999px",
+        "pill-tab": "36px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "vercel",
+      "name": "Vercel",
+      "category": "devtools",
+      "categoryLabel": "Developer Tools & IDEs",
+      "tagline": "Frontend deployment platform. Black and white precision, Geist font",
+      "description": "An inspired interpretation of Vercel's design language — a developer-platform brand whose surface is a stark black-and-ink duet on near-white canvas, broken at hero scale by a multi-color mesh gradient (cyan / blue / magenta / amber) that acts as the entire decorative system, paired with a custom geometric sans for headlines and a monospaced caption face for technical labels.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#171717",
+        "primary": "#171717",
+        "accent": "#0070f3",
+        "swatches": [
+          "#0070f3",
+          "#ee0000",
+          "#c50000",
+          "#ff0080",
+          "#007cf0",
+          "#00dfd8",
+          "#0761d1",
+          "#ab570a",
+          "#f5a623",
+          "#f9cb28"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Geist, Inter, system-ui, -apple-system, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 600,
+          "tracking": "-2.4px",
+          "uppercase": false,
+          "size": 48
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Geist, Inter, system-ui, -apple-system, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "lineHeight": "20px"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "lg": "12px",
+        "xl": "16px",
+        "pill-sm": "64px",
+        "pill": "100px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "vodafone",
+      "name": "Vodafone",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "Global telecom brand. Monumental uppercase display, Vodafone Red chapter bands",
+      "description": "An inspired interpretation of Vodafone's design language — a telecom super-brand whose web surface alternates between editorial photography hero bands with massive uppercase display headlines and clean white content bands, anchored by the company's signature scarlet red CTA and the proprietary Vodafone display sans set at impossibly heavy 800 weight.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#25282b",
+        "primary": "#e60000",
+        "accent": "#e60000",
+        "swatches": [
+          "#e60000",
+          "#25282b",
+          "#ffffff",
+          "#7e7e7e",
+          "#bebebe",
+          "#f2f2f2"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-hero",
+          "family": "Vodafone, Vodafone Rg, Helvetica Neue, Arial, sans-serif",
+          "stack": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "weight": 800,
+          "tracking": "-1px",
+          "uppercase": false,
+          "size": 144
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Vodafone, Vodafone Rg, Helvetica Neue, Arial, sans-serif",
+          "stack": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "lineHeight": "20px"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "1px",
+        "sm": "6px",
+        "card": "6px",
+        "pill-md": "32px",
+        "pill-lg": "60px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "voltagent",
+      "name": "VoltAgent",
+      "category": "ai",
+      "categoryLabel": "AI & LLM Platforms",
+      "tagline": "AI agent framework. Void-black canvas, emerald accent, terminal-native",
+      "description": "An inspired interpretation of Voltagent's design language — a developer-focused AI agent engineering platform whose surface is an unrelenting near-black canvas broken only by a single electric-green brand accent, code-editor mockups inside the hero, and a precise grid of dark feature cards that read like a documentation site dressed as marketing.",
+      "dark": true,
+      "colors": {
+        "bg": "#101010",
+        "fg": "#f2f2f2",
+        "primary": "#00d992",
+        "accent": "#00d992",
+        "swatches": [
+          "#00d992",
+          "#10b981",
+          "#2fd6a1",
+          "#8b949e",
+          "#3d3a39",
+          "#b8b3b0",
+          "#f5f6f7",
+          "#101010",
+          "#f2f2f2",
+          "#ffffff"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 400,
+          "tracking": "-0.65px",
+          "uppercase": false,
+          "size": 60
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Inter, system-ui, -apple-system, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "lineHeight": "20px"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "4px",
+        "sm": "6px",
+        "md": "8px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "warp",
+      "name": "Warp",
+      "category": "devtools",
+      "categoryLabel": "Developer Tools & IDEs",
+      "tagline": "Modern terminal. Dark IDE-like interface, block-based command UI",
+      "description": "An inspired interpretation of Warp's design language — an agentic terminal-and-development-environment brand whose surface is a warm near-charcoal canvas (a tint warmer than pure black), broken only by clean Inter typography, the occasional Instrument Serif italic moment, and dense terminal-mockup imagery; CTAs are unusually understated, with shape geometry running tighter than most marketing sites.",
+      "dark": true,
+      "colors": {
+        "bg": "#2b2622",
+        "fg": "#f7f5f0",
+        "primary": "#f7f5f0",
+        "accent": "#2b2622",
+        "swatches": [
+          "#2b2622",
+          "#383330",
+          "#3f3a36",
+          "#c9c0ad",
+          "#dad2c1",
+          "#aea69c",
+          "#f7f5f0"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 400,
+          "tracking": "-1.6px",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Inter, system-ui, -apple-system, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "lineHeight": "20px"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xxs": "1px",
+        "xs": "2px",
+        "sm": "3px",
+        "md": "4px",
+        "lg": "6px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "webflow",
+      "name": "Webflow",
+      "category": "design",
+      "categoryLabel": "Design & Creative Tools",
+      "tagline": "Visual web builder. Blue-accented, polished marketing site aesthetic",
+      "description": "An inspired interpretation of Webflow's design language — a visual web development platform whose surface contrasts a deep near-black `#080808` primary against a generous white canvas, broken by a five-stop chromatic accent system (purple / pink / blue / orange / green) that maps to the brand's product categories, and anchored by the proprietary WF Visual Sans family used at restrained 500 / 600 weights with negative tracking.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#080808",
+        "primary": "#080808",
+        "accent": "#006acc",
+        "swatches": [
+          "#006acc",
+          "#ff6b00",
+          "#00d722",
+          "#ffae13",
+          "#146ef5",
+          "#ee1d36",
+          "#3b89ff",
+          "#7a3dff",
+          "#ed52cb",
+          "#080808"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xxl",
+          "family": "WF Visual Sans Variable, Inter, system-ui, -apple-system, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 600,
+          "tracking": "-0.8px",
+          "uppercase": false,
+          "size": 80
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "WF Visual Sans Variable, Inter, system-ui, sans-serif",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "22.4px"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "xs": "2px",
+        "sm": "4px",
+        "md": "8px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "wired",
+      "name": "WIRED",
+      "category": "consumer",
+      "categoryLabel": "Media & Consumer Tech",
+      "tagline": "Tech magazine. Paper-white broadsheet density, custom serif, ink-blue links",
+      "description": "An inspired interpretation of Wired's design language — a flagship technology-magazine brand whose surface is a strict editorial duet of stark black wordmark on white canvas, anchored by a tall narrow custom display serif for hero headlines, a humanist serif body face for long-form reading, and a clean sans face for metadata; layout reads like a printed magazine ported to the web with very little marketing chrome.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#000000",
+        "primary": "#000000",
+        "accent": "#057dbc",
+        "swatches": [
+          "#057dbc",
+          "#000000",
+          "#ffffff",
+          "#1a1a1a",
+          "#757575",
+          "#e0e0e0",
+          "#f5f5f5"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-hero",
+          "family": "WiredDisplay, \"Times New Roman\", Georgia, serif",
+          "stack": "Georgia, 'Times New Roman', serif",
+          "weight": 400,
+          "tracking": "-0.5px",
+          "uppercase": false,
+          "size": 64
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Apercu, \"Helvetica Neue\", Helvetica, Arial, sans-serif",
+          "stack": "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          "lineHeight": "18px"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "wise",
+      "name": "Wise",
+      "category": "fintech",
+      "categoryLabel": "Fintech & Crypto",
+      "tagline": "International money transfer. Bright green accent, friendly and clear",
+      "description": "An inspired interpretation of Wise's design language — a global money-transfer brand whose surface combines an unusually heavy near-black display sans (weight 900 at 64–126 px) with a vivid lime-green brand accent, sage-tinted surface neutrals, and rounded white cards on a pale green-tinted canvas; the whole system reads more like a Scandinavian fintech magazine than a bank.",
+      "dark": false,
+      "colors": {
+        "bg": "#ffffff",
+        "fg": "#0e0f0c",
+        "primary": "#9fe870",
+        "accent": "#163300",
+        "swatches": [
+          "#163300",
+          "#b86700",
+          "#a7000d",
+          "#054d28",
+          "#ffd11a",
+          "#320707",
+          "#a72027",
+          "#38c8ff",
+          "#d03238",
+          "#2ead4b"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-mega",
+          "family": "Wise Sans, Inter, system-ui, -apple-system, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 900,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 126
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Inter, system-ui, sans-serif",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "20px"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "sm": "8px",
+        "md": "12px",
+        "lg": "16px",
+        "xl": "24px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "x.ai",
+      "name": "xAI",
+      "category": "ai",
+      "categoryLabel": "AI & LLM Platforms",
+      "tagline": "Elon Musk's AI lab. Stark monochrome, futuristic minimalism",
+      "description": "An inspired interpretation of xAI's design language — Elon Musk's frontier-AI company whose web surface is a strict near-black canvas broken only by white pill outlines, occasional warm sunset / dusk gradient accents, a custom geometric sans (Universal Sans) for display, and an uppercase tracked monospace caption face; the whole system reads as engineered-cosmic, unmarketed.",
+      "dark": true,
+      "colors": {
+        "bg": "#0a0a0a",
+        "fg": "#ffffff",
+        "primary": "#ffffff",
+        "accent": "#ff7a17",
+        "swatches": [
+          "#ff7a17",
+          "#7c3aed",
+          "#0d1726",
+          "#ffc285",
+          "#a0c3ec",
+          "#c4b5fd",
+          "#1a1c20",
+          "#212327",
+          "#363a3f",
+          "#7d8187"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "universalSans, Inter, system-ui, -apple-system, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 400,
+          "tracking": "-2.4px",
+          "uppercase": false,
+          "size": 96
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "universalSans, Inter, system-ui, sans-serif",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "20px"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "sm": "8px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    },
+    {
+      "slug": "zapier",
+      "name": "Zapier",
+      "category": "saas",
+      "categoryLabel": "Productivity & SaaS",
+      "tagline": "Automation platform. Warm orange, friendly illustration-driven",
+      "description": "An inspired interpretation of Zapier's design language — a workflow-automation platform whose surface combines warm-cream neutrals (`#fffefb` canvas, `#f8f4f0` soft cream) with deep coffee ink (`#201515`) and a single saturated orange CTA accent (`#ff4f00`); typography pairs the proprietary Degular Display family at hero scale with Inter for sub-displays and body, giving the brand a confident-warm rather than cool-tech voice.",
+      "dark": false,
+      "colors": {
+        "bg": "#fffefb",
+        "fg": "#201515",
+        "primary": "#ff4f00",
+        "accent": "#ff4f00",
+        "swatches": [
+          "#ff4f00",
+          "#201515",
+          "#2f2a26",
+          "#36342e",
+          "#605d52",
+          "#939084",
+          "#c5c0b1",
+          "#f8f4f0",
+          "#fffefb"
+        ]
+      },
+      "typography": {
+        "display": {
+          "role": "display-xl",
+          "family": "Degular Display, Inter, system-ui, -apple-system, sans-serif",
+          "stack": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          "weight": 500,
+          "tracking": "0",
+          "uppercase": false,
+          "size": 56
+        },
+        "body": {
+          "role": "body-sm",
+          "family": "Inter, system-ui, sans-serif",
+          "stack": "'Inter', system-ui, sans-serif",
+          "lineHeight": "24px"
+        }
+      },
+      "radius": {
+        "none": "0px",
+        "sm": "6px",
+        "md": "12px",
+        "pill": "9999px",
+        "full": "9999px"
+      }
+    }
+  ]
+}

@@ -149,16 +149,14 @@ export interface PaletteStep {
 /** Available custom cursor packs for the "Cursor styles" feature. '' = system cursors (off). */
 export type CursorPackValue = 'windows' | 'macos' | 'dot' | 'crosshair' | '';
 
+/** Whole-page arrangement for the Layout redesign feature (live preview). */
+export type LayoutVariant = 'bento' | 'split' | 'editorial';
+
 /**
  * Visual style effects layered on top of the base tokens by a prebuilt
  * style (Apple HIG, Liquid Glass, Google glow, …). Optional flags -
  * the live preview renders the matching treatment when a flag is set.
  */
-export type CursorPackValue = '' | 'windows' | 'macos' | 'dot' | 'crosshair';
-
-/** Whole-page arrangement for the Layout redesign feature (live preview). */
-export type LayoutVariant = 'bento' | 'split' | 'editorial';
-
 export interface DesignStyleFlags {
   /** Liquid-glass surfaces: translucent cards/nav/inputs + backdrop blur over a gradient canvas. */
   glass?: boolean;

@@ -43,7 +43,9 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog'
-import { LivePreview, FALLBACK_HEX, isHex } from '@/components/preview/live-preview'
+import { FALLBACK_HEX, isHex } from '@/components/preview/live-preview'
+import { SitePreview } from '@/components/preview/site-preview'
+import { TemplateSuggestions } from '@/components/templates/template-suggestions'
 import { themeSwatches, themeTokens } from '@/lib/preview-themes'
 import { STYLE_FEATURES, isFeatureOn, toggleStyleFeature, activeFeaturePreset, type StyleFeature, type StylePresetValue } from '@/lib/style-themes'
 import { Switch } from '@/components/ui/switch'
@@ -111,6 +113,17 @@ function parsePx(value: string | undefined, fallback: number): number {
   const n = parseFloat(m[1])
   if (Number.isNaN(n)) return fallback
   return m[2] === 'rem' ? Math.round(n * 16) : Math.round(n)
+}
+
+/** Rough luminance check used to pick the redesigned preview's initial tone. */
+function isDarkHex(hex: string): boolean {
+  const m = /^#([0-9A-Fa-f]{6})$/.exec(hex)
+  if (!m) return false
+  const n = parseInt(m[1], 16)
+  const r = (n >> 16) & 255
+  const g = (n >> 8) & 255
+  const b = n & 255
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.4
 }
 
 const roleLabel = (role: ColorRole): string =>
@@ -379,6 +392,19 @@ export function DesignStep({
           </div>
         </div>
 
+        {/* Start from a proven system - prebuilt DESIGN.md systems scored
+            against the logo analysis, applied straight into the editor. */}
+        <TemplateSuggestions
+          project={project}
+          onApplied={(design, name) => {
+            setTokens(design.tokens)
+            setMarkdown(design.markdown)
+            setHexDrafts({})
+            setActiveThemeId('original')
+            void onSaveTokens(design.tokens)
+          }}
+        />
+
         {/* AI theme directions - switch themes live, apply the best outcome */}
         <div className="rounded-lg border border-border bg-card p-4 shadow-sm">
           <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
@@ -615,7 +641,12 @@ export function DesignStep({
 
         </div>
 
-        <LivePreview tokens={baseTokens} />
+        <SitePreview
+          tokens={baseTokens}
+          markdown={markdown}
+          title="Preview"
+          initialTone={baseTokens.colors?.background?.hex && isHex(baseTokens.colors.background.hex) && isDarkHex(baseTokens.colors.background.hex) ? 'dark' : 'light'}
+        />
       </TabsContent>
 
       {/* ---------------- Visual editor ---------------- */}

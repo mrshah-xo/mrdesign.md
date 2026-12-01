@@ -113,6 +113,17 @@ model DesignTheme {
   @@index([projectId])
 }
 
+// Honest aggregate counters for the template library (installs = DESIGN.md
+// downloads, saves = bookmarks). One row per template slug; rows are created
+// lazily on first event.
+model TemplateStat {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  installs  Int      @default(0)
+  saves     Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
 // Durable job registry for long AI pipelines (research / design).
 // Mirrors the in-memory job Map so polls that land on another
 // serverless instance (or after a server restart) can still report
