@@ -211,6 +211,7 @@ components:
     padding: 64px 24px
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/superhuman/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/superhuman/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Superhumon's marketing pages open in an editorial dark register: a deep indigo navy `{colors.primary}` (`#1b1938`) canvas overlaid with a soft violet-and-sky atmospheric backdrop and a half-bleed portrait subject (often a person looking off-frame, photographed at twilight). Headlines render in `{typography.display-xxl}` (Super Sans VF at 64px / weight 540) with negative tracking, set in white over the indigo. A single rounded-rectangle CTA button anchors each band — never two, never three.

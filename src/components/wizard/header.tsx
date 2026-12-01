@@ -1,7 +1,7 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { Clock, ChevronDown, Plus, Loader2 } from 'lucide-react'
+import { Clock, ChevronDown, Plus, Loader2, LayoutTemplate } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -18,6 +18,8 @@ import { SecretsPanel } from '@/components/wizard/secrets-panel'
 import { prettyStatus } from '@/components/wizard/status-badge'
 import type { ProjectSummary } from '@/lib/types'
 
+export type AppView = 'home' | 'templates'
+
 interface HeaderProps {
   projects: ProjectSummary[]
   loadingProjects: boolean
@@ -25,9 +27,13 @@ interface HeaderProps {
   onNewProject: () => void
   /** Wizard completion percentage (0-100); hidden while undefined. */
   progress?: number
+  /** Which main view is active - drives the Templates nav state. */
+  view?: AppView
+  /** Switch the main view (templates live behind the nav bar, not on home). */
+  onViewChange?: (view: AppView) => void
 }
 
-export function Header({ projects, loadingProjects, onOpenProject, onNewProject, progress }: HeaderProps) {
+export function Header({ projects, loadingProjects, onOpenProject, onNewProject, progress, view = 'home', onViewChange }: HeaderProps) {
   // Radix DropdownMenu generates useId() values that can differ between the
   // server and client render in dev, producing a hydration mismatch warning.
   // The dropdown is the only SSR-rendered Radix component, so we gate it on
@@ -48,7 +54,7 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
   return (
     <header className="df-glass sticky top-0 z-40 border-b border-border/80">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
-        <div className="flex min-w-0 items-center">
+        <div className="flex min-w-0 items-center gap-1.5">
           {/* Brand wordmark in the identity font - Sacramento calligraphy,
               matching the look of the retired PNG signature. Real text stays
               crisp at any zoom and recolors per color mode via CSS (no
@@ -56,12 +62,30 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
               returns to the start, same as "New project". */}
           <button
             type="button"
-            onClick={onNewProject}
+            onClick={() => onViewChange?.('home')}
             aria-label="MrDesign.md - back to start"
             title="MrDesign.md - back to start"
-            className="font-identity shrink-0 cursor-pointer text-2xl leading-[1.5] tracking-normal text-gray-900 transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-3xl dark:text-gray-50"
+            className="font-identity shrink-0 cursor-pointer pr-1.5 text-2xl leading-[1.5] tracking-normal text-gray-900 transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-3xl dark:text-gray-50"
           >
             MrDesign.md
+          </button>
+
+          {/* Primary nav - the template library lives here, not on the
+              home page, so the upload flow stays focused. */}
+          <button
+            type="button"
+            onClick={() => onViewChange?.('templates')}
+            aria-current={view === 'templates' ? 'page' : undefined}
+            title="Template library"
+            className={
+              'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ' +
+              (view === 'templates'
+                ? 'bg-muted text-foreground'
+                : 'text-muted-foreground hover:text-foreground')
+            }
+          >
+            <LayoutTemplate className="size-4" />
+            <span className="hidden sm:inline">Templates</span>
           </button>
         </div>
 

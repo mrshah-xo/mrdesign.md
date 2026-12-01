@@ -327,6 +327,7 @@ components:
     typography: "{typography.link-md}"
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/raycast/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/raycast/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Raycast's marketing site reads like an extended product screenshot. The chrome IS the in-product command palette at marketing scale: pure near-black canvas (`{colors.canvas}` — `#07080a`), hairline 1px borders (`{colors.hairline}` — `#242728`), command-palette-style cards with rounded corners between 6 and 16px, Inter typography with the **ss03 stylistic set enabled site-wide** (a single character — the alternate `g` — that gives Raycast's typography its signature subtle distinction), a single white CTA pill that anchors every primary action, and small splashes of saturated accent reserved for category illustrations.

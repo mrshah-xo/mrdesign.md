@@ -148,6 +148,7 @@ components:
     padding: 32px 24px
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/spacex/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/spacex/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Spasex's design language is an exercise in negation: pure black canvas, white display type set in tight vertical leading and uppercase, full-bleed photography or autoplaying rocket-launch video as the only chrome. There is no brand color beyond black-and-white; there are no decorative shapes; there are no card grids or pricing tables on the marketing pages. Every band is a single full-viewport photograph or video paired with one all-caps headline at `{typography.display-xxl}` (80px D-DIN-Bold) and one ghost-outlined pill CTA. The composition is closer to a film title card than a SaaS landing page.

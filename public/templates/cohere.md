@@ -194,6 +194,7 @@ components:
     typography: "{typography.micro}"
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/cohere/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/cohere/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Cohere's current web presence feels like a sober enterprise AI command center with editorial restraint. The home page opens on a huge typographic declaration over a white canvas, then uses photography, dark product mockups, trust logos, and generous empty space to make AI infrastructure feel controlled rather than speculative. Product pages invert the tone into deep green-black or dark navy bands, while blog and research pages move toward publishing-system clarity: large filters, thin rules, dense lists, and pale technical backgrounds.

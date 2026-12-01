@@ -353,6 +353,7 @@ components:
     typography: "{typography.body}"
 
 ---
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/sap/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/sap/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 SAP's web surface is built like an application frame rather than a marketing site. A 60px bar in `{colors.chrome}` sits across the top, and on any product or services page a second rail drops beneath it carrying a breadcrumb and a row of tabs. That two-storey chrome is the first thing the design commits to: before a visitor reads a headline they have been told where they are in a very large catalogue, and the page below behaves like the content pane of that catalogue.

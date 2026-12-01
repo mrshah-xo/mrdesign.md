@@ -26,7 +26,15 @@ interface Recommendation {
   reasons: string[];
 }
 
-export function TemplatesSection() {
+export function TemplatesSection({
+  /** Full-page mode behind the nav bar (vs. embedded in the old landing flow). */
+  fullPage = false,
+  /** Where "Get the full website starter kit" leads; defaults to scrolling home. */
+  onUseInProject,
+}: {
+  fullPage?: boolean;
+  onUseInProject?: () => void;
+} = {}) {
   const library = useMemo(() => getTemplateLibrary(), [])
   const [templates, setTemplates] = useState<TemplateCardData[]>([])
   const [loading, setLoading] = useState(true)
@@ -111,7 +119,15 @@ export function TemplatesSection() {
     : undefined
 
   return (
-    <section id="templates" className="mx-auto w-full max-w-6xl px-4 pb-14" aria-label="Template library">
+    <section
+      id="templates"
+      className={
+        fullPage
+          ? 'mx-auto w-full max-w-7xl px-4 pb-16 pt-2'
+          : 'mx-auto w-full max-w-6xl px-4 pb-14'
+      }
+      aria-label="Template library"
+    >
       {/* Section header */}
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
@@ -302,6 +318,10 @@ export function TemplatesSection() {
               onClose={() => setOpenSlug(null)}
               onNavigateToUpload={() => {
                 setOpenSlug(null)
+                if (fullPage && onUseInProject) {
+                  onUseInProject()
+                  return
+                }
                 window.scrollTo({ top: 0, behavior: 'smooth' })
               }}
             />

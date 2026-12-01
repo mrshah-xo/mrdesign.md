@@ -271,6 +271,7 @@ components:
     padding: 64px
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/cal/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/cal/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Cal.com's marketing surface is a clean, friendly modern-SaaS interface — white canvas (`{colors.canvas}` — #ffffff) with black primary CTAs (`{colors.primary}` — #111111), custom **Cal Sans** display typography, and `{colors.surface-card}` (#f5f5f5) light-gray cards holding product UI fragments. The system reads as confidently engineered without trying to impress — every band has clear hierarchy, generous whitespace, and a single primary action.

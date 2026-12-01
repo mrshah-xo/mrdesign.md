@@ -299,6 +299,7 @@ components:
     padding: 80px 24px
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/revolut/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/revolut/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Revolut's marketing canvas operates in a high-contrast two-mode system: a

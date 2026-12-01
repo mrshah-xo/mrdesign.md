@@ -281,6 +281,7 @@ components:
     typography: "{typography.body-sm}"
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/cursor/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/cursor/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Cursor's marketing site reads as a quietly-confident developer brand that believes in editorial calm over IDE-darkness. The base canvas is **warm cream** (`{colors.canvas}` — #f7f7f4) holding warm near-black ink (`{colors.ink}` — #26251e) for body and display alike. The single brand voltage is **Cursor Orange** (`{colors.primary}` — #f54e00) reserved for primary CTAs and the wordmark — used scarcely.

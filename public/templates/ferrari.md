@@ -269,6 +269,7 @@ components:
     typography: "{typography.body-sm}"
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/ferrari/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/ferrari/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Ferrari's marketing site reads as cinematic editorial — closer to a luxury-magazine spread than a typical car-OEM site. The base canvas is **near-black** (`{colors.canvas}` — #181818) holding pure white display type; white-canvas bands appear only inside specific editorial contexts (preowned listings, pricing tables, dealer surfaces). The single brand voltage is **Rosso Corsa** (`{colors.primary}` — #da291c), the iconic Ferrari racing red, used scarcely on primary CTAs, the Cavallino mark, and Formula 1 race-position highlights.

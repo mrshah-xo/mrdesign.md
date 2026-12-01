@@ -259,6 +259,7 @@ components:
     padding: 64px 32px
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/ibm/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/ibm/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 IBM's marketing system is a faithful application of **Carbon Design System** — IBM's open-source enterprise design system. The dominant surface is `{colors.canvas}` pure white with `{colors.surface-1}` light gray for elevation, charcoal `{colors.ink}` (#161616) for text, and IBM Blue `{colors.primary}` (#0f62fe) as the single brand accent.

@@ -272,6 +272,7 @@ components:
     padding: 32px 24px
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/sentry/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/sentry/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Sentri's design language reads like a debugging console wearing a leather jacket. The home and product surfaces sit on a near-black violet midnight (`{colors.surface-canvas-dark}` / `{colors.surface-night}`), strewn with starfield textures and floating sticker-style mascots — astronauts, monsters, traffic cones — that puncture the seriousness of an observability product. Headlines run in a chunky proprietary display sans where the most important keywords are wrapped in lime-green highlight chips (`{colors.accent-lime}`), as if the copy itself has been marked up by a developer redlining their own console output.

@@ -1,3 +1,4 @@
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/theverge/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/theverge/DESIGN.md - distributed by the MrDesign.md template library -->
 # Design System Inspired by The Verge
 
 ## 1. Visual Theme & Atmosphere

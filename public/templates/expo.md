@@ -264,6 +264,7 @@ components:
     typography: "{typography.body-sm}"
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/expo/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/expo/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Expo's marketing site reads like a quietly-confident React-Native developer platform. The base canvas is **pure white** (`{colors.canvas}` — #ffffff) with a soft **sky-blue gradient atmospheric wash** behind the hero band. Near-black ink `{colors.ink}` (#171717) carries body and display alike. The single brand voltage is **pure black** (`{colors.primary}` — #000000) for primary CTAs — minimal and editorial-feeling. A small blue text-link accent (`{colors.text-link}` — #0d74ce) is reserved for inline body links, never as a CTA.

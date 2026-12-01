@@ -268,6 +268,7 @@ components:
     padding: 64px
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/bmw/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/bmw/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 BMW's corporate site carries a far more **measured, corporate-automotive** interface than its motorsport-bombastic cousin BMW M. The atmosphere is light: `{colors.canvas}` (#ffffff) is the base surface, `{colors.surface-card}` (#fafafa) carries the soft-grey card plates, and dark navy `{colors.surface-dark}` (#1a2129) appears only inside hero bands — one per page, framing the lead model render.

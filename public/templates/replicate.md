@@ -288,6 +288,7 @@ components:
     padding: 64px 32px
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/replicate/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/replicate/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Replicate is a developer-tools platform with the soul of an art zine. The

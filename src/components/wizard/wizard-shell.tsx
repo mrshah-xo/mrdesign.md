@@ -20,8 +20,10 @@ import type {
 } from '@/lib/types'
 import { RefineChangelog } from '@/components/wizard/refine-changelog'
 
-import { Header } from '@/components/wizard/header'
+import { Header, type AppView } from '@/components/wizard/header'
 import { Footer } from '@/components/wizard/footer'
+import { TemplatesSection } from '@/components/templates/template-gallery'
+import { Button } from '@/components/ui/button'
 import { Stepper, type StepStatus } from '@/components/wizard/stepper'
 import { Landing } from '@/components/wizard/landing'
 import { LogoThumb } from '@/components/wizard/logo-thumb'
@@ -109,6 +111,8 @@ function audienceFromBrief(brief: Partial<AudienceData>): AudienceData | null {
 
 export function WizardShell() {
   const [projects, setProjects] = useState<ProjectSummary[]>([])
+  // Main view behind the nav bar: the upload home or the template library.
+  const [view, setView] = useState<AppView>('home')
   const [project, setProject] = useState<ProjectDetail | null>(null)
   const [currentStep, setCurrentStep] = useState(1)
   // Audience fields parsed from the landing-page agent brief ("Want a prompt?").
@@ -450,6 +454,7 @@ export function WizardShell() {
   const openProject = useCallback(
     async (id: string) => {
       setLoadingProject(true)
+      setView('home')
       try {
         const detail = await api.getProject(id)
         setProject(detail)
@@ -466,6 +471,7 @@ export function WizardShell() {
 
   const startNew = useCallback(() => {
     setProject(null)
+    setView('home')
     setCurrentStep(1)
     setAnalyzing(false)
     setPendingAudience(null)
@@ -597,15 +603,42 @@ export function WizardShell() {
         onOpenProject={(id) => void openProject(id)}
         onNewProject={startNew}
         progress={progress}
+        view={view}
+        onViewChange={setView}
       />
 
       <main className="flex-1">
-        {project === null ? (
+        {view === 'templates' ? (
+          <div className="mx-auto w-full max-w-7xl px-4 py-6">
+            {project && (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-sm">
+                <p className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+                  <LogoThumb src={project.logoDataUrl} name={project.name} size={24} />
+                  <span className="min-w-0 truncate">
+                    Browsing templates - <span className="font-medium text-gray-900 dark:text-gray-50">{project.name}</span> stays open in the background.
+                  </span>
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setView('home')}
+                >
+                  Back to project
+                </Button>
+              </div>
+            )}
+            <TemplatesSection
+              fullPage
+              onUseInProject={() => setView('home')}
+            />
+          </div>
+        ) : project === null ? (
           <Landing
             analyzing={analyzing}
             onStart={handleStart}
             onAudiencePrefill={setPendingAudience}
             audiencePrefilled={pendingAudience !== null}
+            onBrowseTemplates={() => setView('templates')}
           />
         ) : (
           <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 lg:flex-row lg:gap-8">

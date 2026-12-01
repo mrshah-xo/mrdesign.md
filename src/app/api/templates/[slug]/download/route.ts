@@ -46,6 +46,11 @@ export async function GET(
       'Content-Type': 'text/markdown; charset=utf-8',
       'Content-Disposition': `attachment; filename="${slug}.DESIGN.md"`,
       'Cache-Control': 'public, max-age=3600',
+      // Machine-readable provenance alongside the in-file comment - any
+      // agent that fetched the file can trace exactly where it came from.
+      'X-Template-Source': 'VoltAgent/awesome-design-md',
+      'X-Template-Source-Url': `https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/${slug}/DESIGN.md`,
+      'X-Template-License': 'MIT',
     },
   });
 }

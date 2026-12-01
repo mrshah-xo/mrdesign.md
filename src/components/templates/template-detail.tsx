@@ -21,6 +21,7 @@ import {
   ChevronRight,
   Copy,
   Download,
+  ExternalLink,
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -29,6 +30,7 @@ import { api, copyToClipboard } from '@/lib/client/api'
 import { templateToTokens } from '@/lib/template-tokens'
 import type { TemplateMeta } from '@/lib/templates'
 
+import { TemplateBrandMark } from '@/components/templates/template-brand-mark'
 import { SitePreview } from '@/components/preview/site-preview'
 
 type UsageTab = 'cli' | 'agent'
@@ -117,9 +119,15 @@ export function TemplateDetail({
     fetch(`/templates/${template.slug}.md`)
       .then((res) => (res.ok ? res.text() : Promise.reject(new Error('missing'))))
       .then((md) =>
-        // The YAML frontmatter reads as a text wall in a markdown renderer -
+        // The YAML frontmatter reads as a text wall in a markdown renderer,
+        // and the provenance comment belongs to agents, not the preview -
         // the doc preview starts at the prose; downloads keep the raw file.
-        setMarkdown(md.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '').trim() || template.description)
+        setMarkdown(
+          md
+            .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '')
+            .replace(/^<!--[\s\S]*?-->\s*/, '')
+            .trim() || template.description
+        )
       )
       .catch(() => setMarkdown(template.description))
   }, [template])
@@ -175,12 +183,23 @@ export function TemplateDetail({
 
       {/* Header card */}
       <div className="rounded-lg border border-border bg-card p-6 shadow-sm">
-        <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-50 sm:text-3xl">
-          {template.name} <span className="font-mono text-xl text-muted-foreground sm:text-2xl">DESIGN.md</span>
-        </h1>
-        <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          {template.description || template.tagline}
-        </p>
+        <div className="flex items-start gap-4">
+          {/* Official brand mark on the system's own canvas */}
+          <span
+            className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-black/5 shadow-sm"
+            style={{ backgroundColor: template.colors.bg }}
+          >
+            <TemplateBrandMark template={template} className="size-9" />
+          </span>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-50 sm:text-3xl">
+              {template.name} <span className="font-mono text-xl text-muted-foreground sm:text-2xl">DESIGN.md</span>
+            </h1>
+            <p className="mt-2 line-clamp-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
+              {template.description || template.tagline}
+            </p>
+          </div>
+        </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-3">
           {/* Stats tiles */}
@@ -231,6 +250,21 @@ export function TemplateDetail({
           inspiration. Not affiliated with or endorsed by {template.name}; its name and logo are trademarks
           of their respective owner.
         </p>
+        {template.sourceUrl && (
+          <p className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground/80">
+            <span>Exact DESIGN.md from</span>
+            <a
+              href={template.sourceUrl}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="inline-flex items-center gap-0.5 font-medium text-foreground underline-offset-2 hover:underline"
+            >
+              VoltAgent/awesome-design-md (MIT)
+              <ExternalLink className="size-3" />
+            </a>
+            <span>- the downloaded file carries the same provenance comment, so any AI agent can trace it back.</span>
+          </p>
+        )}
       </div>
 
       {/* Usage */}

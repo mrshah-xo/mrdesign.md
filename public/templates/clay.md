@@ -292,6 +292,7 @@ components:
     padding: 80px
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/clay/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/clay/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Clay.com is the most playful B2B SaaS interface in the GTM-data category. The base atmosphere is **cream-tinted white canvas** (`{colors.canvas}` — #fffaf0) holding dark-navy ink type and **3D-rendered claymation illustrations** (mountains, mascot characters, peach/ochre/lavender landscapes) as the dominant brand voltage. Where most data-platform brands play it cool with grids and gradients, Clay leans hard into hand-crafted-looking 3D illustrations and saturated single-color feature cards.

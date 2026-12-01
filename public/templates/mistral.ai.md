@@ -399,6 +399,7 @@ components:
     padding: "{spacing.sm} {spacing.md}"
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/mistral.ai/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/mistral.ai/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Mistral AI carries itself with a singular, almost cinematographic visual signature — the homepage opens with "Frontier AI. In your hands." rendered in elegant near-serif display type over a photographic mountain landscape bathed in mustard-orange sunset light. Below the hero, every page closes with the same recognizable element: a horizontal "sunset stripe" gradient band running red→orange→yellow→cream that wraps the foot of the page just above the footer. This stripe is THE brand recognizer — it appears on the homepage, products/studio, solutions/coding, news articles, contact form, and services tier page without exception.

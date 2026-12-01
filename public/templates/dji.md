@@ -515,6 +515,7 @@ components:
 
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/dji/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/dji/DESIGN.md - distributed by the MrDesign.md template library -->
 
 ## Overview
 

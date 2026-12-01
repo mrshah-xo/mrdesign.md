@@ -371,6 +371,7 @@ export const api = {
     styleTags: string[];
     industry: string;
     mood?: string;
+    description?: string;
   }): Promise<{
     recommendations: Array<{
       template: TemplateMeta & TemplateStats;

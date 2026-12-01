@@ -290,6 +290,7 @@ components:
 
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/mydealz/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/mydealz/DESIGN.md - distributed by the MrDesign.md template library -->
 
 ## Overview
 

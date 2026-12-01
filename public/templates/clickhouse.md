@@ -287,6 +287,7 @@ components:
     padding: 64px
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/clickhouse/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/clickhouse/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 ClickHouse's marketing surface is the highest-contrast interface in the database / data-platform category. The base atmosphere is **near-pure black canvas** (`{colors.canvas}` — #0a0a0a) with **electric yellow** (`{colors.primary}` — #faff69) as the singular brand voltage. The yellow handles every primary CTA, every stat-callout number, every "GET STARTED" badge — used scarcely on individual elements but generously on full-bleed yellow CTA cards. White typography in confident weight-700 sans-serif anchors the editorial body.

@@ -450,6 +450,7 @@ components:
     padding: "{spacing.xxl}"
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/mintlify/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/mintlify/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Mintlify positions itself at the intersection of polished marketing presentation and developer-grade documentation density. The home and startups pages open with cinematic atmospheric heroes — soft sky-gradient backdrops with cloud illustrations on the homepage, dark teal-to-mint gradients with a rocket launch on the startups page — that feel more like a SaaS landing aesthetic than a developer tool. Then the deeper surfaces (pricing comparison, live documentation pages) collapse into dense, high-information layouts where Inter body type carries 14–16px copy across long-form prose, syntax-highlighted code blocks, and 3-column documentation grids.

@@ -304,6 +304,7 @@ components:
     padding: 4px 10px
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/nvidia/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/nvidia/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 NVIDIA's marketing system is built like a piece of engineering documentation that learned graphic design — every page is a structured cascade of dense, factual information arranged on a paper-white grid, framed top and bottom by deep black hero/footer chapters. There is exactly one accent color in the entire system, and it is doing all the work: NVIDIA Green (`{colors.primary}` — `#76b900`), used for every primary CTA, every active tab, every link affordance on dark surfaces, and the small decorative corner squares that mark out card containers. Nothing else competes for attention.

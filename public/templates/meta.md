@@ -348,6 +348,7 @@ components:
     border: "1px solid {colors.hairline-soft}"
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/meta/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/meta/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Meta's commerce surfaces (homepage, Quest configurator, Ray-Ban product detail, prescription page) read as a confident hardware merchandiser. The brand voice is photography-first: large, full-bleed product imagery dominates above-the-fold real estate, with white space and tight typographic hierarchy carrying the rest. The system has a recognizable dual-CTA pattern — a black pill-shaped primary on marketing surfaces shifting to a saturated cobalt blue ({colors.primary}) inside the buy-now flows, paired with an outlined ghost button for secondary navigation.

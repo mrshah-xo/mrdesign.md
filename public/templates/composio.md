@@ -257,6 +257,7 @@ components:
     typography: "{typography.body-sm}"
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/composio/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/composio/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Composio's marketing site reads like a serious developer-infrastructure brand — closer to Vercel or Stripe Docs in atmosphere than to a typical AI-tools startup. The base canvas is a near-black `{colors.canvas}` (#0f0f0f) holding white type and a single voltage of **deep electric blue** (`{colors.primary}` — #0007cd) carrying every primary CTA, brand wordmark, and atmospheric spotlight glow that backs the homepage hero.

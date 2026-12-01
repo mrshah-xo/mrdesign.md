@@ -264,6 +264,7 @@ components:
     padding: 64px 24px
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/renault/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/renault/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Renault's Turkish marketing surfaces are unapologetically high-contrast: a

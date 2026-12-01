@@ -49,23 +49,29 @@ export async function POST(
     // Tokens: full DesignTokens derived from the template analysis.
     const tokens = templateToTokens(template);
 
-    // Markdown: the raw DESIGN.md with a provenance header.
+    // Markdown: the EXACT upstream DESIGN.md (verbatim from
+    // VoltAgent/awesome-design-md, provenance comment included) - nothing
+    // prepended, nothing rewritten, so agents always get the real file.
     let markdown: string;
     try {
       markdown = readFileSync(join(process.cwd(), 'public', 'templates', `${slug}.md`), 'utf8');
     } catch {
       markdown = template.description;
     }
-    markdown =
-      `> Applied from the MrDesign template library - ${template.name} design-system analysis\n` +
-      `> (${template.categoryLabel}). Regenerate with AI at any time to blend it with your research.\n\n` +
-      markdown;
 
     // Honest fit score: the deterministic recommendation score when the
-    // project has a logo analysis, neutral 60 otherwise.
+    // project has a logo analysis, neutral 60 otherwise. Live counters
+    // join the scoring so popularity plays its usual small part.
     let matchScore = 60;
     try {
       if (project.analysis) {
+        let counters: Record<string, { installs: number; saves: number }> = {};
+        try {
+          const rows = await withSchemaRetry(() => db.templateStat.findMany());
+          counters = Object.fromEntries(
+            rows.map((r) => [r.slug, { installs: r.installs, saves: r.saves }])
+          );
+        } catch { /* scoring works without counters */ }
         const library = getTemplateLibrary();
         const scored = recommendTemplates(
           library.templates,
@@ -74,8 +80,10 @@ export async function POST(
             styleTags: JSON.parse(project.analysis.styleTags ?? '[]'),
             industry: project.analysis.industry ?? 'other',
             mood: project.analysis.mood ?? undefined,
+            description: project.analysis.description ?? undefined,
           },
-          100
+          100,
+          counters
         );
         const hit = scored.find((s) => s.slug === slug);
         if (hit) matchScore = Math.max(35, Math.min(98, hit.score + 40));

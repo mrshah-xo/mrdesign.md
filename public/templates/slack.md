@@ -233,6 +233,7 @@ components:
     padding: 32px 24px
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/slack/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/slack/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 Slacc's design language centers on a deep aubergine primary (`{colors.primary}`) — the brand's most enduring visual asset — applied as the dominant button color, the footer band, the featured pricing tier, and the brand wordmark. Around that aubergine the system stages an unusually delicate ecosystem: cream-lavender hero canvases with soft pastel-mesh gradients (peachy oranges, lavenders, dusty greens) that pulse behind floating product UI mockups, with the actual interface chrome rendered in fine detail at 3:2 aspect.

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { Sparkles, ScanSearch, BookOpenCheck, GitCompareArrows, PackageCheck, Loader2, Wand2, CircleCheck } from 'lucide-react'
+import { Sparkles, ScanSearch, BookOpenCheck, GitCompareArrows, PackageCheck, Loader2, Wand2, CircleCheck, LayoutTemplate } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -11,7 +11,6 @@ import { LogoDropzone } from '@/components/steps/logo-dropzone'
 import { DesignGenerating } from '@/components/wizard/design-generating'
 import { BriefDialog } from '@/components/wizard/brief-dialog'
 import { VenomButton } from '@/components/wizard/venom-button'
-import { TemplatesSection } from '@/components/templates/template-gallery'
 import { ANALYSIS_MESSAGES } from '@/components/wizard/progress-messages'
 import type { AudienceData } from '@/lib/types'
 import { audiencePrefillFromBrief, type ParsedBrief } from '@/lib/brief'
@@ -29,9 +28,11 @@ interface LandingProps {
   /** Audience fields parsed from an agent brief, held by the shell for step 3. */
   onAudiencePrefill: (audience: Partial<AudienceData>) => void
   audiencePrefilled: boolean
+  /** Open the template library (it lives behind the nav bar now, not here). */
+  onBrowseTemplates: () => void
 }
 
-export function Landing({ analyzing, onStart, onAudiencePrefill, audiencePrefilled }: LandingProps) {
+export function Landing({ analyzing, onStart, onAudiencePrefill, audiencePrefilled, onBrowseTemplates }: LandingProps) {
   const [file, setFile] = useState<File | null>(null)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
@@ -169,8 +170,19 @@ export function Landing({ analyzing, onStart, onAudiencePrefill, audiencePrefill
         </div>
       </section>
 
-      {/* Template library - prebuilt DESIGN.md systems by category */}
-      <TemplatesSection />
+      {/* One quiet pointer to the template library - the library itself
+          lives behind the nav bar, keeping the home page focused on
+          the upload flow. */}
+      <div className="mt-5 text-center">
+        <button
+          type="button"
+          onClick={onBrowseTemplates}
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
+        >
+          <LayoutTemplate className="size-4" />
+          Or start from a proven system - browse the template library
+        </button>
+      </div>
 
       <BriefDialog
         open={briefOpen}

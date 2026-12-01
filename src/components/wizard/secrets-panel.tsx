@@ -245,13 +245,12 @@ export function SecretsPanel() {
       <SheetTrigger asChild>
         <Button
           variant="outline"
-          size="default"
-          className="gap-1.5 shrink-0"
+          size="icon"
+          className="size-9 shrink-0"
           aria-label="Manage API keys"
-          title="Manage API keys"
+          title="API keys"
         >
           <KeyRound className="size-4" />
-          <span className="hidden sm:inline">API keys</span>
         </Button>
       </SheetTrigger>
       <SheetContent side="right" className="flex w-full flex-col gap-0 sm:max-w-md p-0">

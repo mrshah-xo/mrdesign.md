@@ -252,6 +252,7 @@ components:
     typography: "{typography.body-sm}"
 ---
 
+<!-- PROVENANCE: exact DESIGN.md mirrored from VoltAgent/awesome-design-md (MIT) at design-md/elevenlabs/DESIGN.md - canonical source: https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/elevenlabs/DESIGN.md - distributed by the MrDesign.md template library -->
 ## Overview
 
 ElevenLabs reads like a quietly editorial print magazine that happens to be a voice-AI product. The base canvas is off-white `{colors.canvas}` (#f5f5f5) holding warm near-black ink `{colors.ink}` (#0c0a09). The brand voltage is **photographic, not chromatic**: soft pastel atmospheric gradient orbs (mint, peach, lavender, sky, rose) drift through the page as the only "color" moments. There is no neon accent, no saturated CTA color, no dark-canvas dev-tools atmosphere.

@@ -45,6 +45,7 @@ export function TemplateSuggestions({
         styleTags: analysis.styleTags ?? [],
         industry: analysis.industry || 'other',
         mood: analysis.mood,
+        description: analysis.description ?? '',
       })
       .then((data) => setRecos(data.recommendations))
       .catch(() => setRecos([]))

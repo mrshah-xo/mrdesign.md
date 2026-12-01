@@ -26,10 +26,10 @@ export async function POST(req: NextRequest) {
     }
 
     const library = getTemplateLibrary();
-    const scored = recommendTemplates(library.templates, body, 8);
 
-    // Attach live counters for the "popular" nudge in the UI, merged into
-    // the template shape so cards can render them directly.
+    // Live counters feed both the popularity nudge in the scorer and the
+    // "popular" decoration in the UI - merged into the template shape so
+    // cards can render them directly.
     let counters: Record<string, { installs: number; saves: number }> = {};
     try {
       const rows = await withSchemaRetry(() => db.templateStat.findMany());
@@ -39,6 +39,8 @@ export async function POST(req: NextRequest) {
     } catch {
       /* counters are optional decoration */
     }
+
+    const scored = recommendTemplates(library.templates, body, 8, counters);
 
     const recommendations = scored
       .map(({ slug, score, reasons }) => {
