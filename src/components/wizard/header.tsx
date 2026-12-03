@@ -1,7 +1,20 @@
 'use client'
 
-import { useSyncExternalStore, useState } from 'react'
-import { motion } from 'framer-motion'
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useSyncExternalStore,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
+import {
+  animate,
+  motion,
+  useAnimationControls,
+  useDragControls,
+  useMotionValue,
+} from 'framer-motion'
 import {
   ChevronDown,
   ChevronRight,
@@ -59,12 +72,24 @@ interface HeaderProps {
 }
 
 /**
- * Segmented view switch - Studio | Templates. A morphing indicator
- * slides between the two stops (spring layoutId), so the control reads
- * like an iOS segmented control: current location is always visible and
- * the motion itself is the feedback. Adding future views means adding
- * one entry here, not more buttons in the chrome.
+ * Segmented view switch - Studio | Templates, with Apple's liquid-glass
+ * drag behavior (the iOS 26 control): the selection blob is a real
+ * draggable lens. Press anywhere on the control and drag - the lens
+ * follows the pointer 1:1, stretching along the drag axis and squashing
+ * perpendicular (volume-preserving, like the real thing); the segment it
+ * floats over highlights prospectively; on release it snaps to the
+ * nearest stop with a spring and commits that view. A tap (drag under a
+ * few px) selects the tapped segment directly, and keyboard activation
+ * keeps working through the buttons. Adding future views means adding
+ * one entry to VIEW_ITEMS, not more buttons in the chrome.
  */
+const VIEW_ITEMS = [
+  { id: 'home' as const, label: 'Studio', icon: Sparkles },
+  { id: 'templates' as const, label: 'Templates', icon: LayoutTemplate },
+]
+
+const VIEW_SPRING = { type: 'spring' as const, stiffness: 480, damping: 40 }
+
 function ViewSwitch({
   view,
   onViewChange,
@@ -74,33 +99,200 @@ function ViewSwitch({
   onViewChange?: (view: AppView) => void
   overSky: boolean
 }) {
-  const items = [
-    { id: 'home' as const, label: 'Studio', icon: Sparkles },
-    { id: 'templates' as const, label: 'Templates', icon: LayoutTemplate },
-  ]
+  const containerRef = useRef<HTMLDivElement>(null)
+  const segRefs = useRef<(HTMLButtonElement | null)[]>([])
+  const indicatorRef = useRef<HTMLSpanElement>(null)
+
+  // Layout metrics per segment: offsetLeft/offsetWidth relative to the
+  // container. These are layout-only properties, so drag transforms on
+  // the lens never skew the measurements.
+  const [metrics, setMetrics] = useState<{ x: number; w: number }[]>([])
+  const measuredOnce = useRef(false)
+  const draggingRef = useRef(false)
+  const tappedRef = useRef<AppView | null>(null)
+
+  // Liquid deformation: stretch along the drag axis, squash across it.
+  const stretchX = useMotionValue(1)
+  const stretchY = useMotionValue(1)
+
+  // Prospective selection while dragging (null when not dragging).
+  const [dragTarget, setDragTarget] = useState<AppView | null>(null)
+
+  const dragControls = useDragControls()
+  const controls = useAnimationControls()
+
+  const measure = useCallback(() => {
+    const next = VIEW_ITEMS.map((_, i) => {
+      const el = segRefs.current[i]
+      return el ? { x: el.offsetLeft, w: el.offsetWidth } : { x: 0, w: 0 }
+    })
+    setMetrics((prev) =>
+      prev.length === next.length &&
+      prev.every(
+        (m, i) => Math.abs(m.x - next[i].x) < 0.5 && Math.abs(m.w - next[i].w) < 0.5
+      )
+        ? prev
+        : next
+    )
+  }, [])
+
+  useLayoutEffect(() => {
+    measure()
+    const container = containerRef.current
+    if (!container) return
+    const ro = new ResizeObserver(measure)
+    ro.observe(container)
+    // Webfonts change label metrics - re-measure once they settle.
+    document.fonts?.ready.then(measure).catch(() => {})
+    return () => ro.disconnect()
+  }, [measure])
+
+  // Track the active stop. The first pass after measuring is instant
+  // (no slide-in from the left edge); later moves spring between stops.
+  const viewIndex = VIEW_ITEMS.findIndex((it) => it.id === view)
+  useLayoutEffect(() => {
+    if (!metrics.length) return
+    // Never fight an active drag (e.g. a mid-drag resize re-measure).
+    if (draggingRef.current) return
+    const m = metrics[viewIndex]
+    if (!m) return
+    const first = !measuredOnce.current
+    measuredOnce.current = true
+    controls.start({
+      x: m.x,
+      width: m.w,
+      transition: first ? { duration: 0 } : VIEW_SPRING,
+    })
+  }, [viewIndex, metrics, controls])
+
+  /** Segment whose midpoint is closest to a viewport x coordinate. */
+  const nearestIndex = (center: number) => {
+    let best = 0
+    let bestDist = Infinity
+    segRefs.current.forEach((el, i) => {
+      if (!el) return
+      const mid = el.getBoundingClientRect().left + el.offsetWidth / 2
+      const d = Math.abs(mid - center)
+      if (d < bestDist) {
+        bestDist = d
+        best = i
+      }
+    })
+    return best
+  }
+
+  /**
+   * Any pointer-down on the control starts a drag session (Apple lets
+   * you grab the blob or the track itself). Releasing under a few px is
+   * a tap and commits the pressed segment; a real drag commits the
+   * nearest stop to the lens.
+   */
+  const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return
+    const target = e.target as HTMLElement
+    const btn = target.closest<HTMLButtonElement>('button[data-view]')
+    tappedRef.current = (btn?.dataset.view as AppView | undefined) ?? null
+    dragControls.start(e)
+  }
+
+  const handleDragStart = () => {
+    draggingRef.current = true
+    tappedRef.current = null
+    stretchX.set(1)
+    stretchY.set(1)
+  }
+
+  const handleDrag = (_: unknown, info: { velocity: { x: number }; point: { x: number } }) => {
+    // Volume-preserving liquid stretch toward the drag direction.
+    const f = Math.min(Math.abs(info.velocity.x) / 1400, 1)
+    stretchX.set(1 + f * 0.22)
+    stretchY.set(1 - f * 0.13)
+
+    // Highlight the segment the lens currently floats over.
+    const el = indicatorRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const idx = nearestIndex(rect.left + rect.width / 2)
+    setDragTarget((prev) => (prev === VIEW_ITEMS[idx].id ? prev : VIEW_ITEMS[idx].id))
+  }
+
+  const handleDragEnd = (_: unknown, info: { offset: { x: number } }) => {
+    draggingRef.current = false
+    setDragTarget(null)
+
+    const isTap = Math.abs(info.offset.x) < 4 && tappedRef.current !== null
+    const idx = isTap
+      ? VIEW_ITEMS.findIndex((it) => it.id === tappedRef.current)
+      : (() => {
+          const el = indicatorRef.current
+          if (!el) return viewIndex
+          const rect = el.getBoundingClientRect()
+          return nearestIndex(rect.left + rect.width / 2)
+        })()
+    tappedRef.current = null
+
+    const target = VIEW_ITEMS[idx]
+    if (target && target.id !== view) onViewChange?.(target.id)
+
+    // Snap (back) to the nearest stop and relax the stretch.
+    const m = metrics[idx]
+    if (m) controls.start({ x: m.x, width: m.w, transition: VIEW_SPRING })
+    animate(stretchX, 1, VIEW_SPRING)
+    animate(stretchY, 1, VIEW_SPRING)
+  }
+
+  const effective = dragTarget ?? view
 
   return (
     <div
+      ref={containerRef}
       role="navigation"
       aria-label="Primary"
+      onPointerDown={handlePointerDown}
       className={cn(
-        'flex items-center gap-0.5 rounded-full border p-0.5',
+        'relative flex touch-pan-y select-none items-center gap-0.5 rounded-full border p-0.5',
         overSky
           ? 'border-white/30 bg-white/10 shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]'
           : 'border-border bg-muted/50'
       )}
     >
-      {items.map(({ id, label, icon: Icon }) => {
-        const active = view === id
+      {/* Liquid selection lens - a real draggable blob behind the labels. */}
+      <motion.span
+        ref={indicatorRef}
+        aria-hidden="true"
+        drag="x"
+        dragListener={false}
+        dragMomentum={false}
+        dragElastic={0.06}
+        dragConstraints={containerRef}
+        dragControls={dragControls}
+        onDragStart={handleDragStart}
+        onDrag={handleDrag}
+        onDragEnd={handleDragEnd}
+        style={{ scaleX: stretchX, scaleY: stretchY }}
+        className={cn(
+          'pointer-events-none absolute inset-y-0.5 left-0 z-0 rounded-full',
+          overSky
+            ? 'bg-white/25 shadow-[0_1px_6px_rgb(0_0_0/0.16),inset_0_1px_0_rgb(255_255_255/0.35)]'
+            : 'bg-background shadow-[0_1px_4px_rgb(0_0_0/0.12)]'
+        )}
+      />
+
+      {VIEW_ITEMS.map(({ id, label, icon: Icon }, i) => {
+        const active = id === effective
         return (
           <button
             key={id}
+            ref={(el) => {
+              segRefs.current[i] = el
+            }}
             type="button"
+            data-view={id}
             onClick={() => onViewChange?.(id)}
-            aria-current={active ? 'page' : undefined}
+            aria-current={view === id ? 'page' : undefined}
             title={label}
             className={cn(
-              'relative flex h-7 items-center gap-1.5 rounded-full px-2 text-[13px] font-normal transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3',
+              'relative z-10 flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[13px] font-normal transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3',
               active
                 ? overSky
                   ? 'text-white'
@@ -110,18 +302,6 @@ function ViewSwitch({
                   : 'text-muted-foreground hover:text-foreground'
             )}
           >
-            {active && (
-              <motion.span
-                layoutId="header-view-pill"
-                transition={{ type: 'spring', stiffness: 520, damping: 38 }}
-                className={cn(
-                  'absolute inset-0 rounded-full',
-                  overSky
-                    ? 'bg-white/25 shadow-[0_1px_6px_rgb(0_0_0/0.16),inset_0_1px_0_rgb(255_255_255/0.35)]'
-                    : 'bg-background shadow-[0_1px_4px_rgb(0_0_0/0.12)]'
-                )}
-              />
-            )}
             <Icon className="relative z-10 size-3.5" />
             <span className="relative z-10 hidden sm:inline">{label}</span>
           </button>
