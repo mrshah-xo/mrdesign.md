@@ -62,19 +62,38 @@ export function LiquidGlass({
   useEffect(() => {
     const el = rootRef.current;
     if (!el || mode !== "pending") return;
-    const ro = new ResizeObserver(([entry]) => {
+    // Rebuilding the displacement map on every size tick would thrash
+    // canvas + blob work when the element animates (e.g. a lens whose
+    // width springs between segmented stops) or during window resizes.
+    // Trail behind the last resize instead; the first observation
+    // flushes immediately so the first paint refracts without delay.
+    let timer: number | undefined;
+    let first = true;
+    const ro = new ResizeObserver((entries) => {
+      const entry = entries[0];
       if (!entry) return;
       // Border box, so the map matches the backdrop-filter layer.
       const box = entry.borderBoxSize?.[0];
       const width = box?.inlineSize ?? entry.contentRect.width;
       const height = box?.blockSize ?? entry.contentRect.height;
-      setSize({
-        w: Math.max(1, Math.round(width)),
-        h: Math.max(1, Math.round(height)),
-      });
+      const apply = () =>
+        setSize({
+          w: Math.max(1, Math.round(width)),
+          h: Math.max(1, Math.round(height)),
+        });
+      if (first) {
+        first = false;
+        apply();
+        return;
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(apply, 90);
     });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      window.clearTimeout(timer);
+    };
   }, [mode]);
 
   useEffect(() => {

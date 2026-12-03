@@ -45,6 +45,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Separator } from '@/components/ui/separator'
+import { LiquidGlass } from '@/components/ui/liquid-glass'
 import { AppearanceContent } from '@/components/wizard/appearance-panel'
 import { GitHubStarButton } from '@/components/wizard/github-star-button'
 import { LogoThumb } from '@/components/wizard/logo-thumb'
@@ -72,16 +73,17 @@ interface HeaderProps {
 }
 
 /**
- * Segmented view switch - Studio | Templates, with Apple's liquid-glass
- * drag behavior (the iOS 26 control): the selection blob is a real
- * draggable lens. Press anywhere on the control and drag - the lens
- * follows the pointer 1:1, stretching along the drag axis and squashing
- * perpendicular (volume-preserving, like the real thing); the segment it
- * floats over highlights prospectively; on release it snaps to the
- * nearest stop with a spring and commits that view. A tap (drag under a
- * few px) selects the tapped segment directly, and keyboard activation
- * keeps working through the buttons. Adding future views means adding
- * one entry to VIEW_ITEMS, not more buttons in the chrome.
+ * Segmented view switch - Studio | Templates, built as Apple's liquid
+ * glass control (iOS 26): the selection blob is a real draggable
+ * LiquidGlass lens (Snell's-law rim refraction on Chromium, frosted
+ * glass on Safari/Firefox). Press anywhere on the control and drag -
+ * the lens follows the pointer 1:1, stretching along the drag axis and
+ * squashing perpendicular (volume-preserving, like the real thing); the
+ * segment it floats over highlights prospectively; on release it snaps
+ * to the nearest stop with a spring and commits that view. A tap (drag
+ * under a few px) selects the tapped segment directly, and keyboard
+ * activation keeps working through the buttons. Adding future views
+ * means adding one entry to VIEW_ITEMS, not more buttons in the chrome.
  */
 const VIEW_ITEMS = [
   { id: 'home' as const, label: 'Studio', icon: Sparkles },
@@ -99,9 +101,13 @@ function ViewSwitch({
   onViewChange?: (view: AppView) => void
   overSky: boolean
 }) {
+  // Theme-aware lens tint, mirroring GlassSurface's dark-mode logic.
+  const { resolvedTheme } = useTheme()
+  const isDark = resolvedTheme === 'dark'
+
   const containerRef = useRef<HTMLDivElement>(null)
   const segRefs = useRef<(HTMLButtonElement | null)[]>([])
-  const indicatorRef = useRef<HTMLSpanElement>(null)
+  const indicatorRef = useRef<HTMLDivElement>(null)
 
   // Layout metrics per segment: offsetLeft/offsetWidth relative to the
   // container. These are layout-only properties, so drag transforms on
@@ -256,8 +262,10 @@ function ViewSwitch({
           : 'border-border bg-muted/50'
       )}
     >
-      {/* Liquid selection lens - a real draggable blob behind the labels. */}
-      <motion.span
+      {/* Liquid selection lens - a real draggable LiquidGlass blob behind
+          the labels. The translucent body keeps the segment readable while
+          the rim refracts whatever the capsule shows behind it. */}
+      <motion.div
         ref={indicatorRef}
         aria-hidden="true"
         drag="x"
@@ -270,13 +278,23 @@ function ViewSwitch({
         onDrag={handleDrag}
         onDragEnd={handleDragEnd}
         style={{ scaleX: stretchX, scaleY: stretchY }}
-        className={cn(
-          'pointer-events-none absolute inset-y-0.5 left-0 z-0 rounded-full',
-          overSky
-            ? 'bg-white/25 shadow-[0_1px_6px_rgb(0_0_0/0.16),inset_0_1px_0_rgb(255_255_255/0.35)]'
-            : 'bg-background shadow-[0_1px_4px_rgb(0_0_0/0.12)]'
-        )}
-      />
+        className="pointer-events-none absolute inset-y-0.5 left-0 z-0"
+      >
+        <LiquidGlass
+          radius={999}
+          scale={overSky ? 18 : 12}
+          aberration={2}
+          bevelDepth={9}
+          frost={overSky ? 0.25 : 0.15}
+          tint={overSky ? 0.25 : isDark ? 0.1 : 0.65}
+          className={cn(
+            'absolute inset-0',
+            overSky
+              ? 'bg-white/25 shadow-[0_1px_6px_rgb(0_0_0/0.16),inset_0_1px_0_rgb(255_255_255/0.35)]'
+              : 'bg-background/65 shadow-[0_1px_4px_rgb(0_0_0/0.12),inset_0_1px_0_rgb(255_255_255/0.4)]'
+          )}
+        />
+      </motion.div>
 
       {VIEW_ITEMS.map(({ id, label, icon: Icon }, i) => {
         const active = id === effective

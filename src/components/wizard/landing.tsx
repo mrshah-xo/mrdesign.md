@@ -12,6 +12,8 @@ import { DesignGenerating } from '@/components/wizard/design-generating'
 import { BriefDialog } from '@/components/wizard/brief-dialog'
 import { VenomButton } from '@/components/wizard/venom-button'
 import { GlassSurface } from '@/components/ui/glass-surface'
+import { ImagesBadge } from '@/components/ui/images-badge'
+import { MagneticButton } from '@/components/ui/magnetic-button'
 import { ANALYSIS_MESSAGES } from '@/components/wizard/progress-messages'
 import type { AudienceData } from '@/lib/types'
 import { audiencePrefillFromBrief, type ParsedBrief } from '@/lib/brief'
@@ -63,6 +65,14 @@ export function Landing({ analyzing, onStart, onAudiencePrefill, audiencePrefill
           transition={{ duration: 0.25 }}
           className="mx-auto flex max-w-2xl flex-col items-center gap-4"
         >
+          {/* Announcement badge - Aceternity ImagesBadge: a folder of
+              design-system previews that fans out on hover. Text is
+              overridden to white so it survives the bright sky. */}
+          <ImagesBadge
+            text="Introducing MrDesign.md"
+            images={['/badge/tokens.png', '/badge/type.png', '/badge/ui.png']}
+            className="[&_span]:text-white/90 [&_span]:[text-shadow:0_1px_6px_rgb(0_0_0/0.30)]"
+          />
           {/* Identity-font hero: Sacramento calligraphy floats white over
               the sky, one size step larger than a sans headline - script
               faces read lighter at the same size. Soft halo for contrast
@@ -124,20 +134,31 @@ export function Landing({ analyzing, onStart, onAudiencePrefill, audiencePrefill
                   />
                 </div>
                 {/* Signature CTA - the one allowed flourish, on the single
-                    primary action of this view. */}
-                <VenomButton onClick={handleSubmit} disabled={!canSubmit || submitting}>
-                  {submitting ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin" />
-                      Creating project…
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="size-4" />
-                      Start Designing
-                    </>
-                  )}
-                </VenomButton>
+                    primary action of this view. MagneticButton gives it
+                    the Apple-style cursor pull (pointer only, so touch
+                    targets never move). */}
+                <MagneticButton
+                  strength={0.3}
+                  maxDistance={18}
+                  className="w-full"
+                >
+                  <VenomButton
+                    onClick={handleSubmit}
+                    disabled={!canSubmit || submitting}
+                  >
+                    {submitting ? (
+                      <>
+                        <Loader2 className="size-4 animate-spin" />
+                        Creating project…
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="size-4" />
+                        Start Designing
+                      </>
+                    )}
+                  </VenomButton>
+                </MagneticButton>
                 <Button
                   type="button"
                   variant="outline"

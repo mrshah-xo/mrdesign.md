@@ -11,7 +11,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Loader2, Search, ScanSearch, Sparkles, Star, Upload, X } from 'lucide-react'
+import { Loader2, ScanSearch, Sparkles, Star, Upload, X } from 'lucide-react'
 
 import { api } from '@/lib/client/api'
 import { extractPalette } from '@/lib/palette-extract'
@@ -19,6 +19,7 @@ import { getTemplateLibrary, type TemplateMeta } from '@/lib/templates'
 
 import { TemplateCard, type TemplateCardData } from '@/components/templates/template-card'
 import { TemplateDetail } from '@/components/templates/template-detail'
+import { GooeyInput } from '@/components/ui/gooey-input'
 
 interface Recommendation {
   template: TemplateCardData;
@@ -138,17 +139,17 @@ export function TemplatesSection({
             {templates.length} prebuilt DESIGN.md systems.
           </p>
         </div>
-        <div className="relative w-full max-w-xs">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search templates…"
-            aria-label="Search templates"
-            className="h-9 w-full rounded-lg border border-border bg-card pr-3 pl-9 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
-          />
-        </div>
+        {/* Gooey search - Aceternity GooeyInput: the collapsed pill and
+            the expanded field morph through an SVG gooey filter; typing
+            filters the gallery through the same `query` state as before. */}
+        <GooeyInput
+          value={query}
+          onValueChange={setQuery}
+          placeholder="Search…"
+          ariaLabel="Search templates"
+          collapsedWidth={120}
+          expandedWidth={230}
+        />
       </div>
 
       {/* Logo upload strip */}
