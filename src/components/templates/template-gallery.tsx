@@ -135,7 +135,7 @@ export function TemplatesSection({
             Start from a proven system
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            {templates.length} prebuilt DESIGN.md systems from real brands - organized by what they do best.
+            {templates.length} prebuilt DESIGN.md systems.
           </p>
         </div>
         <div className="relative w-full max-w-xs">
@@ -187,11 +187,8 @@ export function TemplatesSection({
                 <ScanSearch className="size-5" />
               </span>
               <div>
-                <p className="text-sm font-medium text-gray-900 dark:text-gray-50">
-                  Upload your logo for the best recommendations
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  We sample its palette right in your browser and score every template against it.
+                <p className="text-sm font-normal text-gray-900 dark:text-gray-50">
+                  Upload your logo for matched templates
                 </p>
               </div>
             </div>

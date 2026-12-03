@@ -5,10 +5,11 @@ import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { GOOGLE_FONTS_HREF } from "@/lib/types";
 
-// mrdesign.md typography (from the project's own DESIGN.md): Inter carries
-// everything - headings 700, body 400/500. The Google Fonts stylesheet below
-// additionally serves the live-preview font options (Manrope, Poppins, Sora,
-// ...) used by generated previews.
+// Apple typography (uploaded DESIGN.md) is wired in globals.css:
+// -apple-system/BlinkMacSystemFont resolves to real SF Pro Display/Text on
+// Apple devices; Inter is the closest open substitute elsewhere. The Google
+// Fonts stylesheet below additionally serves the live-preview font options
+// (Manrope, Poppins, Sora, ...) used by generated previews.
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],

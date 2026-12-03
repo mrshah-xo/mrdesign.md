@@ -668,8 +668,8 @@ export function WizardShell() {
               >
                 <p className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
                   <LogoThumb src={project.logoDataUrl} name={project.name} size={24} />
-                  <span className="min-w-0 truncate">
-                    Browsing templates - <span className="font-medium text-gray-900 dark:text-gray-50">{project.name}</span> stays open in the background.
+                  <span className="min-w-0 truncate font-normal text-gray-900 dark:text-gray-50">
+                    {project.name}
                   </span>
                 </p>
                 <Button
@@ -692,7 +692,6 @@ export function WizardShell() {
             onStart={handleStart}
             onAudiencePrefill={setPendingAudience}
             audiencePrefilled={pendingAudience !== null}
-            onBrowseTemplates={() => setView('templates')}
           />
         ) : (
           <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 lg:flex-row lg:gap-8">

@@ -97,7 +97,7 @@ function Segmented<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(v)}
             className={cn(
-              'flex h-8 items-center justify-center gap-1.5 rounded-md text-xs font-medium transition-colors',
+              'flex h-8 items-center justify-center gap-1.5 rounded-md text-xs font-normal transition-colors',
               active
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'
@@ -158,7 +158,7 @@ export function AppearancePanel() {
               resetAppearance()
               setTheme('light')
             }}
-            className="flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="flex items-center gap-1 text-xs font-normal text-muted-foreground transition-colors hover:text-foreground"
           >
             <RotateCcw className="size-3" />
             Reset
@@ -168,7 +168,7 @@ export function AppearancePanel() {
         <div className="space-y-4">
           {/* UI style preset - the whole-UI components toggle */}
           <section aria-label="UI style">
-            <p className="mb-1.5 text-xs font-medium text-muted-foreground">Style</p>
+            <p className="mb-1.5 text-xs font-normal text-muted-foreground">Style</p>
             <div className="grid grid-cols-2 gap-2">
               {UI_STYLE_OPTIONS.map(({ value, label }) => {
                 const active = appearance.uiStyle === value
@@ -189,7 +189,7 @@ export function AppearancePanel() {
                     <StyleMock style={value} />
                     <span
                       className={cn(
-                        'text-xs font-medium',
+                        'text-xs font-normal',
                         active ? 'text-primary' : 'text-muted-foreground'
                       )}
                     >
@@ -206,7 +206,7 @@ export function AppearancePanel() {
           {/* Color: mode + accent */}
           <section aria-label="Color" className="space-y-3">
             <div>
-              <p className="mb-1.5 text-xs font-medium text-muted-foreground">Mode</p>
+              <p className="mb-1.5 text-xs font-normal text-muted-foreground">Mode</p>
               <Segmented
                 options={[
                   { value: 'light', label: 'Light', icon: Sun },
@@ -218,7 +218,7 @@ export function AppearancePanel() {
               />
             </div>
             <div>
-              <p className="mb-1.5 text-xs font-medium text-muted-foreground">Accent</p>
+              <p className="mb-1.5 text-xs font-normal text-muted-foreground">Accent</p>
               <div className="flex items-center gap-2">
                 {ACCENT_OPTIONS.map(({ value, label, swatch }) => {
                   const active = appearance.accent === value
@@ -252,7 +252,7 @@ export function AppearancePanel() {
           {/* Layout: radius + density */}
           <section aria-label="Layout" className="space-y-3">
             <div>
-              <p className="mb-1.5 text-xs font-medium text-muted-foreground">Corner radius</p>
+              <p className="mb-1.5 text-xs font-normal text-muted-foreground">Corner radius</p>
               <Segmented
                 options={RADIUS_OPTIONS}
                 value={appearance.radius}
@@ -260,7 +260,7 @@ export function AppearancePanel() {
               />
             </div>
             <div>
-              <p className="mb-1.5 text-xs font-medium text-muted-foreground">Density</p>
+              <p className="mb-1.5 text-xs font-normal text-muted-foreground">Density</p>
               <Segmented
                 options={DENSITY_OPTIONS}
                 value={appearance.density}

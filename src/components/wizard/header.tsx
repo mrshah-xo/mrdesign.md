@@ -111,7 +111,7 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
             aria-current={view === 'templates' ? 'page' : undefined}
             title="Template library"
             className={
-              'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ' +
+              'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-normal transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ' +
               (view === 'templates'
                 ? 'bg-muted text-foreground'
                 : overSky
@@ -174,7 +174,7 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
                     >
                       <LogoThumb src={p.logoDataUrl} name={p.name} size={28} />
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">{p.name}</span>
+                        <span className="block truncate text-sm font-normal">{p.name}</span>
                         {p.description && (
                           <span className="block truncate text-xs text-muted-foreground">
                             {p.description}

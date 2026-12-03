@@ -6,8 +6,27 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-geist-mono);
+  /* Apple typography (uploaded DESIGN.md): SF Pro via -apple-system /
+     BlinkMacSystemFont first - real SF Pro Display/Text on Apple devices.
+     Inter (next/font, self-hosted) is the closest open substitute
+     everywhere else. Geist Mono stays behind SF Mono for code. */
+  --font-sans: -apple-system, BlinkMacSystemFont, var(--font-inter), system-ui,
+    'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo,
+    var(--font-geist-mono), Consolas, monospace;
+  /* Apple tracking curve: tight at body sizes, loosening toward display
+     sizes (17px -0.374px, 14px -0.224px, 12px -0.12px, display ~0 to
+     -0.005em). Applied automatically by the matching text-* utilities. */
+  --text-xs--letter-spacing: -0.01em;
+  --text-sm--letter-spacing: -0.016em;
+  --text-base--letter-spacing: -0.022em;
+  --text-lg--letter-spacing: -0.014em;
+  --text-xl--letter-spacing: -0.011em;
+  --text-2xl--letter-spacing: -0.011em;
+  --text-3xl--letter-spacing: -0.01em;
+  --text-4xl--letter-spacing: -0.01em;
+  --text-5xl--letter-spacing: -0.005em;
+  --text-6xl--letter-spacing: -0.005em;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -314,19 +333,23 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* DESIGN.md: Inter body 400/500, line-height 1.6 */
+    /* Apple body: 17px / 400 / 1.47 with the tight -0.374px tracking
+       (uploaded DESIGN.md body token). Weight 500 is deliberately absent
+       from the ladder - 300 / 400 / 600 only. */
+    font-size: 1.0625rem;
     font-weight: 400;
-    line-height: 1.6;
+    line-height: 1.47;
+    letter-spacing: -0.022em;
   }
-  /* Inter carries every heading at 700, -0.01em tracking (DESIGN.md) */
+  /* Apple headlines: SF Pro Display at weight 600 (never 700) with
+     negative tracking - the signature "Apple tight" cadence. */
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: -0.01em;
   }
   ::selection {
@@ -575,13 +598,13 @@
 }
 .df-md h1 {
   font-size: 1.5rem;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.01em;
   margin: 1.25rem 0 0.75rem;
 }
 .df-md h2 {
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 600;
   margin: 1.5rem 0 0.5rem;
   padding-bottom: 0.375rem;
   border-bottom: 1px solid var(--border);
@@ -664,7 +687,7 @@
 }
 .df-md a {
   color: var(--primary);
-  font-weight: 500;
+  font-weight: 400;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
