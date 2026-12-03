@@ -22,6 +22,7 @@ import { RefineChangelog } from '@/components/wizard/refine-changelog'
 
 import { Header, type AppView } from '@/components/wizard/header'
 import { Footer } from '@/components/wizard/footer'
+import { CloudShader } from '@/components/ui/cloud-shader'
 import { TemplatesSection } from '@/components/templates/template-gallery'
 import { Button } from '@/components/ui/button'
 import { Stepper, type StepStatus } from '@/components/wizard/stepper'
@@ -39,6 +40,25 @@ import { ExportStep } from '@/components/steps/export-step'
 
 function errMsg(err: unknown): string {
   return err instanceof Error ? err.message : 'Something went wrong'
+}
+
+/* Full-page cloud-sky palettes (Aceternity cloud-shader) tuned per theme.
+   Light follows the azure reference look; dark keeps the MrDesign ink/wine
+   night. Two instances swap via CSS visibility - no hydration flash, and
+   the hidden one degrades to a 1x1 canvas so the dual-context cost is nil. */
+const SKY_LIGHT = {
+  speed: 0.9,
+  count: 5,
+  cloudColor: '#fbf8f2',
+  skyTopColor: '#3f7fc1',
+  skyBottomColor: '#9cc4e7',
+}
+const SKY_DARK = {
+  speed: 0.9,
+  count: 5,
+  cloudColor: '#b5aeb6',
+  skyTopColor: '#0a0a0d',
+  skyBottomColor: '#1e1418',
 }
 
 /**
@@ -140,6 +160,11 @@ export function WizardShell() {
   // (regenerated research / design), so editors re-initialize cleanly.
   const [researchNonce, setResearchNonce] = useState(0)
   const [designNonce, setDesignNonce] = useState(0)
+
+  // Sky mode: the landing view floats on a full-bleed animated cloud sky
+  // (navbar, hero, and footer all sit on it, like the Aceternity hero
+  // reference). Any project view or the template library restores chrome.
+  const skyMode = view === 'home' && project === null
 
   // Browser tab title follows the current wizard section: "MrDesign.md" on
   // the landing screen, then the active section label (e.g. "Research review
@@ -597,7 +622,23 @@ export function WizardShell() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
+      {/* Full-bleed living sky - fixed to the viewport so it always covers
+          every scroll position; header/main/footer are positioned siblings
+          that paint above it in DOM order. Unmounts outside the landing
+          view so wizard steps keep the regular chrome. */}
+      {skyMode && (
+        <div aria-hidden className="fixed inset-0 hidden dark:block">
+          <CloudShader className="absolute inset-0" {...SKY_DARK} />
+        </div>
+      )}
+      {skyMode && (
+        <div aria-hidden className="fixed inset-0 dark:hidden">
+          <CloudShader className="absolute inset-0" {...SKY_LIGHT} />
+        </div>
+      )}
+
       <Header
+        overSky={skyMode}
         projects={projects}
         loadingProjects={loadingProjects}
         onOpenProject={(id) => void openProject(id)}
@@ -607,7 +648,7 @@ export function WizardShell() {
         onViewChange={setView}
       />
 
-      <main className="flex-1">
+      <main className="relative flex-1">
         {view === 'templates' ? (
           <div className="mx-auto w-full max-w-7xl px-4 py-6">
             {project && (
@@ -691,7 +732,7 @@ export function WizardShell() {
         )}
       </main>
 
-      <Footer />
+      <Footer overSky={skyMode} />
 
       <RefineChangelog result={refineResult} onDismiss={() => setRefineResult(null)} />
     </div>

@@ -31,9 +31,11 @@ interface HeaderProps {
   view?: AppView
   /** Switch the main view (templates live behind the nav bar, not on home). */
   onViewChange?: (view: AppView) => void
+  /** Landing view: header floats transparently on the full-bleed cloud sky. */
+  overSky?: boolean
 }
 
-export function Header({ projects, loadingProjects, onOpenProject, onNewProject, progress, view = 'home', onViewChange }: HeaderProps) {
+export function Header({ projects, loadingProjects, onOpenProject, onNewProject, progress, view = 'home', onViewChange, overSky = false }: HeaderProps) {
   // Radix DropdownMenu generates useId() values that can differ between the
   // server and client render in dev, producing a hydration mismatch warning.
   // The dropdown is the only SSR-rendered Radix component, so we gate it on
@@ -52,7 +54,16 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
   // point instead of scattered toggles.
 
   return (
-    <header className="df-glass sticky top-0 z-40 border-b border-border/80">
+    <header
+      className={
+        'border-b ' +
+        (overSky
+          ? // Over the sky: no pane and not sticky - the nav scrolls away with
+            // the hero like the reference, so content never slides behind it.
+            'relative z-40 border-transparent'
+          : 'df-glass sticky top-0 z-40 border-border/80')
+      }
+    >
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-1.5">
           {/* Brand wordmark in the identity font - Sacramento calligraphy,
@@ -65,7 +76,13 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
             onClick={() => onViewChange?.('home')}
             aria-label="MrDesign.md - back to start"
             title="MrDesign.md - back to start"
-            className="font-identity shrink-0 cursor-pointer pr-1.5 text-2xl leading-[1.5] tracking-normal text-gray-900 transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-3xl dark:text-gray-50"
+            className={
+              'font-identity shrink-0 cursor-pointer pr-1.5 text-2xl leading-[1.5] tracking-normal transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-3xl ' +
+              (overSky
+                ? // White calligraphy over the sky, like the reference hero.
+                  'text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.22)]'
+                : 'text-gray-900 dark:text-gray-50')
+            }
           >
             MrDesign.md
           </button>
@@ -81,7 +98,9 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
               'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ' +
               (view === 'templates'
                 ? 'bg-muted text-foreground'
-                : 'text-muted-foreground hover:text-foreground')
+                : overSky
+                  ? 'text-white/85 hover:bg-white/10 hover:text-white'
+                  : 'text-muted-foreground hover:text-foreground')
             }
           >
             <LayoutTemplate className="size-4" />
