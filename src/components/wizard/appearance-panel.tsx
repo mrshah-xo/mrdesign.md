@@ -1,14 +1,8 @@
 'use client'
 
 import { useSyncExternalStore } from 'react'
-import { Moon, Palette, RotateCcw, Sun } from 'lucide-react'
+import { Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
-import { Button } from '@/components/ui/button'
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover'
 import { Separator } from '@/components/ui/separator'
 import { cn } from '@/lib/utils'
 import {
@@ -16,7 +10,6 @@ import {
   DENSITY_OPTIONS,
   RADIUS_OPTIONS,
   UI_STYLE_OPTIONS,
-  resetAppearance,
   setAppearance,
   useAppearance,
 } from '@/lib/client/appearance'
@@ -113,18 +106,19 @@ function Segmented<T extends string>({
 }
 
 /**
- * Whole-UI appearance switcher: UI style preset (restyles every
- * component at once), color mode, accent color, corner radius and
- * density. Grouped Style / Color / Layout like a design-tool
- * inspector; every choice retunes the shared CSS variable scales
- * in globals.css and persists across visits.
+ * Appearance controls without a chrome of their own: UI style preset
+ * (restyles every component at once), color mode, accent color, corner
+ * radius and density. Grouped Style / Color / Layout like a design-tool
+ * inspector; every choice retunes the shared CSS variable scales in
+ * globals.css and persists across visits. Rendered inside the header's
+ * Workspace toolbox popover.
  */
-export function AppearancePanel() {
+export function AppearanceContent() {
   const appearance = useAppearance()
 
   // Same hydration gate the header uses for next-themes: the server
-  // render cannot know the stored mode, so render an inert trigger
-  // until after hydration.
+  // render cannot know the stored mode. The content only mounts after
+  // the popover opens (client-side), so this is belt-and-braces.
   const emptySubscribe = () => () => {}
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -136,36 +130,7 @@ export function AppearancePanel() {
   const isDark = mounted && resolvedTheme === 'dark'
 
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon"
-          className="relative size-9 shrink-0 after:absolute after:-inset-2 after:rounded-md after:content-[''] focus-visible:after:-inset-0.5"
-          aria-label="Appearance settings"
-          title="Appearance settings"
-        >
-          <Palette className="size-4" />
-        </Button>
-      </PopoverTrigger>
-
-      <PopoverContent align="end" className="w-80 p-4">
-        <div className="mb-3 flex items-center justify-between">
-          <p className="text-sm font-semibold">Appearance</p>
-          <button
-            type="button"
-            onClick={() => {
-              resetAppearance()
-              setTheme('light')
-            }}
-            className="flex items-center gap-1 text-xs font-normal text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <RotateCcw className="size-3" />
-            Reset
-          </button>
-        </div>
-
-        <div className="space-y-4">
+    <div className="space-y-4">
           {/* UI style preset - the whole-UI components toggle */}
           <section aria-label="UI style">
             <p className="mb-1.5 text-xs font-normal text-muted-foreground">Style</p>
@@ -269,7 +234,5 @@ export function AppearancePanel() {
             </div>
           </section>
         </div>
-      </PopoverContent>
-    </Popover>
   )
 }

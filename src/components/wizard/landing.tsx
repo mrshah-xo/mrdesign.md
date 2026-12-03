@@ -63,8 +63,11 @@ export function Landing({ analyzing, onStart, onAudiencePrefill, audiencePrefill
           transition={{ duration: 0.25 }}
           className="mx-auto flex max-w-2xl flex-col items-center gap-4"
         >
-          {/* Apple hero-display token: 56px / 600 / -0.005em tracking. */}
-          <h1 className="text-balance text-4xl font-semibold leading-[1.07] tracking-[-0.01em] text-white [text-shadow:0_2px_14px_rgb(0_0_0/0.30)] sm:text-5xl sm:tracking-[-0.005em] lg:text-[56px]">
+          {/* Identity-font hero: Sacramento calligraphy floats white over
+              the sky, one size step larger than a sans headline - script
+              faces read lighter at the same size. Soft halo for contrast
+              against bright clouds. */}
+          <h1 className="font-identity text-balance text-4xl font-normal leading-[1.5] tracking-normal text-white [text-shadow:0_2px_14px_rgb(0_0_0/0.30)] sm:text-5xl lg:text-6xl">
             Design Without Compromise
           </h1>
           <p className="text-pretty text-lg text-white/90 [text-shadow:0_1px_8px_rgb(0_0_0/0.25)]">

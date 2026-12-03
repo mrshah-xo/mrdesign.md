@@ -46,8 +46,22 @@ interface SecretsResponse {
 
 // ---------- Component ----------
 
-export function SecretsPanel() {
-  const [open, setOpen] = useState(false)
+interface SecretsPanelProps {
+  /** Controlled open state. When provided, the built-in icon trigger is
+      not rendered - the owner (header Workspace toolbox) opens the sheet
+      from its own row, and the MISSING_KEY_EVENT auto-open routes here. */
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
+}
+
+export function SecretsPanel({ open: openProp, onOpenChange }: SecretsPanelProps = {}) {
+  const [openState, setOpenState] = useState(false)
+  const controlled = openProp !== undefined
+  const open = controlled ? openProp : openState
+  const setOpen = (next: boolean) => {
+    if (!controlled) setOpenState(next)
+    onOpenChange?.(next)
+  }
   const [loading, setLoading] = useState(false)
   const [writable, setWritable] = useState(true)
   const [secrets, setSecrets] = useState<SecretStatus[]>([])
@@ -242,17 +256,19 @@ export function SecretsPanel() {
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
-      <SheetTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon"
-          className="size-9 shrink-0"
-          aria-label="Manage API keys"
-          title="API keys"
-        >
-          <KeyRound className="size-4" />
-        </Button>
-      </SheetTrigger>
+      {!controlled && (
+        <SheetTrigger asChild>
+          <Button
+            variant="outline"
+            size="icon"
+            className="size-9 shrink-0"
+            aria-label="Manage API keys"
+            title="API keys"
+          >
+            <KeyRound className="size-4" />
+          </Button>
+        </SheetTrigger>
+      )}
       <SheetContent side="right" className="flex w-full flex-col gap-0 sm:max-w-md p-0">
         <SheetHeader className="border-b border-border px-4 py-4">
           <SheetTitle className="flex items-center gap-2 text-base">
