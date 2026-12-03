@@ -11,6 +11,7 @@ import { LogoDropzone } from '@/components/steps/logo-dropzone'
 import { DesignGenerating } from '@/components/wizard/design-generating'
 import { BriefDialog } from '@/components/wizard/brief-dialog'
 import { VenomButton } from '@/components/wizard/venom-button'
+import { GlassSurface } from '@/components/ui/glass-surface'
 import { ANALYSIS_MESSAGES } from '@/components/wizard/progress-messages'
 import type { AudienceData } from '@/lib/types'
 import { audiencePrefillFromBrief, type ParsedBrief } from '@/lib/brief'
@@ -93,11 +94,23 @@ export function Landing({ analyzing, onStart, onAudiencePrefill, audiencePrefill
           className="mx-auto mt-8 max-w-xl"
         >
           {analyzing ? (
-            <div data-slot="panel" className="rounded-lg border border-border bg-card shadow-sm">
+            <GlassSurface
+              slot="panel"
+              radius={18}
+              className="text-left"
+              glassClassName="border border-white/35 shadow-[0_18px_50px_rgb(0_0_0/0.24),inset_0_1px_0_rgb(255_255_255/0.5)]"
+              fallbackClassName="rounded-lg border border-border bg-card shadow-sm"
+            >
               <DesignGenerating messages={ANALYSIS_MESSAGES} subtext="Up to 40 seconds." />
-            </div>
+            </GlassSurface>
           ) : (
-            <div data-slot="panel" className="rounded-lg border border-border bg-card p-6 text-left shadow-sm">
+            <GlassSurface
+              slot="panel"
+              radius={18}
+              className="p-6 text-left"
+              glassClassName="border border-white/35 shadow-[0_18px_50px_rgb(0_0_0/0.24),inset_0_1px_0_rgb(255_255_255/0.5)]"
+              fallbackClassName="rounded-lg border border-border bg-card p-6 text-left shadow-sm"
+            >
               <LogoDropzone file={file} onFile={setFile} />
               {/* Field rhythm: 20px between fields (single column, labels
                   above fields - the fastest scan path per NN/g). */}
@@ -155,20 +168,28 @@ export function Landing({ analyzing, onStart, onAudiencePrefill, audiencePrefill
                   </p>
                 )}
               </div>
-            </div>
+            </GlassSurface>
           )}
         </motion.div>
 
-        {/* Feature chips - frosted glass floating on the sky */}
+        {/* Feature chips - frosted pills on the sky; the Glass preset
+            upgrades them to real LiquidGlass lenses. */}
         <div className="mx-auto mt-6 flex max-w-3xl flex-wrap items-center justify-center gap-2">
           {FEATURE_CHIPS.map(({ icon: Icon, label }) => (
-            <span
+            <GlassSurface
               key={label}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm [text-shadow:0_1px_4px_rgb(0_0_0/0.30)]"
+              radius={999}
+              bevelDepth={8}
+              scale={18}
+              aberration={1}
+              tint={0.12}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white [text-shadow:0_1px_4px_rgb(0_0_0/0.30)]"
+              glassClassName="border border-white/40 shadow-[inset_0_1px_0_rgb(255_255_255/0.55)]"
+              fallbackClassName="rounded-full border border-white/25 bg-white/15 backdrop-blur-sm"
             >
               <Icon className="size-3.5" />
               {label}
-            </span>
+            </GlassSurface>
           ))}
         </div>
       </section>

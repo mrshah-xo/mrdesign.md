@@ -23,6 +23,7 @@ import { RefineChangelog } from '@/components/wizard/refine-changelog'
 import { Header, type AppView } from '@/components/wizard/header'
 import { Footer } from '@/components/wizard/footer'
 import { CloudShader } from '@/components/ui/cloud-shader'
+import { GlassSurface } from '@/components/ui/glass-surface'
 import { TemplatesSection } from '@/components/templates/template-gallery'
 import { Button } from '@/components/ui/button'
 import { Stepper, type StepStatus } from '@/components/wizard/stepper'
@@ -592,9 +593,15 @@ export function WizardShell() {
         return project.design ? (
           <MatchStep design={project.design} project={project} onContinue={() => handleSelectStep(6)} />
         ) : (
-          <p data-slot="panel" className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm">
+          <GlassSurface
+            slot="panel"
+            radius={14}
+            className="p-8 text-center text-sm text-muted-foreground"
+            glassClassName="border border-white/30"
+            fallbackClassName="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted-foreground shadow-sm"
+          >
             Generate the design in step 4 first.
-          </p>
+          </GlassSurface>
         )
       case 6:
         return (
@@ -652,7 +659,13 @@ export function WizardShell() {
         {view === 'templates' ? (
           <div className="mx-auto w-full max-w-7xl px-4 py-6">
             {project && (
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-sm">
+              <GlassSurface
+                slot="panel"
+                radius={14}
+                className="mb-4 flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                glassClassName="border border-white/30 shadow-[0_10px_36px_rgb(0_0_0/0.14),inset_0_1px_0_rgb(255_255_255/0.4)]"
+                fallbackClassName="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card px-4 py-3 shadow-sm"
+              >
                 <p className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
                   <LogoThumb src={project.logoDataUrl} name={project.name} size={24} />
                   <span className="min-w-0 truncate">
@@ -666,7 +679,7 @@ export function WizardShell() {
                 >
                   Back to project
                 </Button>
-              </div>
+              </GlassSurface>
             )}
             <TemplatesSection
               fullPage
@@ -691,7 +704,13 @@ export function WizardShell() {
             <section className="min-w-0 flex-1" aria-label="Wizard content">
               <div className="mx-auto max-w-5xl">
                 {/* Project strip */}
-                <div data-slot="panel" className="mb-6 flex items-center gap-3 rounded-lg border border-border bg-card p-4 shadow-sm">
+                <GlassSurface
+                  slot="panel"
+                  radius={14}
+                  className="mb-6 flex items-center gap-3 p-4"
+                  glassClassName="border border-white/30 shadow-[0_10px_36px_rgb(0_0_0/0.14),inset_0_1px_0_rgb(255_255_255/0.4)]"
+                  fallbackClassName="mb-6 flex items-center gap-3 rounded-lg border border-border bg-card p-4 shadow-sm"
+                >
                   <LogoThumb
                     src={project.logoDataUrl}
                     name={project.name}
@@ -706,13 +725,19 @@ export function WizardShell() {
                       <StatusBadge status={detailStatusLabel(project)} />
                     </div>
                   </div>
-                </div>
+                </GlassSurface>
 
                 {loadingProject ? (
-                  <div data-slot="panel" className="flex items-center justify-center gap-2 rounded-lg border border-border bg-card p-12 text-sm text-muted-foreground shadow-sm">
+                  <GlassSurface
+                    slot="panel"
+                    radius={14}
+                    className="flex items-center justify-center gap-2 p-12 text-sm text-muted-foreground"
+                    glassClassName="border border-white/30"
+                    fallbackClassName="flex items-center justify-center gap-2 rounded-lg border border-border bg-card p-12 text-sm text-muted-foreground shadow-sm"
+                  >
                     <Loader2 className="size-4 animate-spin" />
                     Loading project…
-                  </div>
+                  </GlassSurface>
                 ) : (
                   <AnimatePresence mode="wait" initial={false}>
                     <motion.div

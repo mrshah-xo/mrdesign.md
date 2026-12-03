@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react'
 import { Clock, ChevronDown, Plus, Loader2, LayoutTemplate } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -15,6 +16,7 @@ import {
 import { AppearancePanel } from '@/components/wizard/appearance-panel'
 import { LogoThumb } from '@/components/wizard/logo-thumb'
 import { SecretsPanel } from '@/components/wizard/secrets-panel'
+import { GlassSurface } from '@/components/ui/glass-surface'
 import { prettyStatus } from '@/components/wizard/status-badge'
 import type { ProjectSummary } from '@/lib/types'
 
@@ -54,17 +56,31 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
   // point instead of scattered toggles.
 
   return (
-    <header
-      className={
-        'border-b ' +
-        (overSky
-          ? // Over the sky: no pane and not sticky - the nav scrolls away with
-            // the hero like the reference, so content never slides behind it.
-            'relative z-40 border-transparent'
-          : 'df-glass sticky top-0 z-40 border-border/80')
-      }
-    >
-      <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-3 sm:gap-3 sm:px-4">
+    // Detached floating nav - a pill that hovers above the page (12px
+    // clearance), like the Mainline reference. It stays sticky while
+    // scrolling; content slides under it, and the pill surface stays
+    // readable in every preset: LiquidGlass lens on Glass, smoked glass
+    // over the sky, frosted df-glass pane elsewhere.
+    <header className="sticky top-3 z-40 px-3 sm:px-4">
+      <GlassSurface
+        radius={999}
+        bevelDepth={12}
+        scale={30}
+        aberration={2}
+        frost={0.35}
+        tint={overSky ? 0.14 : 0.1}
+        className="relative mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 rounded-full py-1 pl-4 pr-2 sm:pl-6 sm:pr-2.5"
+        glassClassName={
+          overSky
+            ? 'border border-white/35 shadow-[0_14px_44px_rgb(0_0_0/0.28),inset_0_1px_0_rgb(255_255_255/0.55)]'
+            : 'border border-white/45 shadow-[0_12px_36px_rgb(0_0_0/0.16),inset_0_1px_0_rgb(255_255_255/0.6)]'
+        }
+        fallbackClassName={
+          overSky
+            ? 'border border-white/25 bg-neutral-900/30 shadow-[0_10px_30px_rgb(0_0_0/0.25)] backdrop-blur-md'
+            : 'df-glass border border-border shadow-sm'
+        }
+      >
         <div className="flex min-w-0 items-center gap-1.5">
           {/* Brand wordmark in the identity font - Sacramento calligraphy,
               matching the look of the retired PNG signature. Real text stays
@@ -113,8 +129,12 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
 
           <AppearancePanel />
 
-          {/* Utility cluster | project cluster divider */}
-          <div aria-hidden="true" className="h-5 w-px bg-border" />
+          {/* Utility cluster | project cluster divider - tone follows the
+              pill surface (dark smoked pill over the sky, light pane else). */}
+          <div
+            aria-hidden="true"
+            className={cn('h-5 w-px', overSky ? 'bg-white/40' : 'bg-border')}
+          />
 
           {mounted ? (
           <DropdownMenu>
@@ -198,25 +218,25 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
             <span className="hidden sm:inline">New project</span>
           </Button>
         </nav>
-      </div>
 
-      {/* Wizard progress hairline - a quick "how far along am I" cue that
-          sticks with the header while a project is open. */}
-      {typeof progress === 'number' && (
-        <div
-          role="progressbar"
-          aria-label="Wizard progress"
-          aria-valuenow={Math.round(progress)}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="absolute inset-x-0 bottom-0 h-0.5 overflow-hidden bg-border/60"
-        >
+        {/* Wizard progress hairline - a quick "how far along am I" cue,
+            docked to the lower edge of the floating pill. */}
+        {typeof progress === 'number' && (
           <div
-            className="h-full bg-primary transition-[width] duration-500 ease-out"
-            style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
-          />
-        </div>
-      )}
+            role="progressbar"
+            aria-label="Wizard progress"
+            aria-valuenow={Math.round(progress)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            className="absolute inset-x-6 bottom-1 h-0.5 overflow-hidden rounded-full bg-border/60"
+          >
+            <div
+              className="h-full bg-primary transition-[width] duration-500 ease-out"
+              style={{ width: `${Math.min(100, Math.max(0, progress))}%` }}
+            />
+          </div>
+        )}
+      </GlassSurface>
     </header>
   )
 }
