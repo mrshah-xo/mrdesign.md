@@ -74,16 +74,16 @@ interface HeaderProps {
 
 /**
  * Segmented view switch - Studio | Templates, built as Apple's liquid
- * glass control (iOS 26): the selection blob is a real draggable
- * LiquidGlass lens (Snell's-law rim refraction on Chromium, frosted
- * glass on Safari/Firefox). Press anywhere on the control and drag -
- * the lens follows the pointer 1:1, stretching along the drag axis and
- * squashing perpendicular (volume-preserving, like the real thing); the
- * segment it floats over highlights prospectively; on release it snaps
- * to the nearest stop with a spring and commits that view. A tap (drag
- * under a few px) selects the tapped segment directly, and keyboard
- * activation keeps working through the buttons. Adding future views
- * means adding one entry to VIEW_ITEMS, not more buttons in the chrome.
+ * glass control (iOS 26) sitting on a matte venom-black track (the same
+ * near-black radial that powers the df-btn-venom CTA). The selection
+ * blob is a real draggable LiquidGlass lens (Snell's-law rim refraction
+ * on Chromium, frosted glass on Safari/Firefox). Press anywhere on the
+ * control and drag - the lens follows the pointer 1:1, stretching along
+ * the drag axis and squashing perpendicular (volume-preserving, like the
+ * real thing); the segment it floats over highlights prospectively; on
+ * release it snaps to the nearest stop with a spring and commits that
+ * view. A tap (drag under a few px) selects the tapped segment directly,
+ * and keyboard activation keeps working through the buttons.
  */
 const VIEW_ITEMS = [
   { id: 'home' as const, label: 'Studio', icon: Sparkles },
@@ -95,16 +95,10 @@ const VIEW_SPRING = { type: 'spring' as const, stiffness: 480, damping: 40 }
 function ViewSwitch({
   view,
   onViewChange,
-  overSky,
 }: {
   view: AppView
   onViewChange?: (view: AppView) => void
-  overSky: boolean
 }) {
-  // Theme-aware lens tint, mirroring GlassSurface's dark-mode logic.
-  const { resolvedTheme } = useTheme()
-  const isDark = resolvedTheme === 'dark'
-
   const containerRef = useRef<HTMLDivElement>(null)
   const segRefs = useRef<(HTMLButtonElement | null)[]>([])
   const indicatorRef = useRef<HTMLDivElement>(null)
@@ -255,16 +249,18 @@ function ViewSwitch({
       role="navigation"
       aria-label="Primary"
       onPointerDown={handlePointerDown}
-      className={cn(
-        'relative flex touch-pan-y select-none items-center gap-0.5 rounded-full border p-0.5',
-        overSky
-          ? 'border-white/30 bg-white/10 shadow-[inset_0_1px_0_rgb(255_255_255/0.22)]'
-          : 'border-border bg-muted/50'
-      )}
+      // Matte venom-black track - the same top-lit near-black radial that
+      // powers the df-btn-venom CTA, with a hairline top highlight so the
+      // capsule still reads on dark chrome.
+      style={{
+        background:
+          'radial-gradient(120% 180% at 50% 0%, #282828 0%, #141414 45%, #050505 100%)',
+      }}
+      className="relative flex touch-pan-y select-none items-center gap-0.5 rounded-full border border-white/15 p-0.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_3px_14px_rgb(0_0_0/0.35)]"
     >
       {/* Liquid selection lens - a real draggable LiquidGlass blob behind
-          the labels. The translucent body keeps the segment readable while
-          the rim refracts whatever the capsule shows behind it. */}
+          the labels. A restrained white-glass body keeps the black track
+          visible through it while the rim refracts the capsule gradient. */}
       <motion.div
         ref={indicatorRef}
         aria-hidden="true"
@@ -282,17 +278,12 @@ function ViewSwitch({
       >
         <LiquidGlass
           radius={999}
-          scale={overSky ? 18 : 12}
+          scale={14}
           aberration={2}
           bevelDepth={9}
-          frost={overSky ? 0.25 : 0.15}
-          tint={overSky ? 0.25 : isDark ? 0.1 : 0.65}
-          className={cn(
-            'absolute inset-0',
-            overSky
-              ? 'bg-white/25 shadow-[0_1px_6px_rgb(0_0_0/0.16),inset_0_1px_0_rgb(255_255_255/0.35)]'
-              : 'bg-background/65 shadow-[0_1px_4px_rgb(0_0_0/0.12),inset_0_1px_0_rgb(255_255_255/0.4)]'
-          )}
+          frost={0.18}
+          tint={0.12}
+          className="absolute inset-0 bg-white/10 shadow-[0_2px_10px_rgb(0_0_0/0.5),inset_0_1px_0_rgb(255_255_255/0.3)]"
         />
       </motion.div>
 
@@ -310,14 +301,8 @@ function ViewSwitch({
             aria-current={view === id ? 'page' : undefined}
             title={label}
             className={cn(
-              'relative z-10 flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[13px] font-normal transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-3',
-              active
-                ? overSky
-                  ? 'text-white'
-                  : 'text-foreground'
-                : overSky
-                  ? 'text-white/70 hover:text-white'
-                  : 'text-muted-foreground hover:text-foreground'
+              'relative z-10 flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[13px] font-normal transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:px-3',
+              active ? 'text-white' : 'text-white/55 hover:text-white/90'
             )}
           >
             <Icon className="relative z-10 size-3.5" />
@@ -396,7 +381,7 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
 
         {/* Zone 2 - the morphing view switch, optically centered. */}
         <div className="flex justify-center">
-          <ViewSwitch view={view} onViewChange={onViewChange} overSky={overSky} />
+          <ViewSwitch view={view} onViewChange={onViewChange} />
         </div>
 
         {/* Zone 3 - actions: star badge, projects, the one solid CTA,

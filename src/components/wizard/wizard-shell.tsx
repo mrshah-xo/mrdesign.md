@@ -1,7 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 
@@ -21,6 +21,7 @@ import type {
 import { RefineChangelog } from '@/components/wizard/refine-changelog'
 
 import { Header, type AppView } from '@/components/wizard/header'
+import { CloudTransition, type CloudRequest } from '@/components/wizard/cloud-transition'
 import { Footer } from '@/components/wizard/footer'
 import { CloudShader } from '@/components/ui/cloud-shader'
 import { GlassSurface } from '@/components/ui/glass-surface'
@@ -136,6 +137,53 @@ export function WizardShell() {
   const [view, setView] = useState<AppView>('home')
   const [project, setProject] = useState<ProjectDetail | null>(null)
   const [currentStep, setCurrentStep] = useState(1)
+
+  // ---------------- Cloud view transition ----------------
+  // Every Studio <-> Templates switch rides a cloud wall that sweeps
+  // across the viewport (left -> right toward Templates, mirrored back):
+  // the screen is fully covered while the view content swaps underneath,
+  // then the cloud glides out revealing the new section. Rapid retargets
+  // mid-sweep just update the pending destination; the commit lands at
+  // the next full-cover moment. Reduced motion swaps instantly.
+  const viewRef = useRef<AppView>('home')
+  const pendingViewRef = useRef<AppView | null>(null)
+  const [cloudReq, setCloudReq] = useState<CloudRequest | null>(null)
+  const prefersReducedMotion = useReducedMotion()
+
+  const changeView = useCallback(
+    (next: AppView) => {
+      if (next === viewRef.current) return
+      if (prefersReducedMotion) {
+        viewRef.current = next
+        setView(next)
+        return
+      }
+      // Mid-cover retarget: the current sweep commits the new target.
+      if (pendingViewRef.current !== null) {
+        pendingViewRef.current = next
+        return
+      }
+      pendingViewRef.current = next
+      setCloudReq((prev) => ({
+        id: (prev?.id ?? 0) + 1,
+        dir: next === 'templates' ? 1 : -1,
+      }))
+    },
+    [prefersReducedMotion]
+  )
+
+  const handleCloudCovered = useCallback(() => {
+    const target = pendingViewRef.current
+    pendingViewRef.current = null
+    if (target && target !== viewRef.current) {
+      viewRef.current = target
+      setView(target)
+      // Land the new section from the top, hidden behind the cloud.
+      window.scrollTo({ top: 0 })
+    }
+  }, [])
+
+  const handleCloudCleared = useCallback(() => setCloudReq(null), [])
   // Audience fields parsed from the landing-page agent brief ("Want a prompt?").
   // Held here until step 3 mounts, then cleared once saved (or on new project).
   const [pendingAudience, setPendingAudience] = useState<Partial<AudienceData> | null>(null)
@@ -480,7 +528,7 @@ export function WizardShell() {
   const openProject = useCallback(
     async (id: string) => {
       setLoadingProject(true)
-      setView('home')
+      changeView('home')
       try {
         const detail = await api.getProject(id)
         setProject(detail)
@@ -492,18 +540,18 @@ export function WizardShell() {
         setLoadingProject(false)
       }
     },
-    [refreshProjects]
+    [changeView, refreshProjects]
   )
 
   const startNew = useCallback(() => {
     setProject(null)
-    setView('home')
+    changeView('home')
     setCurrentStep(1)
     setAnalyzing(false)
     setPendingAudience(null)
     void refreshProjects()
     window.scrollTo({ top: 0 })
-  }, [refreshProjects])
+  }, [changeView, refreshProjects])
 
   // ---------------- Derived step state ----------------
   const stepState = useMemo<Record<number, StepStatus>>(() => {
@@ -652,7 +700,7 @@ export function WizardShell() {
         onNewProject={startNew}
         progress={progress}
         view={view}
-        onViewChange={setView}
+        onViewChange={changeView}
       />
 
       <main className="relative flex-1">
@@ -675,7 +723,7 @@ export function WizardShell() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setView('home')}
+                  onClick={() => changeView('home')}
                 >
                   Back to project
                 </Button>
@@ -683,7 +731,7 @@ export function WizardShell() {
             )}
             <TemplatesSection
               fullPage
-              onUseInProject={() => setView('home')}
+              onUseInProject={() => changeView('home')}
             />
           </div>
         ) : project === null ? (
@@ -757,6 +805,15 @@ export function WizardShell() {
       </main>
 
       <Footer overSky={skyMode} />
+
+      {/* Cloud wall that carries every Studio <-> Templates switch. */}
+      {cloudReq && (
+        <CloudTransition
+          request={cloudReq}
+          onCovered={handleCloudCovered}
+          onCleared={handleCloudCleared}
+        />
+      )}
 
       <RefineChangelog result={refineResult} onDismiss={() => setRefineResult(null)} />
     </div>
