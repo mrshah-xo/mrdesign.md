@@ -22,7 +22,7 @@ import type {
 import { RefineChangelog } from '@/components/wizard/refine-changelog'
 
 import { Header, type AppView } from '@/components/wizard/header'
-import { SkillsWorkshop } from '@/components/skills/skills-gallery'
+import { SkillsLibrary } from '@/components/skills/skills-library'
 import {
   CloudTransition,
   SKY_DARK,
@@ -775,7 +775,7 @@ export function WizardShell() {
             />
           </div>
         ) : view === 'skills' ? (
-          <SkillsWorkshop />
+          <SkillsLibrary />
         ) : project === null ? (
           <Landing
             analyzing={analyzing}
