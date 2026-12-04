@@ -21,7 +21,12 @@ import type {
 import { RefineChangelog } from '@/components/wizard/refine-changelog'
 
 import { Header, type AppView } from '@/components/wizard/header'
-import { CloudTransition, type CloudRequest } from '@/components/wizard/cloud-transition'
+import {
+  CloudTransition,
+  SKY_DARK,
+  SKY_LIGHT,
+  type CloudRequest,
+} from '@/components/wizard/cloud-transition'
 import { Footer } from '@/components/wizard/footer'
 import { CloudShader } from '@/components/ui/cloud-shader'
 import { GlassSurface } from '@/components/ui/glass-surface'
@@ -44,24 +49,11 @@ function errMsg(err: unknown): string {
   return err instanceof Error ? err.message : 'Something went wrong'
 }
 
-/* Full-page cloud-sky palettes (Aceternity cloud-shader) tuned per theme.
-   Light follows the azure reference look; dark keeps the MrDesign ink/wine
-   night. Two instances swap via CSS visibility - no hydration flash, and
-   the hidden one degrades to a 1x1 canvas so the dual-context cost is nil. */
-const SKY_LIGHT = {
-  speed: 0.9,
-  count: 5,
-  cloudColor: '#fbf8f2',
-  skyTopColor: '#3f7fc1',
-  skyBottomColor: '#9cc4e7',
-}
-const SKY_DARK = {
-  speed: 0.9,
-  count: 5,
-  cloudColor: '#b5aeb6',
-  skyTopColor: '#0a0a0d',
-  skyBottomColor: '#1e1418',
-}
+/* Full-page cloud-sky palettes (Aceternity cloud-shader) tuned per theme:
+   shared with the view-transition wall via cloud-transition.tsx so the
+   sweep renders the very same sky. Two instances swap via CSS visibility
+   - no hydration flash, and the hidden one degrades to a 1x1 canvas so
+   the dual-context cost is nil. */
 
 /**
  * Build a progress sink for a pipeline: appends each new step to the

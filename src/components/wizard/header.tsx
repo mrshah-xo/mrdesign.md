@@ -45,7 +45,6 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { Separator } from '@/components/ui/separator'
-import { LiquidGlass } from '@/components/ui/liquid-glass'
 import { AppearanceContent } from '@/components/wizard/appearance-panel'
 import { GitHubStarButton } from '@/components/wizard/github-star-button'
 import { LogoThumb } from '@/components/wizard/logo-thumb'
@@ -74,16 +73,15 @@ interface HeaderProps {
 
 /**
  * Segmented view switch - Studio | Templates, built as Apple's liquid
- * glass control (iOS 26) sitting on a matte venom-black track (the same
- * near-black radial that powers the df-btn-venom CTA). The selection
- * blob is a real draggable LiquidGlass lens (Snell's-law rim refraction
- * on Chromium, frosted glass on Safari/Firefox). Press anywhere on the
- * control and drag - the lens follows the pointer 1:1, stretching along
- * the drag axis and squashing perpendicular (volume-preserving, like the
- * real thing); the segment it floats over highlights prospectively; on
- * release it snaps to the nearest stop with a spring and commits that
- * view. A tap (drag under a few px) selects the tapped segment directly,
- * and keyboard activation keeps working through the buttons.
+ * control: a quiet glass track whose ONLY colored element is the solid
+ * black selection lens. Press anywhere on the control and drag - the
+ * lens follows the pointer 1:1, swelling in the hand (grab springs)
+ * while stretching along the drag axis and squashing perpendicular
+ * (volume-preserving); the segment it floats over highlights
+ * prospectively; on release it snaps to the nearest stop with a spring
+ * and commits that view. A tap (drag under a few px) selects the tapped
+ * segment directly, and keyboard activation keeps working through the
+ * buttons.
  */
 const VIEW_ITEMS = [
   { id: 'home' as const, label: 'Studio', icon: Sparkles },
@@ -95,9 +93,12 @@ const VIEW_SPRING = { type: 'spring' as const, stiffness: 480, damping: 40 }
 function ViewSwitch({
   view,
   onViewChange,
+  overSky = false,
 }: {
   view: AppView
   onViewChange?: (view: AppView) => void
+  /** Floating transparently on the cloud sky - track goes white-glass. */
+  overSky?: boolean
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const segRefs = useRef<(HTMLButtonElement | null)[]>([])
@@ -111,12 +112,20 @@ function ViewSwitch({
   const draggingRef = useRef(false)
   const tappedRef = useRef<AppView | null>(null)
 
-  // Liquid deformation: stretch along the drag axis, squash across it.
+  // Liquid lens values: the grab baseline (the solid lens visibly GROWS
+  // while held, Apple-style) plus the volume-preserving velocity stretch
+  // along the drag axis, all composed into one scale pair. They relax
+  // back to 1 with a spring on release.
+  const GRAB_X = 1.07
+  const GRAB_Y = 1.18
   const stretchX = useMotionValue(1)
   const stretchY = useMotionValue(1)
 
-  // Prospective selection while dragging (null when not dragging).
-  const [dragTarget, setDragTarget] = useState<AppView | null>(null)
+  // Segment the lens currently floats over. Prospective while dragging,
+  // and keeps converging during the post-release spring flight - this is
+  // what drives label colors, so a label only turns white once the black
+  // lens is actually beneath it (never before, never after it leaves).
+  const [lensSeg, setLensSeg] = useState<AppView>(view)
 
   const dragControls = useDragControls()
   const controls = useAnimationControls()
@@ -126,6 +135,9 @@ function ViewSwitch({
       const el = segRefs.current[i]
       return el ? { x: el.offsetLeft, w: el.offsetWidth } : { x: 0, w: 0 }
     })
+    // Never let a detached-refs measurement collapse the lens to zero
+    // (e.g. a late fonts.ready firing after a subtree rebuild).
+    if (next.every((m) => m.w === 0)) return
     setMetrics((prev) =>
       prev.length === next.length &&
       prev.every(
@@ -149,6 +161,8 @@ function ViewSwitch({
 
   // Track the active stop. The first pass after measuring is instant
   // (no slide-in from the left edge); later moves spring between stops.
+  // AnimationControls drive x/width because the drag gesture owns the x
+  // axis - the declarative animate prop is ignored for it.
   const viewIndex = VIEW_ITEMS.findIndex((it) => it.id === view)
   useLayoutEffect(() => {
     if (!metrics.length) return
@@ -181,6 +195,14 @@ function ViewSwitch({
     return best
   }
 
+  /** Which view the lens is over right now (by its current rect). */
+  const segUnderLens = () => {
+    const el = indicatorRef.current
+    if (!el) return view
+    const rect = el.getBoundingClientRect()
+    return VIEW_ITEMS[nearestIndex(rect.left + rect.width / 2)].id
+  }
+
   /**
    * Any pointer-down on the control starts a drag session (Apple lets
    * you grab the blob or the track itself). Releasing under a few px is
@@ -198,27 +220,25 @@ function ViewSwitch({
   const handleDragStart = () => {
     draggingRef.current = true
     tappedRef.current = null
-    stretchX.set(1)
-    stretchY.set(1)
+    // Swell in the hand as soon as the lens is grabbed - the baseline the
+    // velocity stretch rides on for the whole drag session.
+    stretchX.set(GRAB_X)
+    stretchY.set(GRAB_Y)
   }
 
   const handleDrag = (_: unknown, info: { velocity: { x: number }; point: { x: number } }) => {
-    // Volume-preserving liquid stretch toward the drag direction.
+    // Volume-preserving liquid stretch toward the drag direction, riding
+    // on the grab baseline.
     const f = Math.min(Math.abs(info.velocity.x) / 1400, 1)
-    stretchX.set(1 + f * 0.22)
-    stretchY.set(1 - f * 0.13)
+    stretchX.set(GRAB_X + f * 0.22)
+    stretchY.set(GRAB_Y - f * 0.13)
 
     // Highlight the segment the lens currently floats over.
-    const el = indicatorRef.current
-    if (!el) return
-    const rect = el.getBoundingClientRect()
-    const idx = nearestIndex(rect.left + rect.width / 2)
-    setDragTarget((prev) => (prev === VIEW_ITEMS[idx].id ? prev : VIEW_ITEMS[idx].id))
+    setLensSeg(segUnderLens())
   }
 
   const handleDragEnd = (_: unknown, info: { offset: { x: number } }) => {
     draggingRef.current = false
-    setDragTarget(null)
 
     const isTap = Math.abs(info.offset.x) < 4 && tappedRef.current !== null
     const idx = isTap
@@ -233,15 +253,17 @@ function ViewSwitch({
 
     const target = VIEW_ITEMS[idx]
     if (target && target.id !== view) onViewChange?.(target.id)
+    // The lens springs to the chosen stop immediately (the view commit
+    // re-runs the stop effect to the same stop); per-frame updates below
+    // keep the label colors converging with it.
+    setLensSeg(target.id)
 
-    // Snap (back) to the nearest stop and relax the stretch.
+    // Snap (back) to the nearest stop and relax the swell + stretch.
     const m = metrics[idx]
     if (m) controls.start({ x: m.x, width: m.w, transition: VIEW_SPRING })
     animate(stretchX, 1, VIEW_SPRING)
     animate(stretchY, 1, VIEW_SPRING)
   }
-
-  const effective = dragTarget ?? view
 
   return (
     <div
@@ -249,18 +271,19 @@ function ViewSwitch({
       role="navigation"
       aria-label="Primary"
       onPointerDown={handlePointerDown}
-      // Matte venom-black track - the same top-lit near-black radial that
-      // powers the df-btn-venom CTA, with a hairline top highlight so the
-      // capsule still reads on dark chrome.
-      style={{
-        background:
-          'radial-gradient(120% 180% at 50% 0%, #282828 0%, #141414 45%, #050505 100%)',
-      }}
-      className="relative flex touch-pan-y select-none items-center gap-0.5 rounded-full border border-white/15 p-0.5 shadow-[inset_0_1px_0_rgb(255_255_255/0.14),0_3px_14px_rgb(0_0_0/0.35)]"
+      className={cn(
+        'relative flex touch-pan-y select-none items-center gap-0.5 rounded-full border p-0.5 transition-colors duration-200',
+        overSky
+          ? 'border-white/30 bg-white/10 shadow-[inset_0_1px_0_rgb(255_255_255/0.22)] backdrop-blur-md'
+          : 'border-border bg-muted/50'
+      )}
     >
-      {/* Liquid selection lens - a real draggable LiquidGlass blob behind
-          the labels. A restrained white-glass body keeps the black track
-          visible through it while the rim refracts the capsule gradient. */}
+      {/* The selection lens - the ONLY solid-black element of the whole
+          control, riding on a quiet glass track. While held it swells in
+          the hand and stretches along the drag axis; everything springs
+          back smoothly on release. x/width are driven through animation
+          controls, which (unlike the animate prop) always win from the
+          drag gesture that owns the x axis. */}
       <motion.div
         ref={indicatorRef}
         aria-hidden="true"
@@ -270,25 +293,20 @@ function ViewSwitch({
         dragElastic={0.06}
         dragConstraints={containerRef}
         dragControls={dragControls}
+        animate={controls}
         onDragStart={handleDragStart}
         onDrag={handleDrag}
         onDragEnd={handleDragEnd}
         style={{ scaleX: stretchX, scaleY: stretchY }}
         className="pointer-events-none absolute inset-y-0.5 left-0 z-0"
       >
-        <LiquidGlass
-          radius={999}
-          scale={14}
-          aberration={2}
-          bevelDepth={9}
-          frost={0.18}
-          tint={0.12}
-          className="absolute inset-0 bg-white/10 shadow-[0_2px_10px_rgb(0_0_0/0.5),inset_0_1px_0_rgb(255_255_255/0.3)]"
+        <div
+          className="absolute inset-0 rounded-full bg-[#0d0d0d] shadow-[0_3px_10px_rgb(0_0_0/0.4),inset_0_1px_0_rgb(255_255_255/0.18)]"
         />
       </motion.div>
 
       {VIEW_ITEMS.map(({ id, label, icon: Icon }, i) => {
-        const active = id === effective
+        const lensed = id === lensSeg
         return (
           <button
             key={id}
@@ -297,12 +315,24 @@ function ViewSwitch({
             }}
             type="button"
             data-view={id}
-            onClick={() => onViewChange?.(id)}
+            onClick={() => {
+              // Apple behavior: a tap slides the lens to the tapped
+              // segment immediately - no waiting for the view commit
+              // (which arrives behind the cloud wall).
+              setLensSeg(id)
+              const m = metrics[i]
+              if (m) controls.start({ x: m.x, width: m.w, transition: VIEW_SPRING })
+              onViewChange?.(id)
+            }}
             aria-current={view === id ? 'page' : undefined}
             title={label}
             className={cn(
-              'relative z-10 flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[13px] font-normal transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:px-3',
-              active ? 'text-white' : 'text-white/55 hover:text-white/90'
+              'relative z-10 flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[13px] font-normal transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 sm:px-3',
+              lensed
+                ? 'text-white'
+                : overSky
+                  ? 'text-white/60 hover:text-white/95 focus-visible:ring-white/40'
+                  : 'text-muted-foreground hover:text-foreground focus-visible:ring-ring'
             )}
           >
             <Icon className="relative z-10 size-3.5" />
@@ -381,7 +411,7 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
 
         {/* Zone 2 - the morphing view switch, optically centered. */}
         <div className="flex justify-center">
-          <ViewSwitch view={view} onViewChange={onViewChange} />
+          <ViewSwitch view={view} onViewChange={onViewChange} overSky={overSky} />
         </div>
 
         {/* Zone 3 - actions: star badge, projects, the one solid CTA,

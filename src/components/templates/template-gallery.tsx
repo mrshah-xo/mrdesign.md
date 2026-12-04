@@ -27,6 +27,70 @@ interface Recommendation {
   reasons: string[];
 }
 
+/**
+ * Empty-state folder animation - the same amber folder the landing's
+ * announcement badge uses, now breathing on its own: the front flap
+ * opens, a fan of design-card sheets peeks out, everything settles and
+ * the cycle repeats. Pure transform springs on a single shared timeline
+ * so the parts stay in sync across repeats.
+ */
+const FOLDER_CYCLE = { duration: 3.2, times: [0, 0.32, 0.58, 0.88, 1] as number[] }
+
+function EmptyFolderArt() {
+  const papers = [
+    { rot: -9, lift: -15 },
+    { rot: 0, lift: -20 },
+    { rot: 9, lift: -13 },
+  ]
+  return (
+    <div className="relative" style={{ width: 92, height: 66, transformStyle: 'preserve-3d' }}>
+      {/* Ground shadow, breathing with the folder */}
+      <motion.div
+        aria-hidden
+        className="absolute -bottom-3 left-1/2 h-2.5 w-16 -translate-x-1/2 rounded-full bg-black/15 blur-[3px] dark:bg-black/40"
+        animate={{ scaleX: [1, 0.86, 0.86, 1, 1], opacity: [0.7, 0.45, 0.45, 0.7, 0.7] }}
+        transition={{ ...FOLDER_CYCLE, ease: 'easeInOut', repeat: Infinity }}
+      />
+
+      {/* Folder back + tab */}
+      <div className="absolute inset-0 rounded-[8px] bg-gradient-to-b from-amber-400 to-amber-500 shadow-sm dark:from-amber-500 dark:to-amber-600">
+        <div
+          className="absolute left-1 rounded-t-[3px] bg-gradient-to-b from-amber-300 to-amber-400 dark:from-amber-400 dark:to-amber-500"
+          style={{ top: -6, width: 34, height: 8 }}
+        />
+      </div>
+
+      {/* Design-card sheets peeking out while the flap is open */}
+      {papers.map((p, i) => (
+        <motion.div
+          key={i}
+          className="absolute top-1 left-1/2 h-9 w-11 origin-bottom overflow-hidden rounded-[4px] bg-white shadow-sm ring-1 shadow-black/10 ring-black/10 dark:bg-neutral-800 dark:shadow-white/10 dark:ring-white/10"
+          style={{ zIndex: 10 + i, marginLeft: -22 }}
+          animate={{ y: [0, p.lift, p.lift, 0, 0], rotate: [0, p.rot, p.rot, 0, 0] }}
+          transition={{ ...FOLDER_CYCLE, ease: 'easeInOut', repeat: Infinity }}
+        >
+          {/* Tiny design-system stripes on each sheet */}
+          <div className="h-1.5 w-full bg-[repeating-linear-gradient(90deg,#f59e0b_0_6px,#fbbf24_6px_12px,#fcd34d_12px_18px)]" />
+          <div className="space-y-1 p-1.5">
+            <div className="h-1 w-4/5 rounded-full bg-neutral-200 dark:bg-neutral-600" />
+            <div className="h-1 w-3/5 rounded-full bg-neutral-200 dark:bg-neutral-600" />
+          </div>
+        </motion.div>
+      ))}
+
+      {/* Folder front flap - opens as the sheets rise, closes as they sink */}
+      <motion.div
+        className="absolute inset-x-0 bottom-0 h-[85%] origin-bottom rounded-[8px] bg-gradient-to-b from-amber-300 to-amber-400 shadow-sm dark:from-amber-400 dark:to-amber-500"
+        style={{ transformStyle: 'preserve-3d', zIndex: 20 }}
+        animate={{ rotateX: [-24, -58, -58, -24, -24] }}
+        transition={{ ...FOLDER_CYCLE, ease: 'easeInOut', repeat: Infinity }}
+      >
+        <div className="absolute top-1 right-1 left-1 h-px bg-amber-200/50 dark:bg-amber-300/50" />
+      </motion.div>
+    </div>
+  )
+}
+
 export function TemplatesSection({
   /** Full-page mode behind the nav bar (vs. embedded in the old landing flow). */
   fullPage = false,
@@ -286,8 +350,16 @@ export function TemplatesSection({
           Loading template library…
         </div>
       ) : filtered.length === 0 ? (
-        <div className="rounded-lg border border-border bg-card p-12 text-center text-sm text-muted-foreground shadow-sm">
-          No templates match “{query}”. Try another search or category.
+        <div className="flex flex-col items-center gap-6 rounded-lg border border-border bg-card px-6 py-14 text-center shadow-sm">
+          <EmptyFolderArt />
+          <div>
+            <p className="text-sm font-medium text-foreground">
+              No templates match “{query}”
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Try another search or category - the folder stays ready for your next idea.
+            </p>
+          </div>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
