@@ -33,11 +33,12 @@ interface Recommendation {
  * announcement badge carries, now breathing on its own: the front flap
  * opens, a fan of design-card sheets peeks out, everything settles and
  * the cycle repeats. Pure transform springs on a single shared timeline
- * so the parts stay in sync across repeats.
+ * so the parts stay in sync across repeats. Exported so the Skills wall
+ * can run it as a live preview of the pattern.
  */
 const FOLDER_CYCLE = { duration: 3.2, times: [0, 0.32, 0.58, 0.88, 1] as number[] }
 
-function EmptyFolderArt() {
+export function EmptyFolderArt() {
   const papers = [
     { rot: -9, lift: -15 },
     { rot: 0, lift: -20 },

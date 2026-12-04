@@ -21,6 +21,7 @@ import type {
 import { RefineChangelog } from '@/components/wizard/refine-changelog'
 
 import { Header, type AppView } from '@/components/wizard/header'
+import { SkillsWorkshop } from '@/components/skills/skills-gallery'
 import {
   CloudTransition,
   SKY_DARK,
@@ -123,6 +124,10 @@ function audienceFromBrief(brief: Partial<AudienceData>): AudienceData | null {
   }
 }
 
+// Stop order on the switch - the sweep direction follows it (module
+// constant: stable identity, no need to track it in effect deps).
+const VIEW_ORDER: AppView[] = ['home', 'templates', 'skills']
+
 export function WizardShell() {
   const [projects, setProjects] = useState<ProjectSummary[]>([])
   // Main view behind the nav bar: the upload home or the template library.
@@ -131,12 +136,13 @@ export function WizardShell() {
   const [currentStep, setCurrentStep] = useState(1)
 
   // ---------------- Cloud view transition ----------------
-  // Every Studio <-> Templates switch rides a cloud wall that sweeps
-  // across the viewport (left -> right toward Templates, mirrored back):
-  // the screen is fully covered while the view content swaps underneath,
-  // then the cloud glides out revealing the new section. Rapid retargets
-  // mid-sweep just update the pending destination; the commit lands at
-  // the next full-cover moment. Reduced motion swaps instantly.
+  // Every view switch (Studio <-> Templates <-> Skills) rides a cloud wall
+  // that sweeps across the viewport (left -> right toward the stop to the
+  // right, mirrored back): the screen is fully covered while the view
+  // content swaps underneath, then the cloud glides out revealing the new
+  // section. Rapid retargets mid-sweep just update the pending destination;
+  // the commit lands at the next full-cover moment. Reduced motion swaps
+  // instantly.
   const viewRef = useRef<AppView>('home')
   const pendingViewRef = useRef<AppView | null>(null)
   const [cloudReq, setCloudReq] = useState<CloudRequest | null>(null)
@@ -158,7 +164,10 @@ export function WizardShell() {
       pendingViewRef.current = next
       setCloudReq((prev) => ({
         id: (prev?.id ?? 0) + 1,
-        dir: next === 'templates' ? 1 : -1,
+        dir:
+          VIEW_ORDER.indexOf(next) > VIEW_ORDER.indexOf(viewRef.current)
+            ? 1
+            : -1,
       }))
     },
     [prefersReducedMotion]
@@ -208,12 +217,17 @@ export function WizardShell() {
   const skyMode = view === 'home' && project === null
 
   // Browser tab title follows the current wizard section: "MrDesign.md" on
-  // the landing screen, then the active section label (e.g. "Research review
-  // · MrDesign.md") as the user navigates through the steps.
+  // the landing screen, the Skills wall on its own tab, then the active
+  // section label (e.g. "Research review · MrDesign.md") inside a project.
   useEffect(() => {
     const label = STEPS.find((s) => s.id === currentStep)?.label
-    document.title = project && label ? `${label} · MrDesign.md` : 'MrDesign.md'
-  }, [project, currentStep])
+    document.title =
+      view === 'skills'
+        ? 'Skills · MrDesign.md'
+        : project && label
+          ? `${label} · MrDesign.md`
+          : 'MrDesign.md'
+  }, [project, currentStep, view])
 
   // ---------------- Data loading ----------------
   const refreshProjects = useCallback(async () => {
@@ -726,6 +740,8 @@ export function WizardShell() {
               onUseInProject={() => changeView('home')}
             />
           </div>
+        ) : view === 'skills' ? (
+          <SkillsWorkshop />
         ) : project === null ? (
           <Landing
             analyzing={analyzing}

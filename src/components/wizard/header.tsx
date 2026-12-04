@@ -26,6 +26,7 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Sparkles,
+  Wrench,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { cn } from '@/lib/utils'
@@ -54,7 +55,7 @@ import { resetAppearance } from '@/lib/client/appearance'
 import { prettyStatus } from '@/components/wizard/status-badge'
 import type { ProjectSummary } from '@/lib/types'
 
-export type AppView = 'home' | 'templates'
+export type AppView = 'home' | 'templates' | 'skills'
 
 interface HeaderProps {
   projects: ProjectSummary[]
@@ -72,10 +73,10 @@ interface HeaderProps {
 }
 
 /**
- * Segmented view switch - Studio | Templates, built as Apple's liquid
- * control: a quiet glass track whose ONLY colored element is the solid
- * black selection lens. Press anywhere on the control and drag - the
- * lens follows the pointer 1:1, swelling in the hand (grab springs)
+ * Segmented view switch - Studio | Templates | Skills, built as Apple's
+ * liquid control: a quiet glass track whose ONLY colored element is the
+ * solid black selection lens. Press anywhere on the control and drag -
+ * the lens follows the pointer 1:1, swelling in the hand (grab springs)
  * while stretching along the drag axis and squashing perpendicular
  * (volume-preserving); the segment it floats over highlights
  * prospectively; on release it snaps to the nearest stop with a spring
@@ -86,6 +87,7 @@ interface HeaderProps {
 const VIEW_ITEMS = [
   { id: 'home' as const, label: 'Studio', icon: Sparkles },
   { id: 'templates' as const, label: 'Templates', icon: LayoutTemplate },
+  { id: 'skills' as const, label: 'Skills', icon: Wrench },
 ]
 
 const VIEW_SPRING = { type: 'spring' as const, stiffness: 480, damping: 40 }
@@ -327,7 +329,7 @@ function ViewSwitch({
             aria-current={view === id ? 'page' : undefined}
             title={label}
             className={cn(
-              'relative z-10 flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2 text-[13px] font-normal transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 sm:px-3',
+              'relative z-10 flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-1.5 text-[13px] font-normal transition-colors duration-100 focus-visible:outline-none focus-visible:ring-2 sm:px-3',
               lensed
                 ? 'text-white'
                 : overSky
@@ -371,7 +373,7 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
     // scrolling; content slides under it, and the pill surface stays
     // readable in every preset: LiquidGlass lens on Glass, smoked glass
     // over the sky, frosted df-glass pane elsewhere.
-    <header className="sticky top-3 z-40 px-3 sm:px-4">
+    <header className="sticky top-3 z-40 px-2.5 sm:px-4">
       <GlassSurface
         radius={999}
         bevelDepth={12}
@@ -379,7 +381,7 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
         aberration={2}
         frost={0.35}
         tint={overSky ? 0.14 : 0.1}
-        className="relative mx-auto grid h-14 w-full max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-1.5 rounded-full py-1 pl-4 pr-2 sm:gap-2 sm:pl-6 sm:pr-2.5"
+        className="relative mx-auto grid h-14 w-full max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-1 rounded-full py-1 pl-3.5 pr-1.5 sm:gap-2 sm:pl-6 sm:pr-2.5"
         glassClassName={
           overSky
             ? 'border border-white/35 shadow-[0_14px_44px_rgb(0_0_0/0.28),inset_0_1px_0_rgb(255_255_255/0.55)]'
@@ -399,7 +401,7 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
           aria-label="MrDesign.md - back to start"
           title="MrDesign.md - back to start"
           className={
-            'font-identity shrink-0 cursor-pointer pr-1 text-xl leading-[1.5] tracking-normal transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-3xl ' +
+            'font-identity shrink-0 cursor-pointer pr-0.5 text-xl leading-[1.5] tracking-normal transition-opacity hover:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-3xl ' +
             (overSky
               ? // White calligraphy over the sky, like the reference hero.
                 'text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.22)]'
@@ -416,7 +418,7 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
 
         {/* Zone 3 - actions: star badge, projects, the one solid CTA,
             and the Workspace toolbox that holds everything else. */}
-        <nav aria-label="Workspace actions" className="flex items-center gap-1.5">
+        <nav aria-label="Workspace actions" className="flex items-center gap-1 sm:gap-1.5">
           <GitHubStarButton overSky={overSky} />
 
           {mounted ? (
