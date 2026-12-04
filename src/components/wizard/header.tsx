@@ -500,7 +500,7 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
             onClick={onNewProject}
             aria-label="New project"
             title="New project"
-            className="gap-1.5 rounded-full bg-primary px-2.5 text-primary-foreground shadow-[0_6px_18px_rgb(0_0_0/0.18)] hover:bg-primary/90 sm:px-3"
+            className="gap-1.5 rounded-full px-2.5 shadow-[0_6px_18px_rgb(0_0_0/0.18)] sm:px-3"
           >
             <Plus className="size-4" />
             <span className="hidden sm:inline">New</span>

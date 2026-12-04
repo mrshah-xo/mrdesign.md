@@ -342,7 +342,7 @@ export function SecretsPanel({ open: openProp, onOpenChange }: SecretsPanelProps
               </div>
               <Button
                 size="sm"
-                className="h-9 shrink-0 bg-primary text-primary-foreground hover:bg-primary/90"
+                className="h-9 shrink-0"
                 onClick={saveBrowserKey}
                 disabled={!browserKeyDraft.trim()}
               >
@@ -417,7 +417,7 @@ export function SecretsPanel({ open: openProp, onOpenChange }: SecretsPanelProps
                     </div>
                     <Button
                       size="sm"
-                      className="h-9 shrink-0 bg-primary text-primary-foreground hover:bg-primary/90"
+                      className="h-9 shrink-0"
                       onClick={() => void save(s.name)}
                       disabled={savingKeys[s.name] || !(drafts[s.name] ?? '').trim()}
                     >

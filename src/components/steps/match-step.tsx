@@ -173,7 +173,7 @@ export function MatchStep({ design, project, onContinue }: MatchStepProps) {
       )}
 
       <div className="flex justify-end">
-        <Button onClick={onContinue} className="bg-primary text-primary-foreground hover:bg-primary/90">
+        <Button onClick={onContinue}>
           Continue → Design system
           <ArrowRight className="size-4" />
         </Button>

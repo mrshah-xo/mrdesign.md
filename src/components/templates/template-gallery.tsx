@@ -20,6 +20,7 @@ import { getTemplateLibrary, type TemplateMeta } from '@/lib/templates'
 import { TemplateCard, type TemplateCardData } from '@/components/templates/template-card'
 import { TemplateDetail } from '@/components/templates/template-detail'
 import { GooeyInput } from '@/components/ui/gooey-input'
+import { ImagesBadge } from '@/components/ui/images-badge'
 
 interface Recommendation {
   template: TemplateCardData;
@@ -28,8 +29,8 @@ interface Recommendation {
 }
 
 /**
- * Empty-state folder animation - the same amber folder the landing's
- * announcement badge uses, now breathing on its own: the front flap
+ * Empty-state folder animation - the same amber folder the section's
+ * announcement badge carries, now breathing on its own: the front flap
  * opens, a fan of design-card sheets peeks out, everything settles and
  * the cycle repeats. Pure transform springs on a single shared timeline
  * so the parts stay in sync across repeats.
@@ -193,9 +194,17 @@ export function TemplatesSection({
       }
       aria-label="Template library"
     >
-      {/* Section header */}
+      {/* Section header - the announcement badge (folder + "Introducing
+          MrDesign.md") lives HERE, as the eyebrow above the section
+          title: it sits in the natural eye-entry position, left-aligned
+          with the heading it announces, before the user scans the grid. */}
       <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
         <div>
+          <ImagesBadge
+            text="Introducing MrDesign.md"
+            images={['/badge/tokens.png', '/badge/type.png', '/badge/ui.png']}
+            className="mb-2"
+          />
           <h2 className="text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-50 sm:text-2xl">
             Start from a proven system
           </h2>
@@ -261,7 +270,7 @@ export function TemplatesSection({
               type="button"
               onClick={() => fileInput.current?.click()}
               disabled={scanning}
-              className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground shadow-sm transition-transform duration-150 hover:bg-primary/90 active:scale-[0.97] disabled:opacity-60"
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-btn-ink px-4 text-sm font-medium text-btn-ink-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.09),0_1px_3px_rgb(0_0_0/0.28)] transition-transform duration-150 hover:bg-btn-ink-hover active:scale-[0.97] disabled:opacity-60"
             >
               {scanning ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
               {scanning ? 'Reading logo…' : 'Upload logo'}
@@ -302,7 +311,7 @@ export function TemplatesSection({
               className={
                 'inline-flex h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors duration-150 ' +
                 (active
-                  ? 'border-primary bg-primary text-primary-foreground'
+                  ? 'border-btn-ink bg-btn-ink text-btn-ink-fg'
                   : 'border-border bg-card text-muted-foreground hover:text-foreground')
               }
             >
@@ -332,7 +341,7 @@ export function TemplatesSection({
               className={
                 'inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150 ' +
                 (active
-                  ? 'border-primary bg-primary text-primary-foreground'
+                  ? 'border-btn-ink bg-btn-ink text-btn-ink-fg'
                   : 'border-border bg-card text-muted-foreground hover:text-foreground')
               }
             >

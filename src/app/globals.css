@@ -74,6 +74,14 @@
   --color-ink-800: #232323;
   --color-ink-900: #1b1b1b;
 
+  /* Solid-action ink - ONE fill for every solid button in BOTH themes,
+     matching the venom CTA and the view-switch lens (#0d0d0d). Deliberately
+     static (not theme-flipped like --primary): primary actions never
+     invert to white pills in dark mode. */
+  --color-btn-ink: #0d0d0d;
+  --color-btn-ink-hover: #2b2b2b;
+  --color-btn-ink-fg: #ffffff;
+
   /* Neutral surfaces */
   --color-divider-gray: #e4e4e7;
   --color-sketch-gray: #71717a;

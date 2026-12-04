@@ -44,7 +44,7 @@ export function Stepper({ currentStep, stepState, onSelect }: StepperProps) {
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                 st === 'locked' && 'cursor-not-allowed border-border text-gray-300 dark:text-gray-600',
                 st !== 'locked' && isActive(step.id) &&
-                  'border-primary bg-primary text-primary-foreground',
+                  'border-btn-ink bg-btn-ink text-btn-ink-fg',
                 st !== 'locked' && !isActive(step.id) &&
                   'border-border bg-card text-gray-700 hover:border-ink-300 hover:text-ink-700 dark:text-gray-300 dark:hover:border-ink-500/50',
               )}

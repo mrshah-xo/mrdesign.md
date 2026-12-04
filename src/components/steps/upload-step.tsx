@@ -99,7 +99,7 @@ export function UploadStep({ project, busy, onReplace }: UploadStepProps) {
               void onReplace(file, name.trim(), description.trim())
             }}
             disabled={!canSubmit}
-            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 sm:w-auto"
+            className="w-full sm:w-auto"
           >
             {busy ? (
               <>

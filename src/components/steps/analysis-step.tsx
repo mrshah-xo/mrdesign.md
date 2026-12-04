@@ -132,7 +132,7 @@ export function AnalysisStep({ project, analyzing, onRunAnalysis, onContinue }: 
         <h2 className="mt-4 text-lg font-semibold text-gray-900 dark:text-gray-50">Run AI analysis</h2>
         <Button
           onClick={() => void onRunAnalysis()}
-          className="mt-6 bg-primary text-primary-foreground hover:bg-primary/90"
+          className="mt-6"
         >
           <ScanSearch className="size-4" />
           Run AI analysis
@@ -271,7 +271,7 @@ export function AnalysisStep({ project, analyzing, onRunAnalysis, onContinue }: 
       <div className="flex justify-end">
         <Button
           onClick={onContinue}
-          className="bg-primary text-primary-foreground hover:bg-primary/90"
+          className=""
         >
           Continue → Who will use it
           <ArrowRight className="size-4" />

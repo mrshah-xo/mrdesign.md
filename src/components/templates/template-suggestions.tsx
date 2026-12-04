@@ -145,7 +145,7 @@ export function TemplateSuggestions({
                     type="button"
                     onClick={() => handleApply(r.template.slug, r.template.name)}
                     disabled={applying !== null}
-                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground transition-transform duration-150 hover:bg-primary/90 active:scale-[0.97] disabled:opacity-60"
+                    className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg bg-btn-ink px-3 text-xs font-semibold text-btn-ink-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.09),0_1px_3px_rgb(0_0_0/0.28)] transition-transform duration-150 hover:bg-btn-ink-hover active:scale-[0.97] disabled:opacity-60"
                   >
                     {applying === r.template.slug && <Loader2 className="size-3.5 animate-spin" />}
                     Apply

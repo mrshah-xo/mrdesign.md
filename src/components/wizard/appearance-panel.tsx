@@ -92,7 +92,7 @@ function Segmented<T extends string>({
             className={cn(
               'flex h-8 items-center justify-center gap-1.5 rounded-md text-xs font-normal transition-colors',
               active
-                ? 'bg-primary text-primary-foreground shadow-sm'
+                ? 'bg-btn-ink text-btn-ink-fg shadow-sm'
                 : 'text-muted-foreground hover:text-foreground'
             )}
           >

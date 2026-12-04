@@ -1075,7 +1075,7 @@ function SegmentedButton({ active, onClick, icon, label }: SegmentedButtonProps)
       onClick={onClick}
       className={cn(
         'inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none',
-        active ? 'bg-primary text-primary-foreground' : 'text-[#9c9c9c] hover:text-[#e4e4e7]',
+        active ? 'bg-btn-ink text-btn-ink-fg' : 'text-[#9c9c9c] hover:text-[#e4e4e7]',
       )}
     >
       {icon}

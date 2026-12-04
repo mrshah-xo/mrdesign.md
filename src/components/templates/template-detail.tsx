@@ -238,7 +238,7 @@ export function TemplateDetail({
           <button
             type="button"
             onClick={onNavigateToUpload}
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-transform duration-150 hover:bg-primary/90 active:scale-[0.97]"
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-btn-ink px-4 text-sm font-semibold text-btn-ink-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.09),0_1px_3px_rgb(0_0_0/0.28)] transition-transform duration-150 hover:bg-btn-ink-hover active:scale-[0.97]"
           >
             <Box className="size-4" />
             Get the full website starter kit
@@ -285,7 +285,7 @@ export function TemplateDetail({
               className={
                 'inline-flex h-8 items-center rounded-md px-4 text-sm font-medium transition-colors duration-150 ' +
                 (tab === t.id
-                  ? 'bg-primary text-primary-foreground'
+                  ? 'bg-btn-ink text-btn-ink-fg'
                   : 'text-muted-foreground hover:text-foreground')
               }
             >
@@ -312,7 +312,7 @@ export function TemplateDetail({
                     className={
                       'inline-flex h-7 items-center rounded-full border px-3 text-xs font-medium transition-colors duration-150 ' +
                       (agent === a.id
-                        ? 'border-primary bg-primary text-primary-foreground'
+                        ? 'border-btn-ink bg-btn-ink text-btn-ink-fg'
                         : 'border-border bg-card text-muted-foreground hover:text-foreground')
                     }
                   >
