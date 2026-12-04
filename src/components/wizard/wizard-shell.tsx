@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useTheme } from 'next-themes'
 import { toast } from 'sonner'
 import { Loader2 } from 'lucide-react'
 
@@ -26,6 +27,7 @@ import {
   CloudTransition,
   SKY_DARK,
   SKY_LIGHT,
+  prewarmCloudStills,
   type CloudRequest,
 } from '@/components/wizard/cloud-transition'
 import { Footer } from '@/components/wizard/footer'
@@ -128,6 +130,15 @@ function audienceFromBrief(brief: Partial<AudienceData>): AudienceData | null {
 // constant: stable identity, no need to track it in effect deps).
 const VIEW_ORDER: AppView[] = ['home', 'templates', 'skills']
 
+// Destination page names the cloud transition spells out letter by
+// letter while the sky holds - read live from wherever the user is
+// navigating to, never hardcoded to one section.
+const VIEW_TITLES: Record<AppView, string> = {
+  home: 'STUDIO',
+  templates: 'TEMPLATES',
+  skills: 'SKILLS',
+}
+
 export function WizardShell() {
   const [projects, setProjects] = useState<ProjectSummary[]>([])
   // Main view behind the nav bar: the upload home or the template library.
@@ -136,13 +147,13 @@ export function WizardShell() {
   const [currentStep, setCurrentStep] = useState(1)
 
   // ---------------- Cloud view transition ----------------
-  // Every view switch (Studio <-> Templates <-> Skills) rides a cloud wall
-  // that sweeps across the viewport (left -> right toward the stop to the
-  // right, mirrored back): the screen is fully covered while the view
-  // content swaps underneath, then the cloud glides out revealing the new
-  // section. Rapid retargets mid-sweep just update the pending destination;
-  // the commit lands at the next full-cover moment. Reduced motion swaps
-  // instantly.
+  // Every view switch (Studio <-> Templates <-> Skills) rides a three-scene
+  // cloud sequence: the sky wall sweeps across and covers the viewport, the
+  // destination page name flies in one independently animated letter at a
+  // time while a foreground cumulus drifts across the typography, then the
+  // word dissolves as the wall glides out revealing the new section. Rapid
+  // retargets mid-sweep just update the pending destination; the commit
+  // lands at the next full-cover moment. Reduced motion swaps instantly.
   const viewRef = useRef<AppView>('home')
   const pendingViewRef = useRef<AppView | null>(null)
   const [cloudReq, setCloudReq] = useState<CloudRequest | null>(null)
@@ -168,6 +179,7 @@ export function WizardShell() {
           VIEW_ORDER.indexOf(next) > VIEW_ORDER.indexOf(viewRef.current)
             ? 1
             : -1,
+        label: VIEW_TITLES[next],
       }))
     },
     [prefersReducedMotion]
@@ -179,12 +191,34 @@ export function WizardShell() {
     if (target && target !== viewRef.current) {
       viewRef.current = target
       setView(target)
+      // A retarget that rode this sweep commits a different stop than
+      // the one the request was born with - keep the spelled-out name
+      // in sync so the title scene names the page actually landing.
+      setCloudReq((prev) =>
+        prev && prev.label !== VIEW_TITLES[target]
+          ? { ...prev, label: VIEW_TITLES[target] }
+          : prev
+      )
       // Land the new section from the top, hidden behind the cloud.
       window.scrollTo({ top: 0 })
     }
   }, [])
 
   const handleCloudCleared = useCallback(() => setCloudReq(null), [])
+
+  // Pre-paint the transition's sky, cloud band and foreground cumulus
+  // during idle time after load, so the first click sweeps immediately
+  // instead of pausing to rasterize a canvas mid-interaction.
+  const { resolvedTheme } = useTheme()
+  useEffect(() => {
+    const warm = () => prewarmCloudStills(resolvedTheme === 'dark', window.innerWidth, window.innerHeight)
+    if (typeof requestIdleCallback === 'function') {
+      const id = requestIdleCallback(warm, { timeout: 2500 })
+      return () => cancelIdleCallback(id)
+    }
+    const t = setTimeout(warm, 1200)
+    return () => clearTimeout(t)
+  }, [resolvedTheme])
   // Audience fields parsed from the landing-page agent brief ("Want a prompt?").
   // Held here until step 3 mounts, then cleared once saved (or on new project).
   const [pendingAudience, setPendingAudience] = useState<Partial<AudienceData> | null>(null)
