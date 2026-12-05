@@ -5,7 +5,10 @@
   <img src="assets/logo-light.png" alt="MrDesign.md" width="720" />
 </picture>
 
-### Generate a complete design system from a logo.
+### Your logo is all the brand you need. Let the design system prove it.
+
+**Upload a logo → get a verified color palette, typography, component tokens and a
+`DESIGN.md` your AI editor actually obeys. No blank canvas, no purple-gradient AI slop.**
 
 <a href="https://ltd-xo.vercel.app"><img src="assets/live-link.svg" align="absmiddle" alt="Open the live app at ltd-xo.vercel.app" /></a>
 
@@ -19,10 +22,12 @@
 ![Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?style=flat&logo=vercel&logoColor=white)
 ![PRs welcome](https://img.shields.io/badge/PRs-welcome-3fb950?style=flat)
 ![License](https://img.shields.io/github/license/mrshah-xo/mrdesign.md?style=flat&logo=github&color=383838)
- 
-[Why](#why-mrdesignmd) · [Screenshots](#screenshots) · [Pipeline](#pipeline) · [Getting started](#getting-started) · [CLI](#cli) · [Deployment](#deployment) · [API](#api) · [Troubleshooting](#troubleshooting)
 
-<img src="docs/screenshots/Dashboard" alt="MrDesign.md design system with live preview — dark variant generated for a fintech logo" width="920" />
+[Why](#why-mrdesignmd) · [Demo](#demo) · [The AI-agent hook](#the-thing-your-ai-editor-is-missing) · [Screenshots](#screenshots) · [Pipeline](#pipeline) · [Getting started](#getting-started) · [CLI](#cli) · [Deployment](#deployment) · [API](#api) · [Troubleshooting](#troubleshooting)
+
+<br />
+
+<img src="docs/screenshots/2026-12/design-preview.png" alt="MrDesign.md live preview — a generated design system applied to real hero, buttons and token rows" width="920" />
 
 </div>
 
@@ -45,7 +50,8 @@ Most design systems begin with a blank page and a guess at a color palette. MrDe
 - **Research with a review gate.** Generation never starts until you approve the research. Edit any section inline before approving.
 - **Logo fit report.** A match score, detected issues and suggestions — plus a ready-to-paste image-tool prompt for upgrading a logo that clashes with the domain.
 - **Live preview with style directions.** The generated tokens drive real components (hero, buttons, badges, forms) in light and dark variants, with optional style features like Liquid Glass, ambient finishes and cursor packs.
-- **Template library.** 84 prebuilt DESIGN.md systems from real brands, organized by category and "best for" (SaaS, e-commerce, user-focused products) — drop in a logo and the library scores every system against its palette so you start from a proven design instead of a blank canvas. The library lives behind the Templates item in the nav bar; every file is a byte-exact mirror of [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) with a provenance comment + `X-Template-Source` headers any AI agent can trace, shown next to the brand's official logo mark.
+- **Template library.** 84 prebuilt DESIGN.md systems from real brands, organized by category and "best for" (SaaS, e-commerce, user-focused products) — drop in a logo and the library scores every system against its palette so you start from a proven design instead of a blank canvas. Every file is a byte-exact mirror of [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md) with a provenance comment + `X-Template-Source` headers any AI agent can trace, shown next to the brand's official logo mark.
+- **A built-in product tour.** First visit opens a two-page welcome guide — announcement plus a looping product demo — so nobody has to read docs to start. Replayable anytime from the footer.
 - **Visual and spec editing.** Adjust tokens in a visual editor or edit the `DESIGN.md` spec directly — both stay in sync.
 - **Bring-your-own-key.** On public deployments every visitor uses their own AI key, stored only in their browser. Strangers never spend your credits.
 - **Works without an AI key.** The "Want a prompt?" flows generate a copy-paste prompt block; an external assistant fills it in and you paste the result back.
@@ -53,16 +59,64 @@ Most design systems begin with a blank page and a guess at a color palette. MrDe
 
 ---
 
+## Demo
+
+<div align="center">
+
+<img src="docs/demo/demo.gif" alt="MrDesign.md demo: a logo is dropped in, analyzed for its color signature, researched, previewed live and exported as a design package" width="760" />
+
+<br />
+
+<sub>Logo → verified palette → research you approve → live preview → export, in 12 seconds.
+Prefer real pixels? Watch the <a href="docs/demo/walkthrough.mp4">real screen recording of the app</a> (MP4, ~47s)
+or <a href="https://ltd-xo.vercel.app">open the live app</a>.</sub>
+
+</div>
+
+---
+
+## The thing your AI editor is missing
+
+Every AI-built interface drifts toward the same look — purple gradients, glow edges, emoji labels — because the model has no brand to obey. MrDesign.md fixes the input, not the output: it writes **`DESIGN.md`**, a spec your agent reads *before* it builds.
+
+```markdown
+# LedgerMate — Design System
+
+## Color
+| Primary | `#0F766E` Deep Teal | Primary actions, active states |
+| Accent  | `#F59E0B` Warm Amber | Balance highlights, paid badges |
+
+## Typography
+- Headings: Inter 600/700, -0.02em tracking. H1 2.5rem.
+- Money values: tabular numerals, ink on paper, never red.
+
+## Trust patterns
+1. Bank-level encryption named in plain words on every money screen.
+...
+```
+
+- Point Claude Code, Cursor or Codex at the file and every screen it generates inherits the palette, type scale, radius, shadows and voice — on every commit, not just the first prompt.
+- `tokens.json` carries the same system in structured form for scripts and CI.
+- No key? No problem: the export, the template library and the CLI all work offline, and the "Want a prompt?" flows hand you a paste-ready brief for any external assistant.
+
+---
+
 ## Screenshots
+
+Every image ships with smooth rounded edges — no hard-cropped corners anywhere in this README.
 
 | | |
 | --- | --- |
-| ![Landing — upload a logo](docs/screenshots/Dashboard) | ![Logo analysis — color signature](docs/screenshots/LA) |
+| ![Start from a logo — upload, name and describe the project](docs/screenshots/2026-12/landing.png) | ![Logo analysis — color signature, style tags, mood and trust signals](docs/screenshots/2026-12/analysis.png) |
 | **Start from a logo** | **Color signature, style tags and mood** |
-| ![Research review with sources](docs/screenshots/RR) | ![Design system with style features](docs/screenshots/DS) |
+| ![Research review — audience psychology and trust factors to approve](docs/screenshots/2026-12/research.png) | ![Design system — theme directions and style features](docs/screenshots/2026-12/design.png) |
 | **Audience research you approve** | **Theme directions and style features** |
-| ![Live preview in light](docs/screenshots/DDS) | ![Export package](docs/screenshots/EXP) |
+| ![Live preview — generated tokens applied to a real hero, nav and buttons](docs/screenshots/2026-12/design-preview.png) | ![Export — the full brand package with match score and contents](docs/screenshots/2026-12/export.png) |
 | **Every token applied to real components** | **Download the full brand package** |
+| ![Template library — 84 proven DESIGN.md systems scored against your palette](docs/screenshots/2026-12/templates.png) | ![Skills library — design-engineering skills with live previews](docs/screenshots/2026-12/skills.png) |
+| **Start from a proven system** | **Skills the app practices itself** |
+| ![Welcome guide — first-visit product tour, page one](docs/screenshots/2026-12/welcome-guide.png) | ![Welcome guide — looping product demo on page two](docs/screenshots/2026-12/welcome-guide-demo.png) |
+| **A guided tour on first visit** | **With a looping product demo** |
 
 ---
 
@@ -94,10 +148,10 @@ flowchart LR
 
 Step 6 adds two one-click design reviews over the finished system, each producing a Before / After / Why changelog that is saved into `DESIGN.md`:
 
-- **Unslop pass** - audits the design for the AI-slop tells (RGB glow edges, gradient hero washes, saturated AI-purple primaries, emoji labels, ALL-CAPS shouting, hype wording like "seamless" or "unleash"), replaces them with brand-derived, quiet choices, and rewrites the preview copy in the brand voice when AI credentials are available. Works keyless - the deterministic rules always apply.
-- **Pro UI pass** - applies the professional interaction-craft spec: `-0.02em` display tracking, comfortable body leading, ordered radius scale, soft layered shadows, and a full motion & interaction spec section (easing tokens, duration table, press states, popover origins, reduced-motion policy, tabular numerals).
+- **Unslop pass** — audits the design for the AI-slop tells (RGB glow edges, gradient hero washes, saturated AI-purple primaries, emoji labels, ALL-CAPS shouting, hype wording like "seamless" or "unleash"), replaces them with brand-derived, quiet choices, and rewrites the preview copy in the brand voice when AI credentials are available. Works keyless — the deterministic rules always apply.
+- **Pro UI pass** — applies the professional interaction-craft spec: `-0.02em` display tracking, comfortable body leading, ordered radius scale, soft layered shadows, and a full motion & interaction spec section (easing tokens, duration table, press states, popover origins, reduced-motion policy, tabular numerals).
 
-Both passes are codified from the bundled agent skills (see [Agent skills](#agent-skills)) - unslop by Damir Sokolovsky and the pro-ui craft from Emil Kowalski's design-engineering work.
+Both passes are codified from the bundled agent skills (see [Agent skills](#agent-skills)) — unslop by Damir Sokolovsky and the pro-ui craft from Emil Kowalski's design-engineering work.
 
 ### What the export contains
 
@@ -118,6 +172,7 @@ Both passes are codified from the bundled agent skills (see [Agent skills](#agen
 | --- | --- |
 | Framework | [Next.js 16](https://nextjs.org/) (App Router), [TypeScript](https://www.typescriptlang.org/) |
 | Styling | [Tailwind CSS 4](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/) |
+| Product-tour UI | [Astryx Design UI](https://www.npmjs.com/package/@astryxdesign/core) — `@astryxdesign/core` + `@astryxdesign/theme-neutral` + [@stylexjs/stylex](https://stylexjs.com/) |
 | Database | PostgreSQL ([Prisma Postgres](https://www.prisma.io/postgres)) through [Prisma ORM](https://www.prisma.io/orm) |
 | AI | [Z.AI Open Platform](https://z.ai/) (GLM models) through a small in-house REST client — VLM logo analysis, LLM design and research, web search |
 | Tooling | [Bun](https://bun.sh/) |
@@ -406,7 +461,5 @@ MIT — see [`LICENSE`](LICENSE).
   <img src="assets/mark-light.png" alt="MrDesign.md mark" width="120" />
 </picture>
 <br />
-<sub> Design without compromise.<br> If it is useful or save your time just give one ⭐</sub>
+<sub> Design without compromise.<br> If it saved you a blank canvas or a purple gradient, give it one ⭐ — it genuinely keeps the project alive.</sub>
 </div>
-
-
