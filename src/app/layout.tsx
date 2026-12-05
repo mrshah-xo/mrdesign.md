@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { Geist_Mono, Inter, Sacramento } from "next/font/google";
 import { ThemeProvider } from "next-themes";
+// Astryx cascade layer order MUST be the first stylesheet in the bundle
+// (Next.js hoists imported CSS above inline CSS, so the @layer statement
+// cannot live inside globals.css).
+import "./layers.css";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { GOOGLE_FONTS_HREF } from "@/lib/types";
@@ -50,6 +54,7 @@ export default function RootLayout({
       data-radius="soft"
       data-density="comfortable"
       data-uistyle="classic"
+      className={`${inter.variable} ${geistMono.variable} ${sacramento.variable}`}
     >
       <head>
         <link rel="stylesheet" href={GOOGLE_FONTS_HREF} />
@@ -64,9 +69,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body
-        className={`${inter.variable} ${geistMono.variable} ${sacramento.variable} antialiased bg-background text-foreground`}
-      >
+      <body className="antialiased bg-background text-foreground">
         <ThemeProvider
           attribute="class"
           defaultTheme="light"

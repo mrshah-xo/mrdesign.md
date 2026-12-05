@@ -90,7 +90,7 @@ const VIEW_ITEMS = [
   { id: 'skills' as const, label: 'Skills', icon: Wrench },
 ]
 
-const VIEW_SPRING = { type: 'spring' as const, stiffness: 480, damping: 40 }
+const VIEW_SPRING = { type: 'spring' as const, stiffness: 900, damping: 50 }
 
 function ViewSwitch({
   view,
@@ -113,6 +113,10 @@ function ViewSwitch({
   const measuredOnce = useRef(false)
   const draggingRef = useRef(false)
   const tappedRef = useRef<AppView | null>(null)
+  // Whether the current drag session has moved far enough to count as a
+  // grab - the swell engages there, not on pointer-down, so a simple tap
+  // flies the lens without any bloom.
+  const grabbedRef = useRef(false)
 
   // Liquid lens values: the grab baseline (the solid lens visibly GROWS
   // while held, Apple-style) plus the volume-preserving velocity stretch
@@ -222,18 +226,26 @@ function ViewSwitch({
   const handleDragStart = () => {
     draggingRef.current = true
     tappedRef.current = null
-    // Swell in the hand as soon as the lens is grabbed - the baseline the
-    // velocity stretch rides on for the whole drag session.
-    stretchX.set(GRAB_X)
-    stretchY.set(GRAB_Y)
+    grabbedRef.current = false
   }
 
   const handleDrag = (_: unknown, info: { velocity: { x: number }; point: { x: number } }) => {
+    // The grab swell engages on the first real movement of the session (an
+    // actual grab), never on pointer-down - so a plain tap moves nothing
+    // but the lens itself.
+    if (!grabbedRef.current) {
+      grabbedRef.current = true
+      stretchX.set(GRAB_X)
+      stretchY.set(GRAB_Y)
+    }
+
     // Volume-preserving liquid stretch toward the drag direction, riding
-    // on the grab baseline.
+    // on the grab baseline. Kept tight (max +0.10/-0.07 over the baseline):
+    // a wide blob mid-flight slices through the neighbor segment's icon and
+    // reads as a glitch - the reported one.
     const f = Math.min(Math.abs(info.velocity.x) / 1400, 1)
-    stretchX.set(GRAB_X + f * 0.22)
-    stretchY.set(GRAB_Y - f * 0.13)
+    stretchX.set(GRAB_X + f * 0.1)
+    stretchY.set(GRAB_Y - f * 0.07)
 
     // Highlight the segment the lens currently floats over.
     setLensSeg(segUnderLens())

@@ -1,0 +1,14 @@
+/* Astryx cascade layer order - MUST load before every other stylesheet.
+ *
+ * Next.js hoists @import'ed stylesheet content above inline CSS, so a
+ * @layer statement written inside globals.css would land AFTER the imported
+ * files (Astryx's own stylesheets declare reset/astryx-base/astryx-theme at
+ * their tops, and the Tailwind import declares theme/base/components/
+ * utilities). First appearance wins in the cascade, so the order has to be
+ * established by the very first CSS the bundle contains - this file.
+ *
+ * Resulting order: the Astryx reset sits lowest, Tailwind preflight rides in
+ * base, Astryx component + theme styles in the middle, and the app's
+ * utilities stay last so utility classes keep winning everywhere.
+ * (Astryx UI skill setup - docs migration/migration-setup.) */
+@layer reset, theme, base, astryx-base, astryx-theme, components, utilities;
