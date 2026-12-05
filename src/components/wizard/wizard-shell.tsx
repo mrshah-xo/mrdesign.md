@@ -20,6 +20,10 @@ import type {
   ThemeVariant,
 } from '@/lib/types'
 import { RefineChangelog } from '@/components/wizard/refine-changelog'
+import {
+  WELCOME_SEEN_KEY,
+  WelcomeGuide,
+} from '@/components/wizard/welcome-guide'
 
 import { Header, type AppView } from '@/components/wizard/header'
 import { SkillsLibrary } from '@/components/skills/skills-library'
@@ -145,6 +149,35 @@ export function WizardShell() {
   const [view, setView] = useState<AppView>('home')
   const [project, setProject] = useState<ProjectDetail | null>(null)
   const [currentStep, setCurrentStep] = useState(1)
+
+  // ---------------- Welcome guide ----------------
+  // The product-tour popup (announcement + video demo carousel) opens once
+  // per browser, shortly after the landing view settles, so first-time
+  // visitors get the tour without it fighting the entry animation. The
+  // footer wordmark row replays it on demand.
+  const [welcomeOpen, setWelcomeOpen] = useState(false)
+  useEffect(() => {
+    let seen = false
+    try {
+      seen = window.localStorage.getItem(WELCOME_SEEN_KEY) === '1'
+    } catch {
+      seen = false
+    }
+    if (seen) return
+    const id = window.setTimeout(() => setWelcomeOpen(true), 800)
+    return () => window.clearTimeout(id)
+  }, [])
+
+  const handleWelcomeChange = useCallback((next: boolean) => {
+    setWelcomeOpen(next)
+    if (!next) {
+      try {
+        window.localStorage.setItem(WELCOME_SEEN_KEY, '1')
+      } catch {
+        // Storage unavailable - the guide simply reopens next visit.
+      }
+    }
+  }, [])
 
   // ---------------- Cloud view transition ----------------
   // Every view switch (Studio <-> Templates <-> Skills) rides a three-scene
@@ -846,7 +879,10 @@ export function WizardShell() {
         )}
       </main>
 
-      <Footer overSky={skyMode} />
+      <Footer
+        overSky={skyMode}
+        onOpenWelcome={() => handleWelcomeChange(true)}
+      />
 
       {/* Cloud wall that carries every Studio <-> Templates switch. */}
       {cloudReq && (
@@ -858,6 +894,13 @@ export function WizardShell() {
       )}
 
       <RefineChangelog result={refineResult} onDismiss={() => setRefineResult(null)} />
+
+      {/* First-visit product tour: announcement page + video guide page. */}
+      <WelcomeGuide
+        open={welcomeOpen}
+        onOpenChange={handleWelcomeChange}
+        onBrowseTemplates={() => changeView('templates')}
+      />
     </div>
   )
 }
