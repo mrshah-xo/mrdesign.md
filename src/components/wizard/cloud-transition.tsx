@@ -49,6 +49,21 @@ interface CloudTransitionProps {
   onCleared: () => void
 }
 
+/**
+ * The transition's recovered typeface. Before the Astryx font-chain fix
+ * resolved var(--font-inter) at :root, the html font-family collapsed to
+ * Tailwind's preflight fallback, so this title drew in the OS face -
+ * Segoe UI on Windows, SF Pro on macOS, Helvetica/Arial elsewhere - and
+ * never Inter. Declared as a constant and applied INLINE on both the
+ * eyebrow and the big word: the Astryx stylesheet's
+ * `:where(h1..h6) { font-family: var(--font-family-heading) }` rule beats
+ * plain inheritance, so the h2 needs an inline declaration of its own.
+ * Scoped to the transition only - the rest of the app keeps the Apple
+ * stack with the Inter substitute.
+ */
+const TRANSITION_FONT =
+  '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif'
+
 /* ================================================================
    Static sky painting - the no-second-WebGL rule
 
@@ -612,7 +627,11 @@ export function CloudTransition({ request, onCovered, onCleared }: CloudTransiti
               gets its own direction, rotation, blur and spring. */}
           <div
             className="absolute inset-0 flex flex-col items-center justify-center"
-            style={{ transform: 'translateY(-3vh)' }}
+            style={{
+              transform: 'translateY(-3vh)',
+              // Covers the ENTERING eyebrow (a <p>, plain inheritance).
+              fontFamily: TRANSITION_FONT,
+            }}
           >
             <motion.p
               className="mb-[2.5vh] text-[11px] font-medium uppercase"
@@ -640,6 +659,9 @@ export function CloudTransition({ request, onCovered, onCleared }: CloudTransiti
                 lineHeight: 1,
                 transform: 'scaleY(1.05)',
                 filter: wordGlow,
+                // Inline so it beats the Astryx heading rule
+                // (:where(h1..h6) { font-family: var(--font-family-heading) }).
+                fontFamily: TRANSITION_FONT,
               }}
             >
               {letters.map((ch, i) => {
