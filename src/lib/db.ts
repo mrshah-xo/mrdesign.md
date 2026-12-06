@@ -37,7 +37,10 @@ export const db =
   globalForPrisma.prisma ??
   new PrismaClient({
     ...(databaseUrl ? { datasourceUrl: databaseUrl } : {}),
-    log: ['query'],
+    // Query logging stays a dev-only convenience. In production it wrote
+    // every statement - including the giant base64 logo SELECTs - straight
+    // into the deploy logs (review finding #5).
+    log: process.env.NODE_ENV === 'production' ? [] : ['query'],
   })
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db

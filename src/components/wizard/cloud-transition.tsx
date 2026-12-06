@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { motion, type Transition } from 'framer-motion'
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { motion, useReducedMotion, type Transition } from 'framer-motion'
 import { useTheme } from 'next-themes'
 
 /**
@@ -63,6 +63,51 @@ interface CloudTransitionProps {
  */
 const TRANSITION_FONT =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif'
+
+/**
+ * Shared white -> icy gradient clip for the title glyphs. Used by BOTH
+ * the animated per-letter spans and the static fallback spans (reduced
+ * motion / low-end devices), so every path speaks the same language.
+ */
+const GLYPH_GRADIENT: CSSProperties = {
+  backgroundImage: 'linear-gradient(180deg, #ffffff 4%, #f0f7ff 46%, #c2dcf3 100%)',
+  WebkitBackgroundClip: 'text',
+  backgroundClip: 'text',
+  color: 'transparent',
+}
+
+/* ================================================================
+   Low-end device probe - resolved ONCE per session.
+
+   The per-letter choreography runs one motion span per glyph, each
+   with its own spring, blur filter and rotation. On weak hardware the
+   software compositor cannot keep up, so those devices get the title
+   scene as plain static glyph spans (same gradient clip) with only
+   the prewarmed sky stills - no band drift, no foreground cumulus.
+
+   Detection (both conditions ANDed):
+   - hardwareConcurrency <= 4 AND deviceMemory <= 4
+   - deviceMemory undefined (Firefox/Safari) means UNKNOWN memory: a
+     device only counts as low-end there if hardwareConcurrency <= 2.
+   ================================================================ */
+let lowEndDevice: boolean | null = null
+
+function isLowEndDevice(): boolean {
+  if (lowEndDevice !== null) return lowEndDevice
+  if (typeof navigator === 'undefined') {
+    lowEndDevice = false
+    return lowEndDevice
+  }
+  const cores = navigator.hardwareConcurrency
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
+  if (typeof memory === 'number') {
+    lowEndDevice = typeof cores === 'number' && cores <= 4 && memory <= 4
+  } else {
+    // Unknown deviceMemory: only a very weak CPU count marks low-end.
+    lowEndDevice = typeof cores === 'number' && cores <= 2
+  }
+  return lowEndDevice
+}
 
 /* ================================================================
    Static sky painting - the no-second-WebGL rule
@@ -491,6 +536,18 @@ export function CloudTransition({ request, onCovered, onCleared }: CloudTransiti
   const isDark = resolvedTheme === 'dark'
   const sky = isDark ? SKY_DARK : SKY_LIGHT
 
+  // Graceful-degradation paths. Reduced motion keeps the sequence but
+  // strips every flight: the wall covers instantly, the title word
+  // crossfades as ONE element and the wall fades away. Low-end devices
+  // (resolved once, see isLowEndDevice) keep the sweeping wall but drop
+  // the per-letter motion spans, the band drift and the foreground
+  // cumulus - gradient glyphs and the ENTERING eyebrow stay, so the
+  // scene still reads on-brand.
+  const prefersReducedMotion = useReducedMotion() === true
+  const lowEnd = useMemo(() => isLowEndDevice(), [])
+  const staticWord = prefersReducedMotion || lowEnd
+  const stillLayersOnly = prefersReducedMotion || lowEnd
+
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1440
   const vh = typeof window !== 'undefined' ? window.innerHeight : 900
 
@@ -510,6 +567,17 @@ export function CloudTransition({ request, onCovered, onCleared }: CloudTransiti
     }
     setPhase('cover')
   }, [request.id])
+
+  // Reduced motion has no cover sweep: the wall renders already covering
+  // the viewport, so the swap commits immediately and the word crossfades
+  // in. Also self-heals if reduced motion flips on mid-sequence.
+  useEffect(() => {
+    if (!prefersReducedMotion) return
+    if (phaseRef.current === 'cover') {
+      setPhase('title')
+      onCovered()
+    }
+  }, [request.id, prefersReducedMotion])
 
   // Title hold: the word lives for a beat, then dissolves as the
   // wall starts gliding away.
@@ -574,11 +642,30 @@ export function CloudTransition({ request, onCovered, onCleared }: CloudTransiti
           height: '100vh',
           willChange: 'transform',
         }}
-        initial={{ x: stops.start }}
-        animate={{ x: phase === 'reveal' ? stops.end : COVERED_X }}
-        transition={phase === 'cover' ? COVER_T : REVEAL_T}
+        initial={prefersReducedMotion ? { x: COVERED_X, opacity: 1 } : { x: stops.start }}
+        animate={
+          prefersReducedMotion
+            ? // No sweep: the wall sits covering the viewport and fades
+              // out at the end instead of gliding away.
+              { x: COVERED_X, opacity: phase === 'reveal' ? 0 : 1 }
+            : { x: phase === 'reveal' ? stops.end : COVERED_X }
+        }
+        transition={
+          prefersReducedMotion
+            ? { duration: 0.3, ease: 'easeOut' }
+            : phase === 'cover'
+              ? COVER_T
+              : REVEAL_T
+        }
         onAnimationComplete={(def) => {
-          const x = (def as { x?: string } | undefined)?.x
+          const d = def as { x?: string; opacity?: number } | undefined
+          if (prefersReducedMotion) {
+            // The reduced wall never travels - it clears when its exit
+            // fade lands.
+            if (phaseRef.current === 'reveal' && d?.opacity === 0) onCleared()
+            return
+          }
+          const x = (d as { x?: string } | undefined)?.x
           if (phaseRef.current === 'cover' && x === COVERED_X) {
             setPhase('title')
             onCovered()
@@ -603,30 +690,90 @@ export function CloudTransition({ request, onCovered, onCleared }: CloudTransiti
             }}
           />
         )}
-        {bandStill && (
-          <motion.img
-            src={bandStill}
-            alt=""
-            draggable={false}
-            className="absolute left-0 w-[130%]"
-            style={{ top: '26%', opacity: isDark ? 0.75 : 0.9, willChange: 'transform' }}
-            initial={{ x: bandDrift.from }}
-            animate={{ x: bandDrift.to }}
-            transition={{ duration: BAND_DRIFT_S, ease: 'easeInOut' }}
-          />
-        )}
+        {bandStill &&
+          (stillLayersOnly ? (
+            // Static path: the band still renders as a plain image - no
+            // drift animation to pay for.
+            <img
+              src={bandStill}
+              alt=""
+              draggable={false}
+              className="absolute left-0 w-[130%]"
+              style={{ top: '26%', opacity: isDark ? 0.75 : 0.9 }}
+            />
+          ) : (
+            <motion.img
+              src={bandStill}
+              alt=""
+              draggable={false}
+              className="absolute left-0 w-[130%]"
+              style={{ top: '26%', opacity: isDark ? 0.75 : 0.9, willChange: 'transform' }}
+              initial={{ x: bandDrift.from }}
+              animate={{ x: bandDrift.to }}
+              transition={{ duration: BAND_DRIFT_S, ease: 'easeInOut' }}
+            />
+          ))}
       </motion.div>
 
       {/* Scene two: the destination name + the foreground cloud.
           Keyed by request id so a retarget restarts the choreography. */}
       {phase !== 'cover' && (
         <div key={request.id} className="absolute inset-0">
-          {/* Layer 2 - oversized gradient typography, one letter per
-              motion span. Each letter self-carries the white -> icy
-              gradient (background-clip travels with its own glyph) and
-              gets its own direction, rotation, blur and spring. */}
-          <div
-            className="absolute inset-0 flex flex-col items-center justify-center"
+          {staticWord ? (
+            /* Static path - reduced motion or low-end device. NO per-letter
+               motion spans: plain spans carry the same gradient clip and
+               the ENTERING eyebrow keeps its quiet small-caps styling.
+               ONE container crossfade handles the in/out - no glyph flight,
+               rotation or blur. Low-end devices appear instantly (no
+               entrance fade at all); reduced motion crossfades in. */
+            <motion.div
+              className="absolute inset-0 flex flex-col items-center justify-center"
+              style={{
+                transform: 'translateY(-3vh)',
+                fontFamily: TRANSITION_FONT,
+              }}
+              initial={lowEnd ? { opacity: 1 } : { opacity: 0 }}
+              animate={{ opacity: phase === 'reveal' ? 0 : 1 }}
+              transition={{ duration: phase === 'reveal' ? 0.28 : 0.4, ease: 'easeOut' }}
+            >
+              <p
+                className="mb-[2.5vh] text-[11px] font-medium uppercase"
+                style={{
+                  letterSpacing: '0.42em',
+                  textIndent: '0.42em',
+                  color: isDark ? 'rgba(255,255,255,0.58)' : 'rgba(255,255,255,0.85)',
+                  textShadow: '0 1px 14px rgba(20,50,90,0.35)',
+                }}
+              >
+                entering
+              </p>
+              <h2
+                className="flex select-none"
+                style={{
+                  fontSize: wordSize,
+                  fontWeight: 700,
+                  letterSpacing: '0.055em',
+                  lineHeight: 1,
+                  transform: 'scaleY(1.05)',
+                  filter: wordGlow,
+                  // Inline so it beats the Astryx heading rule.
+                  fontFamily: TRANSITION_FONT,
+                }}
+              >
+                {letters.map((ch, i) => (
+                  <span key={i} className="inline-block" style={GLYPH_GRADIENT}>
+                    {ch === ' ' ? '\u00A0' : ch}
+                  </span>
+                ))}
+              </h2>
+            </motion.div>
+          ) : (
+            /* Layer 2 - oversized gradient typography, one letter per
+                motion span. Each letter self-carries the white -> icy
+                gradient (background-clip travels with its own glyph) and
+                gets its own direction, rotation, blur and spring. */
+            <div
+              className="absolute inset-0 flex flex-col items-center justify-center"
             style={{
               transform: 'translateY(-3vh)',
               // Covers the ENTERING eyebrow (a <p>, plain inheritance).
@@ -696,11 +843,7 @@ export function CloudTransition({ request, onCovered, onCleared }: CloudTransiti
                     key={i}
                     className="inline-block"
                     style={{
-                      backgroundImage:
-                        'linear-gradient(180deg, #ffffff 4%, #f0f7ff 46%, #c2dcf3 100%)',
-                      WebkitBackgroundClip: 'text',
-                      backgroundClip: 'text',
-                      color: 'transparent',
+                      ...GLYPH_GRADIENT,
                       willChange: 'transform, opacity, filter',
                     }}
                     initial={{
@@ -745,13 +888,16 @@ export function CloudTransition({ request, onCovered, onCleared }: CloudTransiti
                 )
               })}
             </h2>
-          </div>
+            </div>
+          )}
 
           {/* Layer 3 - the foreground cumulus, in front of the type. It
               crosses the lower half of the word, partially covering the
               letter bottoms as it passes, on a slow overdamped spring
-              so a busy thread holds it instead of letting it jump. */}
-          {cloudStill && (
+              so a busy thread holds it instead of letting it jump.
+              Pure motion layer - static paths (reduced motion / low-end)
+              skip it entirely so the word stays readable. */}
+          {!stillLayersOnly && cloudStill && (
             <motion.div
               className="absolute left-0"
               style={{

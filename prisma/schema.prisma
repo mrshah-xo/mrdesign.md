@@ -18,6 +18,14 @@ model Project {
   logoMime    String   @default("image/png")
   // uploaded -> analyzed -> audience_saved -> research_review -> design_ready
   status      String   @default("uploaded")
+  // Anonymous per-browser owner token (httpOnly cookie, src/lib/server/owner.ts).
+  // Null on rows created before ownership shipped - those rows belong to no
+  // one and are invisible in every listing and 404 on direct access.
+  ownerToken  String?
+  // Public read-only share token (cuid) - set when the owner first shares
+  // the project. Anyone with the token can read the design system; nothing
+  // else (no listing, no write) is reachable through it.
+  shareToken  String?  @unique
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   analysis    LogoAnalysis?
@@ -25,6 +33,9 @@ model Project {
   research    ResearchReport?
   design      DesignSpec?
   themes      DesignTheme[]
+  versions    DesignVersion[]
+
+  @@index([ownerToken])
 }
 
 model LogoAnalysis {
@@ -92,6 +103,27 @@ model DesignSpec {
   changes      String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+}
+
+// Snapshot of a DesignSpec state (tokens + DESIGN.md + the changelog of
+// the pass that produced it). Written before every refine overwrite and
+// at first design generation, so refine passes are undoable and any two
+// versions can be compared side by side. Last 10 kept per project.
+model DesignVersion {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  // Human label: "baseline", "unslop", "pro-ui", "restore" ...
+  label     String   @default("baseline")
+  // JSON: DesignTokens (same normalizer as DesignSpec.tokens)
+  tokens    String
+  // DESIGN.md content for this version
+  markdown  String
+  // JSON: [{ area, before, after, why }] - null for the baseline snapshot
+  changes   String?
+  createdAt DateTime @default(now())
+
+  @@index([projectId, createdAt])
 }
 
 // AI-suggested design-theme variants (each a full alternative DesignTokens set).

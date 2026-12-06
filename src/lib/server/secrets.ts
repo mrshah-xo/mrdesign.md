@@ -1,5 +1,6 @@
 import { promises as fs } from 'fs'
 import path from 'path'
+import type { NextRequest } from 'next/server'
 
 /**
  * Local secret store - the in-app way to paste API keys without ever
@@ -61,9 +62,29 @@ export const MANAGED_SECRETS: SecretMeta[] = [
 const KEY_PATTERN = /^[A-Z][A-Z0-9_]{0,63}$/
 const MAX_VALUE_LENGTH = 2000
 
-/** Writes only work in dev; production deployments are public + read-only. */
-export function secretsWritable(): boolean {
-  return process.env.NODE_ENV !== 'production'
+/**
+ * Secret writes are gated behind THREE conditions instead of the old
+ * "anything not running in production mode" check (review finding #4):
+ *   1. an explicit opt-in flag: ALLOW_LOCAL_SECRETS=1
+ *   2. a non-production node env
+ *   3. the request actually originating from localhost (no
+ *      x-forwarded-for - which any public proxy adds - and a loopback
+ *      Host). A staging/preview deploy not running in production mode
+ *      therefore no longer exposes an unauthenticated .env.local writer.
+ */
+export function secretsWritable(req?: NextRequest): boolean {
+  if (process.env.ALLOW_LOCAL_SECRETS !== '1') return false;
+  if (process.env.NODE_ENV === 'production') return false;
+  if (!req) return false;
+  if (req.headers.get('x-forwarded-for')) return false;
+  const host = (req.headers.get('host') ?? '').toLowerCase();
+  const loopback =
+    host.startsWith('localhost') ||
+    host.startsWith('127.0.0.1') ||
+    host.startsWith('0.0.0.0') ||
+    host.startsWith('[::1]') ||
+    host === '[::]';
+  return loopback;
 }
 
 function secretsFilePath(): string {

@@ -46,13 +46,11 @@ local-*
 *.log
 dev.log
 dev.out.log
-test
-prompt
 
 server.log
 # Skills directory
 /skills/
-# DesignForge runtime artifacts & secrets (never push)
+# Runtime artifacts & secrets (never push)
 *.db
 /db/
 .env

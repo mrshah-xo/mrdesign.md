@@ -27,12 +27,16 @@ import {
 } from 'react'
 import {
   Check,
+  ClipboardList,
   FileText,
+  Home,
+  LayoutDashboard,
   Monitor,
   Moon,
   ShieldCheck,
   Sparkles,
   Sun,
+  Tags,
   Zap,
   type LucideIcon,
 } from 'lucide-react'
@@ -45,7 +49,16 @@ import type {
   PreviewFeatureIcon,
 } from '@/lib/types'
 import { DEFAULT_PREVIEW_COPY } from '@/lib/types'
-import { FALLBACK_HEX, isHex, withAlpha } from '@/components/preview/live-preview'
+import {
+  DashboardSurface,
+  FALLBACK_HEX,
+  FormSurface,
+  isHex,
+  PricingSurface,
+  withAlpha,
+  type PageMockTheme,
+  type PreviewPageType,
+} from '@/components/preview/live-preview'
 import { mixHex, readableOn } from '@/lib/template-tokens'
 import { cn } from '@/lib/utils'
 
@@ -60,10 +73,22 @@ export interface SitePreviewProps {
   markdown?: string
   initialMode?: SitePreviewMode
   initialTone?: SitePreviewTone
+  /** Mock page to render inside the site viewport; defaults to 'hero'. */
+  pageType?: PreviewPageType
+  /** Optional change listener; the control works uncontrolled either way. */
+  onPageTypeChange?: (pageType: PreviewPageType) => void
   /** Chrome label in the toolbar; defaults to "Preview". */
   title?: string
   className?: string
 }
+
+/** Page-type segmented control entries (toolbar). */
+const PAGE_TYPE_OPTIONS: Array<{ value: PreviewPageType; label: string; icon: LucideIcon }> = [
+  { value: 'hero', label: 'Hero', icon: Home },
+  { value: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { value: 'pricing', label: 'Pricing', icon: Tags },
+  { value: 'form', label: 'Form', icon: ClipboardList },
+]
 
 // ---------- constants ----------
 
@@ -388,6 +413,7 @@ function buildChromeCss(t: DesignTokens, docBg: string, docFg: string): string {
 interface SiteSurfaceProps {
   tokens: DesignTokens
   copy: PreviewCopy
+  pageType: PreviewPageType
   colorsRef: RefObject<HTMLElement | null>
   typographyRef: RefObject<HTMLElement | null>
   componentsRef: RefObject<HTMLElement | null>
@@ -398,6 +424,7 @@ interface SiteSurfaceProps {
 function SiteSurface({
   tokens,
   copy,
+  pageType,
   colorsRef,
   typographyRef,
   componentsRef,
@@ -512,6 +539,28 @@ function SiteSurface({
   const FeatureIcon = FEATURE_ICONS[feature.icon] ?? Sparkles
   const badgeLabel = titleCase(tokens.brand?.personality?.[0]) || 'New'
 
+  // Page-type mocks reuse the shared token-driven surfaces from live-preview,
+  // fed with the same resolved colors/typography the hero gallery uses.
+  const pageTheme: PageMockTheme = {
+    colors: c,
+    headingFamily: heading.family,
+    bodyFamily: body.family,
+    lineHeight: body.lineHeight,
+    headingSpacing: heading.spacing,
+    scale,
+    radius,
+    shadows,
+    brandName,
+    initial: brandName.charAt(0).toUpperCase(),
+    headline: copy.heroHeadline,
+    subhead: copy.heroSubhead,
+    primaryCta: copy.primaryCta,
+    secondaryCta: copy.secondaryCta,
+    pricingFeatures: copy.pricing.features,
+    navLinks: copy.navLinks,
+    navCta: copy.navCta,
+  }
+
   return (
     <div
       style={{
@@ -589,17 +638,23 @@ function SiteSurface({
           </div>
 
           <div className="sp-nav-links">
-            {NAV_SECTIONS.map((section) => (
-              <a
-                key={section.id}
-                href={`#${section.id}`}
-                className="sp-navlink"
-                onClick={onNavClick(section.id)}
-                style={{ fontSize: 14, fontWeight: 500, color: c.foreground }}
-              >
-                {section.label}
-              </a>
-            ))}
+            {pageType === 'hero'
+              ? NAV_SECTIONS.map((section) => (
+                  <a
+                    key={section.id}
+                    href={`#${section.id}`}
+                    className="sp-navlink"
+                    onClick={onNavClick(section.id)}
+                    style={{ fontSize: 14, fontWeight: 500, color: c.foreground }}
+                  >
+                    {section.label}
+                  </a>
+                ))
+              : copy.navLinks.slice(0, 4).map((link) => (
+                  <span key={link} style={{ fontSize: 14, fontWeight: 500, color: c.foreground }}>
+                    {link}
+                  </span>
+                ))}
           </div>
 
           <button
@@ -620,6 +675,16 @@ function SiteSurface({
       </nav>
 
       <main>
+        {pageType !== 'hero' ? (
+          pageType === 'dashboard' ? (
+            <DashboardSurface t={pageTheme} />
+          ) : pageType === 'pricing' ? (
+            <PricingSurface t={pageTheme} />
+          ) : (
+            <FormSurface t={pageTheme} />
+          )
+        ) : (
+          <>
         {/* ---------- Hero ---------- */}
         <header style={{ padding: '72px 8% 56px', backgroundImage: heroWash }}>
           <h1
@@ -1041,6 +1106,8 @@ function SiteSurface({
             )}
           </div>
         </section>
+          </>
+        )}
       </main>
     </div>
   )
@@ -1097,6 +1164,8 @@ export function SitePreview({
   markdown,
   initialMode = 'site',
   initialTone = 'light',
+  pageType,
+  onPageTypeChange,
   title = 'Preview',
   className,
 }: SitePreviewProps) {
@@ -1105,6 +1174,14 @@ export function SitePreview({
     initialMode === 'doc' && hasDoc ? 'doc' : 'site',
   )
   const [tone, setTone] = useState<SitePreviewTone>(initialTone === 'dark' ? 'dark' : 'light')
+  // Page-type control works uncontrolled by default; an optional controlled
+  // value + change listener lets parents (e.g. compare mode) sync both panes.
+  const [pageTypeState, setPageTypeState] = useState<PreviewPageType>('hero')
+  const activePageType: PreviewPageType = pageType ?? pageTypeState
+  const handlePageType = (next: PreviewPageType): void => {
+    setPageTypeState(next)
+    onPageTypeChange?.(next)
+  }
   const effectiveMode: SitePreviewMode = hasDoc ? mode : 'site'
 
   const resolved = useMemo(() => resolveToneTokens(tokens, tone), [tokens, tone])
@@ -1154,9 +1231,9 @@ export function SitePreview({
       <style>{chromeCss}</style>
 
       {/* Toolbar - always dark ink regardless of the preview tone */}
-      <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#1b1b1b] px-3 sm:px-4">
+      <div className="flex min-h-14 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-white/10 bg-[#1b1b1b] px-3 py-1.5 sm:px-4">
         <span className="truncate text-lg font-semibold text-white">{title}</span>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
           {hasDoc && (
             <div
               role="group"
@@ -1177,6 +1254,22 @@ export function SitePreview({
               />
             </div>
           )}
+          {/* Page-type switch - the mock content the viewport renders */}
+          <div
+            role="group"
+            aria-label="Preview page type"
+            className="flex items-center gap-0.5 rounded-lg bg-white/[0.07] p-1"
+          >
+            {PAGE_TYPE_OPTIONS.map(({ value, label, icon: Icon }) => (
+              <SegmentedButton
+                key={value}
+                active={activePageType === value}
+                onClick={() => handlePageType(value)}
+                icon={<Icon size={14} aria-hidden="true" />}
+                label={label}
+              />
+            ))}
+          </div>
           <div
             role="group"
             aria-label="Preview tone"
@@ -1214,6 +1307,7 @@ export function SitePreview({
           <SiteSurface
             tokens={resolved}
             copy={copy}
+            pageType={activePageType}
             colorsRef={colorsRef}
             typographyRef={typographyRef}
             componentsRef={componentsRef}

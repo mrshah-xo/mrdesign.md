@@ -26,6 +26,7 @@ import {
   RotateCcw,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
   Wrench,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
@@ -62,6 +63,10 @@ interface HeaderProps {
   loadingProjects: boolean
   onOpenProject: (id: string) => void
   onNewProject: () => void
+  /** Ask the shell to delete a project (shell owns confirm + API call). */
+  onDeleteProject?: (id: string) => void
+  /** Project whose delete is in flight - the row shows a busy spinner. */
+  deletingProjectId?: string | null
   /** Wizard completion percentage (0-100); hidden while undefined. */
   progress?: number
   /** Which main view is active - drives the segmented switch state. */
@@ -358,7 +363,7 @@ function ViewSwitch({
   )
 }
 
-export function Header({ projects, loadingProjects, onOpenProject, onNewProject, progress, view = 'home', onViewChange, overSky = false }: HeaderProps) {
+export function Header({ projects, loadingProjects, onOpenProject, onNewProject, onDeleteProject, deletingProjectId, progress, view = 'home', onViewChange, overSky = false }: HeaderProps) {
   // Radix DropdownMenu generates useId() values that can differ between the
   // server and client render in dev, producing a hydration mismatch warning.
   // The dropdown is the only SSR-rendered Radix component, so we gate it on
@@ -472,7 +477,25 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
                     <DropdownMenuItem
                       key={p.id}
                       onSelect={() => onOpenProject(p.id)}
-                      className="cursor-pointer gap-2.5 py-2.5"
+                      disabled={deletingProjectId === p.id}
+                      onKeyDown={(e) => {
+                        // Keyboard path to the delete affordance: Radix
+                        // menus swallow Tab, so a highlighted row accepts
+                        // the Delete key directly.
+                        if (
+                          onDeleteProject &&
+                          deletingProjectId !== p.id &&
+                          e.key === 'Delete' &&
+                          !e.shiftKey &&
+                          !e.ctrlKey &&
+                          !e.metaKey &&
+                          !e.altKey
+                        ) {
+                          e.preventDefault()
+                          onDeleteProject(p.id)
+                        }
+                      }}
+                      className="group/item cursor-pointer gap-2.5 py-2.5"
                     >
                       <LogoThumb src={p.logoDataUrl} name={p.name} size={28} />
                       <span className="min-w-0 flex-1">
@@ -489,6 +512,39 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
                       >
                         {prettyStatus(p.status)}
                       </Badge>
+                      {onDeleteProject &&
+                        (deletingProjectId === p.id ? (
+                          <span
+                            className="flex size-7 shrink-0 items-center justify-center text-muted-foreground"
+                            aria-label="Deleting project"
+                          >
+                            <Loader2 className="size-3.5 animate-spin" />
+                          </span>
+                        ) : (
+                          /* Per-row delete affordance. stopPropagation on
+                             every pointer/key phase so Radix's item never
+                             selects (the row's click opens the project);
+                             the button itself stays a plain, keyboard-
+                             activatable <button> with its own aria-label. */
+                          <button
+                            type="button"
+                            aria-label="Delete project"
+                            title="Delete project"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onPointerUp={(e) => e.stopPropagation()}
+                            onMouseDown={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => e.stopPropagation()}
+                            onKeyUp={(e) => e.stopPropagation()}
+                            onClick={(e) => {
+                              e.stopPropagation()
+                              e.preventDefault()
+                              onDeleteProject(p.id)
+                            }}
+                            className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground/60 opacity-0 transition-opacity hover:bg-muted hover:text-red-600 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring group-hover/item:opacity-100 group-focus-within/item:opacity-100 group-data-[highlighted]/item:opacity-100"
+                          >
+                            <Trash2 className="size-3.5" />
+                          </button>
+                        ))}
                     </DropdownMenuItem>
                   ))}
                 </div>

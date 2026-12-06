@@ -10,6 +10,7 @@ import type {
   AudienceData,
   DesignData,
   DesignTokens,
+  DesignVersionSummary,
   JobInfo,
   ProjectDetail,
   ProjectSummary,
@@ -340,6 +341,50 @@ export const api = {
 
   async fetchExportJson(id: string): Promise<ExportJson> {
     return request<ExportJson>(`/api/projects/${encodeURIComponent(id)}/export?format=json`)
+  },
+
+  // ---------- Project management (review fixes) ----------
+
+  /** Delete the caller's own project. Server verifies ownership. */
+  async deleteProject(id: string): Promise<{ deleted: string }> {
+    return request<{ deleted: string }>(`/api/projects/${encodeURIComponent(id)}`, { method: 'DELETE' })
+  },
+
+  /**
+   * Create (or reuse) the public read-only share token. Returns the
+   * token plus the canonical share URL for the clipboard.
+   */
+  async shareProject(id: string): Promise<{ shareToken: string; url: string }> {
+    return request<{ shareToken: string; url: string }>(
+      `/api/projects/${encodeURIComponent(id)}/share`,
+      { method: 'POST' },
+    )
+  },
+
+  /** Refine-pass history: newest first, without payload bodies. */
+  async fetchDesignVersions(id: string): Promise<DesignVersionSummary[]> {
+    return request<{ versions: DesignVersionSummary[] }>(
+      `/api/projects/${encodeURIComponent(id)}/design/versions`,
+    ).then((d) => d.versions)
+  },
+
+  /**
+   * Skip the research stage: the server marks the report as skipped and
+   * design generation proceeds from analysis + audience alone.
+   */
+  async skipResearch(id: string): Promise<ResearchData> {
+    return request<{ research: ResearchData }>(
+      `/api/projects/${encodeURIComponent(id)}/research`,
+      { method: 'PUT', body: JSON.stringify({ skip: true }) },
+    ).then((d) => d.research)
+  },
+
+  /** Restore a previous version as the current design (pushes the current state first). */
+  async restoreDesignVersion(id: string, versionId: string): Promise<ProjectDetail> {
+    return request<ProjectDetail>(
+      `/api/projects/${encodeURIComponent(id)}/design/versions/${encodeURIComponent(versionId)}/restore`,
+      { method: 'POST' },
+    )
   },
 
   // ---------- Template library ----------

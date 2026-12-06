@@ -21,11 +21,13 @@ interface SecretsPostPayload {
  * GET  -> statuses only: which keys are set, where they come from, and a
  *         masked last-4 preview. Raw values never leave the server.
  * POST -> { values: { KEY: "value" | null } } writes to the git-ignored
- *         .env.local file. Disabled on production deployments (read-only,
- *         publicly reachable) - keys belong in the Vercel dashboard there. */
+ *         .env.local file. Gated behind ALLOW_LOCAL_SECRETS=1 + a
+ *         non-production env + a loopback request (see
+ *         src/lib/server/secrets.ts) - any other deployment is read-only
+ *         and keys belong in the hosting dashboard there. */
 
-export async function GET() {
-  const writable = secretsWritable()
+export async function GET(req: NextRequest) {
+  const writable = secretsWritable(req)
   // Production deployments are public: do not leak even masked hints.
   const secrets = writable ? await readSecretStatuses() : []
   return NextResponse.json({
@@ -39,9 +41,9 @@ interface SecretsPostBody {
 }
 
 export async function POST(request: NextRequest) {
-  if (!secretsWritable()) {
+  if (!secretsWritable(request)) {
     return NextResponse.json(
-      { ok: false, error: 'Secrets can only be edited on a local dev server. On Vercel, add them as dashboard environment variables.' },
+      { ok: false, error: 'Secrets can only be edited on a local dev server with ALLOW_LOCAL_SECRETS=1. On a hosted deploy, add them as dashboard environment variables.' },
       { status: 403 },
     )
   }
@@ -67,14 +69,14 @@ export async function POST(request: NextRequest) {
   try {
     await upsertSecrets(values)
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Could not write .env.local.'
+    console.error('Secrets write failed:', err);
     const ro =
       typeof err === 'object' &&
       err !== null &&
       'code' in err &&
       (err as { code?: string }).code === 'EROFS'
     return NextResponse.json(
-      { ok: false, error: ro ? 'Filesystem is read-only - set keys in your Vercel dashboard.' : message },
+      { ok: false, error: ro ? 'Filesystem is read-only - set keys in your Vercel dashboard.' : 'Could not write .env.local.' },
       { status: 400 },
     )
   }

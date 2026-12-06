@@ -302,6 +302,7 @@ export interface ProjectSummary {
   name: string;
   description: string;
   status: string;
+  // Full logo in detail responses; a 96px thumbnail in list responses.
   logoDataUrl: string;
   createdAt: string;
   updatedAt: string;
@@ -313,6 +314,36 @@ export interface ProjectDetail extends ProjectSummary {
   research: ResearchData | null;
   design: DesignData | null;
   themes: ThemeVariant[];
+}
+
+/** One snapshot of the design's refine-pass history (payload-free). */
+export interface DesignVersionSummary {
+  id: string;
+  /** "baseline" | refine pass name | "restore" */
+  label: string;
+  /** Changelog of the pass that produced this version (null for baseline). */
+  changes: { area: string; before: string; after: string; why: string }[] | null;
+  createdAt: string;
+}
+
+/** One WCAG 2.1 contrast measurement between two token colors in one theme. */
+export interface A11yPair {
+  /** Human-readable pair name, e.g. "foreground on background (body text)". */
+  name: string;
+  /** Foreground hex. */
+  fg: string;
+  /** Background hex. */
+  bg: string;
+  /** Contrast ratio, rounded to 2 decimals (1-21). */
+  ratio: number;
+  /** WCAG AA for normal text (ratio >= 4.5). */
+  aa: boolean;
+  /** WCAG AAA for normal text (ratio >= 7). */
+  aaa: boolean;
+  /** WCAG AA for large text / UI components (ratio >= 3). */
+  largeTextAa: boolean;
+  /** Which token theme the pair was measured in. */
+  theme: 'light' | 'dark';
 }
 
 // ---------- Curated Google fonts for the live preview ----------

@@ -6,6 +6,10 @@
 // POST returns a job id immediately while the pipeline runs in
 // the background; the frontend polls GET until done. Deletes any
 // derived DesignSpec on completion.
+//
+// Both handlers are scoped to the caller's anonymous owner token:
+// a project that is not yours returns the same 404 as a missing
+// one (no existence leak), and POST is rate limited per owner.
 // ============================================================
 
 import { after } from 'next/server';
@@ -41,13 +45,36 @@ import {
   JOB_TS_SKEW_MS,
   STALE_JOB_MS,
 } from '@/lib/server/jobs';
+import { getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
+import { rateLimit } from '@/lib/server/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 // Vercel: `after()` keeps the invocation alive past the POST response.
 export const maxDuration = 60;
 
+const ANALYZE_LIMIT = 20; // runs per hour, per owner
+
 const HEX_RE = /^#[0-9A-Fa-f]{6}$/;
+
+/** Messages thrown by this codebase that are safe to show verbatim. */
+const PIPELINE_MESSAGES = new Set(['Project not found']);
+
+function pipelineError(err: unknown, fallback: string): string {
+  const msg = err instanceof Error ? err.message : '';
+  return PIPELINE_MESSAGES.has(msg) ? msg : fallback;
+}
+
+/** JSON response that also sets the owner cookie when it was minted here. */
+function jsonWithCookie(
+  body: Record<string, unknown>,
+  issuedCookie: string | null,
+  status = 200,
+): NextResponse {
+  const res = NextResponse.json(body, { status });
+  if (issuedCookie) res.headers.set('set-cookie', issuedCookie);
+  return res;
+}
 
 function str(v: unknown): string | null {
   return typeof v === 'string' && v.trim() ? v.trim() : null;
@@ -180,7 +207,7 @@ async function runAnalysisPipeline(id: string, jobId: string, userKey: string | 
     finishJob(jobId, 'done');
   } catch (err) {
     console.error(`POST /api/projects/[id]/analyze pipeline failed for ${id}:`, err);
-    finishJob(jobId, 'error', err instanceof Error ? err.message : 'Logo analysis failed');
+    finishJob(jobId, 'error', pipelineError(err, 'Logo analysis failed'));
   }
 }
 
@@ -188,19 +215,26 @@ async function runAnalysisPipeline(id: string, jobId: string, userKey: string | 
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const limited = rateLimit(req, 'analyze', ANALYZE_LIMIT);
+    if (limited) {
+      return NextResponse.json({ ok: false, error: limited }, { status: 429 });
+    }
     const { id } = await params;
+    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    // Ownership gate BEFORE any job is queued: strangers see a plain 404.
+    const project = await db.project.findUnique({ where: { id }, select: { ownerToken: true } });
+    if (!project || !ownsProject(project.ownerToken, token)) {
+      return NextResponse.json({ ok: false, error: 'Project not found' }, { status: 404 });
+    }
+
     // Visitor's own key (BYOK) - captured here at request time and passed
     // explicitly into the background pipeline (after() detaches context).
     const userKey = userKeyFromRequest(req);
-    const exists = await db.project.findUnique({ where: { id }, select: { id: true } });
-    if (!exists) {
-      return NextResponse.json({ ok: false, error: 'Project not found' }, { status: 404 });
-    }
 
     // Reuse an in-flight run instead of stacking duplicates.
     const running = findRunningJob(id, 'analyze');
     if (running) {
-      return NextResponse.json({ ok: true, data: { job: publicJob(running) } });
+      return jsonWithCookie({ ok: true, data: { job: publicJob(running) } }, issuedCookie);
     }
 
     // BYOK gate: reject before starting when no usable credentials exist.
@@ -210,14 +244,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     // `after()` keeps the serverless invocation alive past the POST response
     // (no-op overhead on long-lived servers).
     after(() => runAnalysisPipeline(id, job.id, userKey));
-    return NextResponse.json({ ok: true, data: { job: publicJob(job) } });
+    return jsonWithCookie({ ok: true, data: { job: publicJob(job) } }, issuedCookie);
   } catch (err) {
     console.error('POST /api/projects/[id]/analyze failed:', err);
     const missing = isMissingUserKey(err);
     return NextResponse.json(
       {
         ok: false,
-        error: err instanceof Error ? err.message : 'Could not start logo analysis',
+        // BYOK rejections are controlled messages; anything else is generic.
+        error: missing && err instanceof Error ? err.message : 'Could not start logo analysis',
         ...(missing ? { requiresUserKey: true } : {}),
       },
       { status: missing ? 401 : 500 },
@@ -230,6 +265,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
+    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    // Status polling is scoped to the owner too - job ids are not capabilities.
+    const project = await db.project.findUnique({ where: { id }, select: { ownerToken: true } });
+    if (!project || !ownsProject(project.ownerToken, token)) {
+      return NextResponse.json({ ok: false, error: 'Project not found' }, { status: 404 });
+    }
     const jobId = req.nextUrl.searchParams.get('jobId');
     if (!jobId) {
       return NextResponse.json({ ok: false, error: 'jobId query parameter is required' }, { status: 400 });
@@ -237,18 +278,18 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const job = getJob(jobId);
     if (job && job.projectId === id) {
       if (job.status !== 'done') {
-        return NextResponse.json({ ok: true, data: { job: publicJob(job) } });
+        return jsonWithCookie({ ok: true, data: { job: publicJob(job) } }, issuedCookie);
       }
-      return NextResponse.json({ ok: true, data: await donePayload(id, job.id) });
+      return jsonWithCookie({ ok: true, data: await donePayload(id, job.id) }, issuedCookie);
     }
 
     // Serverless fallback: this instance never saw the in-memory job.
     // Derive the state from DB timestamps instead of failing with 404.
-    return NextResponse.json({ ok: true, data: await fallbackJobPayload(id, jobId) });
+    return jsonWithCookie({ ok: true, data: await fallbackJobPayload(id, jobId) }, issuedCookie);
   } catch (err) {
     console.error('GET /api/projects/[id]/analyze failed:', err);
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : 'Could not check analysis status' },
+      { ok: false, error: 'Could not check analysis status' },
       { status: 500 },
     );
   }

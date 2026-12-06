@@ -9,10 +9,12 @@ import {
   Loader2,
   Pencil,
   Save,
+  SkipForward,
   Sparkles,
   Wand2,
   X,
 } from 'lucide-react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -21,6 +23,7 @@ import { DesignGenerating, type LiveProgress } from '@/components/wizard/design-
 import { DESIGN_MESSAGES, RESEARCH_MESSAGES } from '@/components/wizard/progress-messages'
 import { ResearchPromptDialog } from '@/components/wizard/research-prompt-dialog'
 import { StatusBadge } from '@/components/wizard/status-badge'
+import { api } from '@/lib/client/api'
 import { mergeParsedResearch } from '@/lib/research'
 import type { ParsedResearch, ResearchPromptContext } from '@/lib/research'
 import type {
@@ -154,6 +157,9 @@ export function ResearchStep({
   const [draft, setDraft] = useState<ResearchDraft>(() => normalizeDraft(research))
   const [editing, setEditing] = useState<Partial<Record<SectionKey, boolean>>>({})
   const [promptOpen, setPromptOpen] = useState(false)
+  // Skip research: marks the report skipped server-side, then rides the same
+  // advance path as approving (design generation + step advance via the shell).
+  const [skipping, setSkipping] = useState(false)
 
   const buildSections = () => buildSectionsFromDraft(draft)
 
@@ -189,6 +195,32 @@ export function ResearchStep({
     })
     void onSaveEdits({ sections: merged.sections, sources: merged.sources })
   }
+
+  /**
+   * Skip research entirely: the server marks the report as skipped and the
+   * design generates from the logo analysis + audience alone. On success we
+   * advance exactly like the approve path - onGenerateDesign runs the design
+   * pipeline and the shell advances the flow when it lands.
+   */
+  const handleSkipResearch = async () => {
+    if (skipping || researching || generating || approving) return
+    setSkipping(true)
+    try {
+      await api.skipResearch(project.id)
+      toast.success('Research skipped', {
+        description: 'Design can proceed from your logo + audience alone.',
+      })
+      await onGenerateDesign()
+    } catch (err) {
+      toast.error('Could not skip research', {
+        description: err instanceof Error ? err.message : 'Something went wrong',
+      })
+    } finally {
+      setSkipping(false)
+    }
+  }
+
+  const skipDisabled = skipping || researching || generating || approving || savingEdits
 
   // ---------- No research yet ----------
   if (!research) {
@@ -228,6 +260,26 @@ export function ResearchStep({
           <Wand2 className="size-3.5" />
           Or have your agent write it
         </Button>
+        {/* Escape hatch: generate straight from the logo + audience */}
+        <div className="mt-5 border-t border-border pt-4">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => void handleSkipResearch()}
+            disabled={skipDisabled}
+            className="gap-1.5 text-xs text-muted-foreground"
+          >
+            {skipping ? (
+              <Loader2 className="size-3.5 animate-spin" />
+            ) : (
+              <SkipForward className="size-3.5" />
+            )}
+            Skip research
+          </Button>
+          <p className="mx-auto mt-1 max-w-xs text-xs text-muted-foreground">
+            Design can proceed from your logo + audience alone.
+          </p>
+        </div>
         <ResearchPromptDialog
           open={promptOpen}
           onOpenChange={setPromptOpen}
@@ -533,33 +585,55 @@ export function ResearchStep({
       </div>
 
       {/* Actions */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-        <Button
-          variant="outline"
-          onClick={() => void onSaveEdits(payload)}
-          disabled={savingEdits || approving || generating}
-        >
-          {savingEdits ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
-          Save edits
-        </Button>
-        {approved && !designExists ? (
+      <div className="space-y-2">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+          {!approved && (
+            <Button
+              variant="ghost"
+              onClick={() => void handleSkipResearch()}
+              disabled={skipDisabled}
+              className="text-muted-foreground sm:mr-2"
+            >
+              {skipping ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <SkipForward className="size-4" />
+              )}
+              Skip research
+            </Button>
+          )}
           <Button
-            onClick={() => void onGenerateDesign()}
-            disabled={approving || generating || savingEdits}
-            className=""
+            variant="outline"
+            onClick={() => void onSaveEdits(payload)}
+            disabled={savingEdits || approving || generating}
           >
-            {approving ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
-            Generate design
+            {savingEdits ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+            Save edits
           </Button>
-        ) : (
-          <Button
-            onClick={() => void onApproveAndGenerate(payload)}
-            disabled={approving || generating || savingEdits}
-            className=""
-          >
-            {approving ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
-            Approve research & generate design
-          </Button>
+          {approved && !designExists ? (
+            <Button
+              onClick={() => void onGenerateDesign()}
+              disabled={approving || generating || savingEdits}
+              className=""
+            >
+              {approving ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
+              Generate design
+            </Button>
+          ) : (
+            <Button
+              onClick={() => void onApproveAndGenerate(payload)}
+              disabled={approving || generating || savingEdits}
+              className=""
+            >
+              {approving ? <Loader2 className="size-4 animate-spin" /> : <CheckCircle2 className="size-4" />}
+              Approve research & generate design
+            </Button>
+          )}
+        </div>
+        {!approved && (
+          <p className="text-xs text-muted-foreground sm:text-right">
+            Design can proceed from your logo + audience alone.
+          </p>
         )}
       </div>
 

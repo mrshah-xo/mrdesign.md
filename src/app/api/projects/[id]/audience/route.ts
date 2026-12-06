@@ -1,24 +1,37 @@
 // ============================================================
 // POST /api/projects/[id]/audience - save audience profile.
 // Deletes derived ResearchReport + DesignSpec (inputs changed).
+//
+// Scoped to the caller's anonymous owner token: a project that is
+// not yours returns the same 404 as a missing one (no existence
+// leak). Mutating endpoint - rate limited per owner.
 // ============================================================
 
 import { NextRequest, NextResponse } from 'next/server';
 import type { AudienceData } from '@/lib/types';
 import { CATEGORIES, MONETIZATION, PLATFORMS, TRUST_LEVELS } from '@/lib/types';
 import { db } from '@/lib/db';
+import { getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
+import { rateLimit } from '@/lib/server/rate-limit';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
+const AUDIENCE_LIMIT = 30; // saves per hour, per owner
+
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const limited = rateLimit(req, 'audience', AUDIENCE_LIMIT);
+    if (limited) {
+      return NextResponse.json({ ok: false, error: limited }, { status: 429 });
+    }
     const { id } = await params;
+    const { token, issuedCookie } = getOrCreateOwnerToken(req);
     const project = await db.project.findUnique({
       where: { id },
       include: { research: true, design: true },
     });
-    if (!project) {
+    if (!project || !ownsProject(project.ownerToken, token)) {
       return NextResponse.json({ ok: false, error: 'Project not found' }, { status: 404 });
     }
 
@@ -105,12 +118,11 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       db.project.update({ where: { id }, data: { status: 'audience_saved' } }),
     ]);
 
-    return NextResponse.json({ ok: true, data: { audience } });
+    const response = NextResponse.json({ ok: true, data: { audience } });
+    if (issuedCookie) response.headers.set('set-cookie', issuedCookie);
+    return response;
   } catch (err) {
     console.error('POST /api/projects/[id]/audience failed:', err);
-    return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : 'Failed to save audience' },
-      { status: 500 },
-    );
+    return NextResponse.json({ ok: false, error: 'Failed to save audience' }, { status: 500 });
   }
 }

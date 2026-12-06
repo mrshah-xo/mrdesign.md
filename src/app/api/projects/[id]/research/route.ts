@@ -7,6 +7,13 @@
 // the preview gateway allows a single request to run. POST
 // returns a job id immediately while the pipeline runs in the
 // background; the frontend polls GET until done.
+//
+// Every handler is scoped to the caller's anonymous owner token:
+// a project that is not yours returns the same 404 as a missing
+// one (no existence leak), and the ownership check runs BEFORE
+// any job is queued. PUT also accepts { skip: true } to mark the
+// research stage as skipped - design then proceeds from analysis
+// + audience alone.
 // ============================================================
 
 import { after } from 'next/server';
@@ -45,12 +52,16 @@ import {
   JOB_TS_SKEW_MS,
   STALE_JOB_MS,
 } from '@/lib/server/jobs';
+import { getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
+import { rateLimit } from '@/lib/server/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 // Vercel: with `after()` the pipeline keeps the invocation alive past the
 // response; this must fit inside the platform duration cap (Fluid Hobby: 300s).
 export const maxDuration = 90;
+
+const RESEARCH_LIMIT = 20; // runs per hour, per owner (POST start + PUT review share the budget)
 
 const MAX_SEARCH_RESULTS = 15;
 /** A DB 'generating' marker newer than this is still considered in-flight. */
@@ -61,6 +72,39 @@ const GENERATING_FRESH_MS = 4 * 60 * 1000;
  * saved (step 4 completes) even when the provider is crawling.
  */
 const PIPELINE_BUDGET_MS = 70 * 1000;
+
+/** Messages thrown by this codebase that are safe to show verbatim. */
+const PIPELINE_MESSAGES = new Set([
+  'Project prerequisites changed - complete analysis and audience steps first',
+]);
+
+function pipelineError(err: unknown, fallback: string): string {
+  const msg = err instanceof Error ? err.message : '';
+  return PIPELINE_MESSAGES.has(msg) ? msg : fallback;
+}
+
+/** JSON response that also sets the owner cookie when it was minted here. */
+function jsonWithCookie(
+  body: Record<string, unknown>,
+  issuedCookie: string | null,
+  status = 200,
+): NextResponse {
+  const res = NextResponse.json(body, { status });
+  if (issuedCookie) res.headers.set('set-cookie', issuedCookie);
+  return res;
+}
+
+/**
+ * Minimal valid empty ResearchSections object. normalizeResearchSections
+ * (which every downstream reader uses) parses it back cleanly; unknown
+ * extra keys are ignored on read, so the skip note rides along harmlessly.
+ */
+function emptySkippedSections(): Record<string, unknown> {
+  return {
+    ...normalizeResearchSections({}),
+    note: 'Skipped by user - design proceeds from analysis + audience alone.',
+  };
+}
 
 // ---------- Background pipeline ----------
 
@@ -172,9 +216,10 @@ async function runResearchPipeline(id: string, jobId: string, userKey: string | 
 
     finishJob(jobId, 'done');
   } catch (err) {
-    const message = err instanceof Error ? err.message : 'Research generation failed';
     console.error(`POST /api/projects/[id]/research pipeline failed for ${id}:`, err);
-    finishJob(jobId, 'error', message);
+    // Trim to a user-safe message: controlled codebase throws pass through,
+    // provider/stack/system messages never reach the job record.
+    finishJob(jobId, 'error', pipelineError(err, 'Research generation failed'));
     // Persist the failure so polls on OTHER serverless instances see it too.
     try {
       await db.researchReport.updateMany({ where: { projectId: id, status: 'generating' }, data: { status: 'error' } });
@@ -188,17 +233,23 @@ async function runResearchPipeline(id: string, jobId: string, userKey: string | 
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const limited = rateLimit(req, 'research', RESEARCH_LIMIT);
+    if (limited) {
+      return NextResponse.json({ ok: false, error: limited }, { status: 429 });
+    }
     const { id } = await params;
-    // Visitor's own key (BYOK) - captured here at request time and passed
-    // explicitly into the background pipeline (after() detaches context).
-    const userKey = userKeyFromRequest(req);
+    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    // Ownership gate BEFORE any job is queued: strangers see a plain 404.
     const project = await db.project.findUnique({
       where: { id },
       include: { analysis: true, audience: true, research: true },
     });
-    if (!project) {
+    if (!project || !ownsProject(project.ownerToken, token)) {
       return NextResponse.json({ ok: false, error: 'Project not found' }, { status: 404 });
     }
+    // Visitor's own key (BYOK) - captured here at request time and passed
+    // explicitly into the background pipeline (after() detaches context).
+    const userKey = userKeyFromRequest(req);
     const analysis = parseAnalysisRow(project.analysis);
     const audience = parseAudienceRow(project.audience);
     if (!analysis || !audience) {
@@ -247,14 +298,15 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     // `after()` keeps the serverless invocation alive past the POST response
     // (no-op overhead on long-lived servers).
     after(() => runResearchPipeline(id, job.id, userKey));
-    return NextResponse.json({ ok: true, data: { job: publicJob(job) } });
+    return jsonWithCookie({ ok: true, data: { job: publicJob(job) } }, issuedCookie);
   } catch (err) {
     console.error('POST /api/projects/[id]/research failed:', err);
     const missing = isMissingUserKey(err);
     return NextResponse.json(
       {
         ok: false,
-        error: err instanceof Error ? err.message : 'Could not start research',
+        // BYOK rejections are controlled messages; anything else is generic.
+        error: missing && err instanceof Error ? err.message : 'Could not start research',
         ...(missing ? { requiresUserKey: true } : {}),
       },
       { status: missing ? 401 : 500 },
@@ -267,6 +319,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
+    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    // Status polling is scoped to the owner too - job ids are not capabilities.
+    const project = await db.project.findUnique({ where: { id }, select: { ownerToken: true } });
+    if (!project || !ownsProject(project.ownerToken, token)) {
+      return NextResponse.json({ ok: false, error: 'Project not found' }, { status: 404 });
+    }
     const jobId = req.nextUrl.searchParams.get('jobId');
     if (!jobId) {
       return NextResponse.json({ ok: false, error: 'jobId query parameter is required' }, { status: 400 });
@@ -274,18 +332,18 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const job = getJob(jobId);
     if (job && job.projectId === id) {
       if (job.status !== 'done') {
-        return NextResponse.json({ ok: true, data: { job: publicJob(job) } });
+        return jsonWithCookie({ ok: true, data: { job: publicJob(job) } }, issuedCookie);
       }
-      return NextResponse.json({ ok: true, data: await donePayload(id, job.id) });
+      return jsonWithCookie({ ok: true, data: await donePayload(id, job.id) }, issuedCookie);
     }
 
     // Serverless fallback: this instance never saw the in-memory job.
     // Derive the state from DB markers instead of failing with 404.
-    return NextResponse.json({ ok: true, data: await fallbackJobPayload(id, jobId) });
+    return jsonWithCookie({ ok: true, data: await fallbackJobPayload(id, jobId) }, issuedCookie);
   } catch (err) {
     console.error('GET /api/projects/[id]/research failed:', err);
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : 'Could not check research status' },
+      { ok: false, error: 'Could not check research status' },
       { status: 500 },
     );
   }
@@ -397,13 +455,18 @@ async function fallbackJobPayload(
   return { job: syntheticJob(jobId, 'research', id, 'running') };
 }
 
-// ---------- PUT: user review - edit sections/sources, approve ----------
+// ---------- PUT: user review - edit sections/sources, approve, or skip ----------
 
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const limited = rateLimit(req, 'research', RESEARCH_LIMIT);
+    if (limited) {
+      return NextResponse.json({ ok: false, error: limited }, { status: 429 });
+    }
     const { id } = await params;
+    const { token, issuedCookie } = getOrCreateOwnerToken(req);
     const project = await db.project.findUnique({ where: { id }, include: { research: true } });
-    if (!project) {
+    if (!project || !ownsProject(project.ownerToken, token)) {
       return NextResponse.json({ ok: false, error: 'Project not found' }, { status: 404 });
     }
 
@@ -412,6 +475,34 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       body = (await req.json()) as Record<string, unknown>;
     } catch {
       return NextResponse.json({ ok: false, error: 'Invalid JSON body' }, { status: 400 });
+    }
+
+    // --- skip: mark the research stage as skipped -------------------------
+    // The user opts out of web research entirely; design generation then
+    // proceeds from the analysis + audience alone. Writes a minimal valid
+    // empty ResearchSections object (plus an explanatory note) so every
+    // downstream parser (parseResearchRow, buildDesignPrompt, export)
+    // keeps working unchanged.
+    if (body.skip === true) {
+      const sections = normalizeResearchSections({});
+      const record = {
+        status: 'skipped',
+        sections: JSON.stringify(emptySkippedSections()),
+        sources: '[]',
+        reviewedAt: null,
+      };
+      await db.researchReport.upsert({
+        where: { projectId: id },
+        update: record,
+        create: { projectId: id, ...record },
+      });
+      const research: ResearchData = {
+        status: 'skipped',
+        sections,
+        sources: [],
+        reviewedAt: null,
+      };
+      return jsonWithCookie({ ok: true, data: { research } }, issuedCookie);
     }
 
     const approve = body.approve === true;
@@ -471,11 +562,11 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       sources,
       reviewedAt: reviewedAt ? new Date(reviewedAt).toISOString() : null,
     };
-    return NextResponse.json({ ok: true, data: { research } });
+    return jsonWithCookie({ ok: true, data: { research } }, issuedCookie);
   } catch (err) {
     console.error('PUT /api/projects/[id]/research failed:', err);
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : 'Failed to update research' },
+      { ok: false, error: 'Failed to update research' },
       { status: 500 },
     );
   }

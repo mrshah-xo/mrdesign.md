@@ -44,6 +44,23 @@ mrdesign-out/ledgermate/
 
 For a richer brief, have your agent fill the template from `mrdesign brief` (a `<<<MRDESIGN_BRIEF>>>` block), save the reply to a file, and run `mrdesign generate --logo ./logo.png --brief reply.txt`.
 
+## Pull a shared design
+
+Every project can expose a public read-only share link (the web app's share button, or `POST /api/projects/:id/share`). Anyone with the link - or just the token after `/share/` - can pull the whole package with the CLI, no account and no key needed:
+
+```bash
+# the full package into ./mrdesign-<token>/
+mrdesign pull https://ltd-xo.vercel.app/share/Ab3xY_9kQm2pLd0R
+
+# just the token (the server comes from --server / .mrdesign.json)
+mrdesign pull Ab3xY_9kQm2pLd0R
+
+# only DESIGN.md
+mrdesign pull Ab3xY_9kQm2pLd0R --md --out ./brand
+```
+
+The command stores the archive's STORED entries directly (zero dependencies). When a server sends the package deflated, it falls back to the `format=md` / `format=json` share endpoints and writes `DESIGN.md` + `tokens.json` instead, so one command always lands something on disk.
+
 ## Commands
 
 | Command | Purpose |
@@ -53,6 +70,7 @@ For a richer brief, have your agent fill the template from `mrdesign brief` (a `
 | `mrdesign status <id>` | What stage a project is at |
 | `mrdesign refine <id> <unslop\|pro_ui>` | One-click design review passes (Before/After/Why) |
 | `mrdesign export <id> [--zip] [--out dir]` | Write the export package to disk |
+| `mrdesign pull <share-url\|token> [--md] [--out dir]` | Download a shared design (read-only, no auth) |
 | `mrdesign projects` | List projects on the server |
 | `mrdesign brief` | Print the agent brief template |
 | `mrdesign parse [--file f]` | Parse a brief block to JSON (offline) |

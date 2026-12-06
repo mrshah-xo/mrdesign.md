@@ -9,6 +9,11 @@
 // credentials are available and degrades gracefully when not (the
 // deterministic fixes always apply). Follows the same job + durable
 // mirror pattern as the design pipeline.
+//
+// Both handlers are scoped to the caller's anonymous owner token: a
+// project that is not yours returns the same 404 as a missing one
+// (no existence leak), and the ownership check runs BEFORE any job
+// is queued. Mutating POST is rate limited per owner.
 // ============================================================
 
 import { after } from 'next/server';
@@ -34,12 +39,38 @@ import {
   STALE_JOB_MS,
   JOB_TS_SKEW_MS,
 } from '@/lib/server/jobs';
+import { getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
+import { rateLimit } from '@/lib/server/rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 // Vercel: `after()` keeps the invocation alive past the POST response.
 // Only the unslop LLM copy rewrite is slow; pro_ui is deterministic.
 export const maxDuration = 120;
+
+const REFINE_LIMIT = 20; // passes per hour, per owner
+
+/** Messages thrown by this codebase that are safe to show verbatim. */
+const PIPELINE_MESSAGES = new Set([
+  'Project has no design to refine - generate a design first',
+  'Design spec could not be parsed',
+]);
+
+function pipelineError(err: unknown, fallback: string): string {
+  const msg = err instanceof Error ? err.message : '';
+  return PIPELINE_MESSAGES.has(msg) ? msg : fallback;
+}
+
+/** JSON response that also sets the owner cookie when it was minted here. */
+function jsonWithCookie(
+  body: Record<string, unknown>,
+  issuedCookie: string | null,
+  status = 200,
+): NextResponse {
+  const res = NextResponse.json(body, { status });
+  if (issuedCookie) res.headers.set('set-cookie', issuedCookie);
+  return res;
+}
 
 /** Wall-clock budget for the pipeline (mirrors the design pipeline). */
 const PIPELINE_BUDGET_MS = 105 * 1000;
@@ -165,7 +196,9 @@ async function runRefinePipeline(
     finishJob(jobId, 'done');
   } catch (err) {
     console.error(`POST /api/projects/[id]/refine pipeline failed for ${id} (${mode}):`, err);
-    finishJob(jobId, 'error', err instanceof Error ? err.message : 'Refine pass failed');
+    // Trim to a user-safe message: controlled codebase throws pass through,
+    // provider/stack/system messages never reach the job record.
+    finishJob(jobId, 'error', pipelineError(err, 'Refine pass failed'));
   }
 }
 
@@ -173,8 +206,12 @@ async function runRefinePipeline(
 
 export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
+    const limited = rateLimit(req, 'refine', REFINE_LIMIT);
+    if (limited) {
+      return NextResponse.json({ ok: false, error: limited }, { status: 429 });
+    }
     const { id } = await params;
-    const userKey = userKeyFromRequest(req);
+    const { token, issuedCookie } = getOrCreateOwnerToken(req);
     let body: Record<string, unknown>;
     try {
       body = (await req.json()) as Record<string, unknown>;
@@ -186,11 +223,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     }
     const mode = body.mode;
 
+    // Ownership gate BEFORE any job is queued: strangers see a plain 404.
     const project = await db.project.findUnique({
       where: { id },
       include: { design: true },
     });
-    if (!project) {
+    if (!project || !ownsProject(project.ownerToken, token)) {
       return NextResponse.json({ ok: false, error: 'Project not found' }, { status: 404 });
     }
     if (!project.design) {
@@ -203,24 +241,27 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     // Reuse an in-flight refine instead of stacking duplicates.
     const running = findRunningJob(id, 'refine');
     if (running) {
-      return NextResponse.json({ ok: true, data: { job: publicJob(running) } });
+      return jsonWithCookie({ ok: true, data: { job: publicJob(running) } }, issuedCookie);
     }
     const dbRunning = await findFreshDbRunningJob(id, 'refine');
     if (dbRunning) {
-      return NextResponse.json({
-        ok: true,
-        data: { job: syntheticJob(dbRunning.id, 'refine', id, 'running', null, dbRunning.progress) },
-      });
+      return jsonWithCookie(
+        { ok: true, data: { job: syntheticJob(dbRunning.id, 'refine', id, 'running', null, dbRunning.progress) } },
+        issuedCookie,
+      );
     }
 
+    // Visitor's own key (BYOK) - captured here at request time and passed
+    // explicitly into the background pipeline (after() detaches context).
+    const userKey = userKeyFromRequest(req);
     const job = createJob('refine', id);
     await persistNewJob(job);
     after(() => runRefinePipeline(id, job.id, mode, userKey));
-    return NextResponse.json({ ok: true, data: { job: publicJob(job) } });
+    return jsonWithCookie({ ok: true, data: { job: publicJob(job) } }, issuedCookie);
   } catch (err) {
     console.error('POST /api/projects/[id]/refine failed:', err);
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : 'Could not start the refine pass' },
+      { ok: false, error: 'Could not start the refine pass' },
       { status: 500 },
     );
   }
@@ -231,6 +272,12 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
+    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    // Status polling is scoped to the owner too - job ids are not capabilities.
+    const project = await db.project.findUnique({ where: { id }, select: { ownerToken: true } });
+    if (!project || !ownsProject(project.ownerToken, token)) {
+      return NextResponse.json({ ok: false, error: 'Project not found' }, { status: 404 });
+    }
     const jobId = req.nextUrl.searchParams.get('jobId');
     if (!jobId) {
       return NextResponse.json({ ok: false, error: 'jobId query parameter is required' }, { status: 400 });
@@ -239,63 +286,62 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     const job = getJob(jobId);
     if (job && job.projectId === id) {
       if (job.status === 'running' || job.status === 'error') {
-        return NextResponse.json({ ok: true, data: { job: publicJob(job) } });
+        return jsonWithCookie({ ok: true, data: { job: publicJob(job) } }, issuedCookie);
       }
-      return NextResponse.json({ ok: true, data: await donePayload(id, jobId) });
+      return jsonWithCookie({ ok: true, data: await donePayload(id, jobId) }, issuedCookie);
     }
 
     // Serverless fallback: derive state from the durable mirror.
     const dbJob = await getDbJob(jobId);
     if (dbJob && dbJob.projectId === id) {
       if (dbJob.status === 'done') {
-        return NextResponse.json({ ok: true, data: await donePayload(id, jobId) });
+        return jsonWithCookie({ ok: true, data: await donePayload(id, jobId) }, issuedCookie);
       }
       if (dbJob.status === 'error') {
-        return NextResponse.json({
-          ok: true,
-          data: { job: syntheticJob(jobId, 'refine', id, 'error', dbJob.error ?? 'Refine pass failed. Please run it again.') },
-        });
+        return jsonWithCookie(
+          { ok: true, data: { job: syntheticJob(jobId, 'refine', id, 'error', dbJob.error ?? 'Refine pass failed. Please run it again.') } },
+          issuedCookie,
+        );
       }
       if (Date.now() - dbJob.updatedAt.getTime() < JOB_HEARTBEAT_STALE_MS) {
-        return NextResponse.json({
-          ok: true,
-          data: { job: syntheticJob(jobId, 'refine', id, 'running', null, dbJob.progress) },
-        });
+        return jsonWithCookie(
+          { ok: true, data: { job: syntheticJob(jobId, 'refine', id, 'running', null, dbJob.progress) } },
+          issuedCookie,
+        );
       }
-      return NextResponse.json({
-        ok: true,
-        data: {
-          job: syntheticJob(jobId, 'refine', id, 'error', 'Refine pass was interrupted before it finished. Please run it again.'),
-        },
-      });
+      return jsonWithCookie(
+        { ok: true, data: { job: syntheticJob(jobId, 'refine', id, 'error', 'Refine pass was interrupted before it finished. Please run it again.') } },
+        issuedCookie,
+      );
     }
 
     // No mirror row: fall back to timestamps.
     const startTs = jobStartTs(jobId);
     if (startTs === null) {
-      return NextResponse.json({
-        ok: true,
-        data: { job: syntheticJob(jobId, 'refine', id, 'error', 'Refine status could not be tracked. Please run it again.') },
-      });
+      return jsonWithCookie(
+        { ok: true, data: { job: syntheticJob(jobId, 'refine', id, 'error', 'Refine status could not be tracked. Please run it again.') } },
+        issuedCookie,
+      );
     }
-    const project = await db.project.findUnique({ where: { id }, include: { design: true } });
-    const design = project?.design ?? null;
+    const fullProject = await db.project.findUnique({ where: { id }, include: { design: true } });
+    const design = fullProject?.design ?? null;
     if (design && design.updatedAt.getTime() >= startTs - JOB_TS_SKEW_MS) {
-      return NextResponse.json({ ok: true, data: await donePayload(id, jobId) });
+      return jsonWithCookie({ ok: true, data: await donePayload(id, jobId) }, issuedCookie);
     }
     if (Date.now() - startTs > STALE_JOB_MS) {
-      return NextResponse.json({
-        ok: true,
-        data: {
-          job: syntheticJob(jobId, 'refine', id, 'error', 'Refine pass was interrupted before it finished. Please run it again.'),
-        },
-      });
+      return jsonWithCookie(
+        { ok: true, data: { job: syntheticJob(jobId, 'refine', id, 'error', 'Refine pass was interrupted before it finished. Please run it again.') } },
+        issuedCookie,
+      );
     }
-    return NextResponse.json({ ok: true, data: { job: syntheticJob(jobId, 'refine', id, 'running') } });
+    return jsonWithCookie(
+      { ok: true, data: { job: syntheticJob(jobId, 'refine', id, 'running') } },
+      issuedCookie,
+    );
   } catch (err) {
     console.error('GET /api/projects/[id]/refine failed:', err);
     return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : 'Could not check refine status' },
+      { ok: false, error: 'Could not check refine status' },
       { status: 500 },
     );
   }

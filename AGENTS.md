@@ -38,7 +38,7 @@ WORKFLOW — start every page from a template, never from scratch:
 Changing an existing page? Keep it: skip step 2 and add components inside its sections; read a block example when it helps.
 
 RULES:
-- No <div> — components handle all layout and spacing.
+- For new popup and dialog surfaces, prefer Astryx primitives (Stack, HStack, Text, Heading); elsewhere plain JSX with Tailwind classes is fine - the app uses divs and spans throughout.
 - Read `astryx docs layout` before changing a template's frame.
 - Dense data = rows (Table, List/Item), not Card-wrapped lists. Badge = counts only.
 - Style with component props first, then Tailwind utilities backed by tokens. No raw hex/px.

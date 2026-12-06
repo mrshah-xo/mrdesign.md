@@ -5,6 +5,12 @@
 // the raw DESIGN.md as markdown. The user can regenerate with AI at
 // any time; this exists to skip blank-canvas work when a curated
 // system already fits.
+//
+// Scoped to the caller's anonymous owner token (checked before any
+// slug validation, so strangers can't probe templates against a
+// project that isn't theirs - a project that is not yours returns
+// the same 404 as a missing one). Mutating endpoint - rate limited
+// per owner.
 // ============================================================
 
 import { readFileSync } from 'node:fs';
@@ -15,27 +21,43 @@ import { withSchemaRetry } from '@/lib/server/ensure-schema';
 import { getTemplate, getTemplateLibrary } from '@/lib/templates';
 import { templateToTokens } from '@/lib/template-tokens';
 import { recommendTemplates } from '@/lib/server/template-recommend';
+import { getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
+import { rateLimit } from '@/lib/server/rate-limit';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
+
+const TEMPLATE_LIMIT = 20; // applies per hour, per owner
 
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
-  const body = (await req.json().catch(() => null)) as { slug?: string } | null;
-  const slug = body?.slug;
-  if (!slug) {
-    return NextResponse.json({ ok: false, error: 'Template slug is required' }, { status: 400 });
-  }
-
-  const template = getTemplate(slug);
-  if (!template) {
-    return NextResponse.json({ ok: false, error: 'Unknown template' }, { status: 404 });
-  }
-
   try {
+    const limited = rateLimit(req, 'template.apply', TEMPLATE_LIMIT);
+    if (limited) {
+      return NextResponse.json({ ok: false, error: limited }, { status: 429 });
+    }
+    const { id } = await params;
+    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    // Ownership gate FIRST (before slug validation): strangers see the
+    // same 404 as a missing project - no existence leak.
+    const owner = await db.project.findUnique({ where: { id }, select: { ownerToken: true } });
+    if (!owner || !ownsProject(owner.ownerToken, token)) {
+      return NextResponse.json({ ok: false, error: 'Project not found' }, { status: 404 });
+    }
+
+    const body = (await req.json().catch(() => null)) as { slug?: string } | null;
+    const slug = body?.slug;
+    if (!slug) {
+      return NextResponse.json({ ok: false, error: 'Template slug is required' }, { status: 400 });
+    }
+
+    const template = getTemplate(slug);
+    if (!template) {
+      return NextResponse.json({ ok: false, error: 'Unknown template' }, { status: 404 });
+    }
+
     const project = await withSchemaRetry(() =>
       db.project.findUnique({
         where: { id },
@@ -135,7 +157,7 @@ export async function POST(
       })
     ).catch(() => undefined);
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       ok: true,
       data: {
         design: {
@@ -147,8 +169,10 @@ export async function POST(
         spec: { id: spec.id },
       },
     });
+    if (issuedCookie) response.headers.set('set-cookie', issuedCookie);
+    return response;
   } catch (err) {
-    console.error(`POST /api/projects/${id}/design/template failed:`, err);
+    console.error('POST /api/projects/[id]/design/template failed:', err);
     return NextResponse.json({ ok: false, error: 'Could not apply template' }, { status: 500 });
   }
 }

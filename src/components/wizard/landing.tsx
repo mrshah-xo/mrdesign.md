@@ -10,7 +10,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { LogoDropzone } from '@/components/steps/logo-dropzone'
 import { DesignGenerating } from '@/components/wizard/design-generating'
 import { BriefDialog } from '@/components/wizard/brief-dialog'
-import { VenomButton } from '@/components/wizard/venom-button'
 import { GlassSurface } from '@/components/ui/glass-surface'
 import { MagneticButton } from '@/components/ui/magnetic-button'
 import { ANALYSIS_MESSAGES } from '@/components/wizard/progress-messages'
@@ -64,12 +63,16 @@ export function Landing({ analyzing, onStart, onAudiencePrefill, audiencePrefill
           transition={{ duration: 0.25 }}
           className="mx-auto flex max-w-2xl flex-col items-center gap-4"
         >
-          {/* Identity-font hero: Sacramento calligraphy floats white over
-              the sky, one size step larger than a sans headline - script
-              faces read lighter at the same size. Soft halo for contrast
-              against bright clouds. */}
-          <h1 className="font-identity text-balance text-4xl font-normal leading-[1.5] tracking-normal text-white [text-shadow:0_2px_14px_rgb(0_0_0/0.30)] sm:text-5xl lg:text-6xl">
-            Design Without Compromise
+          {/* Short Sacramento brand moment, deliberately subordinate: the
+              navbar already carries the script wordmark, so the hero keeps
+              only a whisper of calligraphy above a bold sans headline. */}
+          <p className="font-identity text-xl leading-[1.4] text-white/85 [text-shadow:0_1px_8px_rgb(0_0_0/0.25)] sm:text-2xl">
+            From mark to system
+          </p>
+          {/* Concrete value proposition in bold display type (Apple font
+              stack). Soft halo keeps it legible over bright clouds. */}
+          <h1 className="text-balance text-4xl font-bold leading-[1.08] tracking-tight text-white [text-shadow:0_2px_14px_rgb(0_0_0/0.30)] sm:text-5xl lg:text-6xl">
+            Logo in, DESIGN.md out
           </h1>
           <p className="text-pretty text-lg text-white/90 [text-shadow:0_1px_8px_rgb(0_0_0/0.25)]">
             Upload a logo. Get a complete design system.
@@ -124,18 +127,19 @@ export function Landing({ analyzing, onStart, onAudiencePrefill, audiencePrefill
                     maxLength={280}
                   />
                 </div>
-                {/* Signature CTA - the one allowed flourish, on the single
-                    primary action of this view. MagneticButton gives it
-                    the Apple-style cursor pull (pointer only, so touch
-                    targets never move). */}
+                {/* Primary CTA - the plain one-ink button (btn-ink tokens,
+                    same solid ink as every other primary action in the app).
+                    MagneticButton keeps the Apple-style cursor pull (pointer
+                    only, so touch targets never move); no glow aura. */}
                 <MagneticButton
                   strength={0.3}
                   maxDistance={18}
                   className="w-full"
                 >
-                  <VenomButton
+                  <Button
                     onClick={handleSubmit}
                     disabled={!canSubmit || submitting}
+                    className="h-11 w-full rounded-full text-sm font-semibold"
                   >
                     {submitting ? (
                       <>
@@ -148,7 +152,7 @@ export function Landing({ analyzing, onStart, onAudiencePrefill, audiencePrefill
                         Start Designing
                       </>
                     )}
-                  </VenomButton>
+                  </Button>
                 </MagneticButton>
                 <Button
                   type="button"

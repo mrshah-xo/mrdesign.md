@@ -91,8 +91,38 @@ export function readableOn(bgHex: string): string {
 
 // ---------- Live preview ----------
 
+/** Which mock page the preview renders. 'hero' is the classic brand gallery. */
+export type PreviewPageType = 'hero' | 'dashboard' | 'pricing' | 'form'
+
 interface LivePreviewProps {
   tokens: DesignTokens
+  /** Mock page to render; defaults to the classic hero gallery. Fully backward compatible. */
+  pageType?: PreviewPageType
+}
+
+/**
+ * Everything the page-type mocks need, derived once from the tokens inside
+ * LivePreview. Both live-preview and site-preview-style consumers can feed
+ * the same shape.
+ */
+export interface PageMockTheme {
+  colors: Record<ColorRole, string>
+  headingFamily: string
+  bodyFamily: string
+  lineHeight: string
+  headingSpacing: string
+  scale: Record<'h1' | 'h2' | 'h3' | 'h4' | 'body' | 'small' | 'caption', string>
+  radius: { sm: string; md: string; lg: string; full: string }
+  shadows: { sm: string; md: string; lg: string }
+  brandName: string
+  initial: string
+  headline: string
+  subhead: string
+  primaryCta: string
+  secondaryCta: string
+  pricingFeatures: string[]
+  navLinks: string[]
+  navCta: string
 }
 
 const FALLBACK_SCALE = {
@@ -217,7 +247,7 @@ function cursorScopeCss(pack: CursorPack): string {
  * A self-contained brand gallery rendered purely from design tokens.
  * Every color, font, radius and shadow derives from the token object.
  */
-export function LivePreview({ tokens }: LivePreviewProps) {
+export function LivePreview({ tokens, pageType = 'hero' }: LivePreviewProps) {
   const color = (role: ColorRole): string => {
     const hex = tokens.colors?.[role]?.hex
     return isHex(hex) ? hex : FALLBACK_HEX[role]
@@ -583,6 +613,75 @@ export function LivePreview({ tokens }: LivePreviewProps) {
       </div>
     </div>
   )
+
+  // ---------- Page-type mocks (dashboard / pricing / form) ----------
+  // Same token-derived styling as the hero gallery; only the arrangement
+  // changes. Rendered via an early return so the classic gallery stays put.
+  const pageTheme: PageMockTheme = {
+    colors: {
+      primary,
+      primaryForeground,
+      secondary,
+      accent,
+      background,
+      foreground,
+      muted,
+      mutedForeground,
+      border,
+      success,
+      warning,
+      danger,
+    },
+    headingFamily,
+    bodyFamily,
+    lineHeight,
+    headingSpacing,
+    scale,
+    radius,
+    shadows,
+    brandName,
+    initial,
+    headline: copy_.heroHeadline,
+    subhead: copy_.heroSubhead,
+    primaryCta: copy_.primaryCta,
+    secondaryCta: copy_.secondaryCta,
+    pricingFeatures: copy_.pricingFeatures,
+    navLinks: copy_.navLinks,
+    navCta: copy_.navCta,
+  }
+
+  if (pageType !== 'hero') {
+    return (
+      <div
+        className={`df-preview max-h-[720px] overflow-y-auto rounded-lg border df-scroll${cursorPack ? ' df-cursor-active' : ''}`}
+        style={{ borderColor: border }}
+        role="region"
+        aria-label={`Live preview built from design tokens - ${pageType} page`}
+      >
+        <style>{PREVIEW_EFFECT_CSS}</style>
+        {cursorPack && <style>{cursorScopeCss(cursorPack)}</style>}
+        <div
+          style={{
+            background: glass
+              ? `linear-gradient(135deg, ${mixHex(background, primary, 0.18)} 0%, ${background} 45%, ${mixHex(background, accent, 0.16)} 100%)`
+              : background,
+            color: foreground,
+            fontFamily: bodyFamily,
+            lineHeight,
+            fontSize: scale.body,
+          }}
+        >
+          {pageType === 'dashboard' ? (
+            <DashboardSurface t={pageTheme} />
+          ) : pageType === 'pricing' ? (
+            <PricingSurface t={pageTheme} />
+          ) : (
+            <FormSurface t={pageTheme} />
+          )}
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div
@@ -1372,5 +1471,477 @@ function Section({
       </span>
       {children}
     </section>
+  )
+}
+
+// ============================================================
+// Page-type mock surfaces (dashboard / pricing / form).
+// Pure token-driven layouts - same colors, type, radius, shadows
+// and button language as the classic hero gallery above.
+// ============================================================
+
+/** Compact token button used by the page mocks. */
+function mockBtnStyle(t: PageMockTheme, opts?: CSSProperties): CSSProperties {
+  return {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    padding: '9px 16px',
+    borderRadius: t.radius.md,
+    fontSize: t.scale.small,
+    fontWeight: 600,
+    lineHeight: 1,
+    cursor: 'pointer',
+    border: '1px solid transparent',
+    whiteSpace: 'nowrap',
+    ...opts,
+  }
+}
+
+/** Sidebar + stat cards + bar row + list - the classic app dashboard. */
+export function DashboardSurface({ t }: { t: PageMockTheme }) {
+  const c = t.colors
+  const card: CSSProperties = {
+    background: c.background,
+    border: `1px solid ${c.border}`,
+    borderRadius: t.radius.lg,
+    boxShadow: t.shadows.sm,
+  }
+  const stats = [
+    { value: '98%', label: 'Satisfaction', delta: '+2.1%' },
+    { value: '12k+', label: 'Active teams', delta: '+180' },
+    { value: '$48k', label: 'Monthly revenue', delta: '+12%' },
+  ]
+  const rows = [
+    { name: 'Acme Studio', detail: 'Growth plan', status: 'Active' },
+    { name: 'Northwind Co.', detail: 'Starter plan', status: 'Trial' },
+    { name: 'Hopper Labs', detail: 'Scale plan', status: 'Active' },
+  ]
+  return (
+    <div style={{ display: 'flex', minHeight: 460 }}>
+      {/* Sidebar */}
+      <aside
+        aria-hidden="true"
+        style={{
+          width: 168,
+          flexShrink: 0,
+          borderRight: `1px solid ${c.border}`,
+          padding: 16,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 4,
+        }}
+      >
+        <span style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 26,
+              height: 26,
+              borderRadius: t.radius.sm,
+              background: c.primary,
+              color: c.primaryForeground,
+              fontWeight: 800,
+              fontSize: 11,
+              fontFamily: t.headingFamily,
+            }}
+          >
+            {t.initial}
+          </span>
+          <span style={{ fontWeight: 700, fontFamily: t.headingFamily, fontSize: t.scale.small }}>
+            {t.brandName}
+          </span>
+        </span>
+        {['Overview', 'Analytics', 'Customers', 'Settings'].map((item, i) => (
+          <span
+            key={item}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '7px 10px',
+              borderRadius: t.radius.md,
+              fontSize: t.scale.small,
+              fontWeight: i === 0 ? 600 : 400,
+              background: i === 0 ? withAlpha(c.primary, 0.12) : 'transparent',
+              color: i === 0 ? c.primary : c.mutedForeground,
+            }}
+          >
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: 9999,
+                background: i === 0 ? c.primary : c.border,
+                flexShrink: 0,
+              }}
+            />
+            {item}
+          </span>
+        ))}
+      </aside>
+
+      {/* Main column */}
+      <div style={{ flex: 1, minWidth: 0, padding: 20, display: 'grid', gap: 14, alignContent: 'start' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
+          <div style={{ minWidth: 0 }}>
+            <p
+              style={{
+                margin: 0,
+                fontFamily: t.headingFamily,
+                fontWeight: 800,
+                fontSize: t.scale.h3,
+                letterSpacing: t.headingSpacing,
+                color: c.foreground,
+              }}
+            >
+              Overview
+            </p>
+            <p style={{ margin: '2px 0 0', fontSize: t.scale.caption, color: c.mutedForeground }}>
+              {t.subhead}
+            </p>
+          </div>
+          <button type="button" style={mockBtnStyle(t, { background: c.primary, color: c.primaryForeground })}>
+            {t.primaryCta}
+          </button>
+        </div>
+
+        {/* Stat cards */}
+        <div style={{ display: 'grid', gap: 12, gridTemplateColumns: 'repeat(auto-fit, minmax(132px, 1fr))' }}>
+          {stats.map((stat) => (
+            <div key={stat.label} style={{ ...card, padding: 14 }}>
+              <p style={{ margin: 0, fontSize: t.scale.caption, color: c.mutedForeground }}>{stat.label}</p>
+              <p
+                style={{
+                  margin: '4px 0 0',
+                  fontFamily: t.headingFamily,
+                  fontWeight: 800,
+                  fontSize: t.scale.h3,
+                  letterSpacing: t.headingSpacing,
+                  color: c.foreground,
+                }}
+              >
+                {stat.value}
+              </p>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  marginTop: 8,
+                  padding: '2px 8px',
+                  borderRadius: t.radius.full,
+                  background: withAlpha(c.success, 0.12),
+                  color: c.success,
+                  fontSize: t.scale.caption,
+                  fontWeight: 700,
+                }}
+              >
+                {stat.delta}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* Bar-ish row layout */}
+        <div style={{ ...card, padding: 16 }}>
+          <p style={{ margin: '0 0 12px', fontSize: t.scale.small, fontWeight: 600, color: c.foreground }}>
+            This week
+          </p>
+          <div style={{ display: 'flex', alignItems: 'flex-end', gap: 8, height: 96 }}>
+            {[42, 68, 30, 84, 56, 72, 48].map((h, i) => (
+              <span
+                key={i}
+                aria-hidden="true"
+                style={{
+                  flex: 1,
+                  height: `${h}%`,
+                  background: i === 3 ? c.primary : withAlpha(c.primary, 0.25),
+                  borderRadius: `max(3px, ${t.radius.sm})`,
+                }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Table-ish rows */}
+        <div style={{ ...card, overflow: 'hidden' }}>
+          {rows.map((row, i) => (
+            <div
+              key={row.name}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                padding: '11px 14px',
+                borderTop: i === 0 ? undefined : `1px solid ${withAlpha(c.border, 0.7)}`,
+              }}
+            >
+              <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                <span
+                  aria-hidden="true"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    width: 26,
+                    height: 26,
+                    borderRadius: t.radius.full,
+                    background: withAlpha(c.primary, 0.12),
+                    color: c.primary,
+                    fontWeight: 700,
+                    fontSize: 11,
+                    flexShrink: 0,
+                  }}
+                >
+                  {row.name.charAt(0)}
+                </span>
+                <span style={{ display: 'grid', minWidth: 0 }}>
+                  <span style={{ fontSize: t.scale.small, fontWeight: 600, color: c.foreground }}>{row.name}</span>
+                  <span style={{ fontSize: t.scale.caption, color: c.mutedForeground }}>{row.detail}</span>
+                </span>
+              </span>
+              <span
+                style={{
+                  padding: '3px 10px',
+                  borderRadius: t.radius.full,
+                  background: row.status === 'Active' ? withAlpha(c.success, 0.12) : withAlpha(c.warning, 0.12),
+                  color: row.status === 'Active' ? c.success : c.warning,
+                  fontSize: t.scale.caption,
+                  fontWeight: 700,
+                  flexShrink: 0,
+                }}
+              >
+                {row.status}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Three tier cards with a highlighted middle plan. */
+export function PricingSurface({ t }: { t: PageMockTheme }) {
+  const c = t.colors
+  const tiers = [
+    {
+      name: 'Starter',
+      price: '$0',
+      per: '/ month',
+      blurb: 'For side projects and first launches.',
+      features: t.pricingFeatures.slice(0, 3),
+      cta: 'Start free',
+      featured: false,
+    },
+    {
+      name: 'Growth',
+      price: '$29',
+      per: '/ month',
+      blurb: 'For teams shipping every week.',
+      features: t.pricingFeatures.slice(0, 4),
+      cta: t.primaryCta,
+      featured: true,
+    },
+    {
+      name: 'Scale',
+      price: '$79',
+      per: '/ month',
+      blurb: 'For companies that need everything.',
+      features: t.pricingFeatures.slice(1, 5),
+      cta: 'Contact sales',
+      featured: false,
+    },
+  ]
+  return (
+    <div style={{ padding: '44px 24px' }}>
+      <div style={{ maxWidth: 760, margin: '0 auto', textAlign: 'center' }}>
+        <p style={{ margin: 0, fontSize: t.scale.caption, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: c.mutedForeground }}>
+          Pricing
+        </p>
+        <h2
+          style={{
+            margin: '10px 0 6px',
+            fontFamily: t.headingFamily,
+            fontWeight: 800,
+            fontSize: t.scale.h2,
+            letterSpacing: t.headingSpacing,
+            color: c.foreground,
+          }}
+        >
+          Simple, honest pricing
+        </h2>
+        <p style={{ margin: '0 auto 28px', maxWidth: 440, fontSize: t.scale.small, color: c.mutedForeground }}>
+          {t.subhead}
+        </p>
+        <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', textAlign: 'left' }}>
+          {tiers.map((tier) => (
+            <div
+              key={tier.name}
+              style={{
+                position: 'relative',
+                background: c.background,
+                border: tier.featured ? `2px solid ${c.primary}` : `1px solid ${c.border}`,
+                borderRadius: t.radius.lg,
+                boxShadow: tier.featured ? t.shadows.lg : t.shadows.sm,
+                padding: 22,
+              }}
+            >
+              {tier.featured && (
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: -11,
+                    left: 20,
+                    padding: '3px 10px',
+                    borderRadius: t.radius.full,
+                    background: c.primary,
+                    color: c.primaryForeground,
+                    fontSize: t.scale.caption,
+                    fontWeight: 700,
+                  }}
+                >
+                  Most popular
+                </span>
+              )}
+              <p style={{ margin: 0, fontFamily: t.headingFamily, fontWeight: 700, fontSize: t.scale.h4, color: c.foreground }}>
+                {tier.name}
+              </p>
+              <p style={{ margin: '10px 0 0', display: 'flex', alignItems: 'baseline', gap: 4 }}>
+                <span
+                  style={{
+                    fontFamily: t.headingFamily,
+                    fontWeight: 800,
+                    fontSize: t.scale.h2,
+                    letterSpacing: t.headingSpacing,
+                    color: tier.featured ? c.primary : c.foreground,
+                  }}
+                >
+                  {tier.price}
+                </span>
+                <span style={{ fontSize: t.scale.small, color: c.mutedForeground }}>{tier.per}</span>
+              </p>
+              <p style={{ margin: '6px 0 14px', fontSize: t.scale.caption, color: c.mutedForeground }}>{tier.blurb}</p>
+              <ul style={{ listStyle: 'none', margin: '0 0 18px', padding: 0, display: 'grid', gap: 8 }}>
+                {tier.features.map((feature) => (
+                  <li key={feature} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: t.scale.small, color: c.foreground }}>
+                    <Check size={14} style={{ color: c.success, flexShrink: 0 }} />
+                    {feature}
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                style={mockBtnStyle(t, {
+                  width: '100%',
+                  background: tier.featured ? c.primary : 'transparent',
+                  color: tier.featured ? c.primaryForeground : c.foreground,
+                  border: tier.featured ? '1px solid transparent' : `1px solid ${c.border}`,
+                })}
+              >
+                {tier.cta}
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Clean centered sign-up card with token-themed inputs and submit. */
+export function FormSurface({ t }: { t: PageMockTheme }) {
+  const c = t.colors
+  const inputStyle: CSSProperties = {
+    width: '100%',
+    padding: '10px 12px',
+    borderRadius: t.radius.md,
+    border: `1px solid ${c.border}`,
+    background: c.background,
+    color: c.foreground,
+    fontSize: t.scale.small,
+    fontFamily: t.bodyFamily,
+    outline: 'none',
+    boxSizing: 'border-box',
+  }
+  return (
+    <div style={{ padding: '44px 24px 52px' }}>
+      <div
+        style={{
+          maxWidth: 440,
+          margin: '0 auto',
+          background: c.background,
+          border: `1px solid ${c.border}`,
+          borderRadius: t.radius.lg,
+          boxShadow: t.shadows.md,
+          padding: 28,
+        }}
+      >
+        <span
+          aria-hidden="true"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: 40,
+            height: 40,
+            borderRadius: t.radius.md,
+            background: c.primary,
+            color: c.primaryForeground,
+            fontWeight: 800,
+            fontSize: 16,
+            fontFamily: t.headingFamily,
+          }}
+        >
+          {t.initial}
+        </span>
+        <h2
+          style={{
+            margin: '14px 0 4px',
+            fontFamily: t.headingFamily,
+            fontWeight: 800,
+            fontSize: t.scale.h3,
+            letterSpacing: t.headingSpacing,
+            color: c.foreground,
+          }}
+        >
+          Create your account
+        </h2>
+        <p style={{ margin: '0 0 18px', fontSize: t.scale.small, color: c.mutedForeground }}>
+          Join {t.brandName} - it takes less than a minute.
+        </p>
+        <form onSubmit={(e) => e.preventDefault()} style={{ display: 'grid', gap: 14 }}>
+          <label style={{ display: 'grid', gap: 6, fontSize: t.scale.small, fontWeight: 600, color: c.foreground }}>
+            Full name
+            <input type="text" readOnly value="Jane Cooper" style={inputStyle} aria-label="Full name (sample value)" />
+          </label>
+          <label style={{ display: 'grid', gap: 6, fontSize: t.scale.small, fontWeight: 600, color: c.foreground }}>
+            Work email
+            <input type="email" readOnly value="jane@company.com" style={inputStyle} aria-label="Work email (sample value)" />
+          </label>
+          <label style={{ display: 'grid', gap: 6, fontSize: t.scale.small, fontWeight: 600, color: c.foreground }}>
+            Password
+            <input type="password" readOnly value="super-secret" style={inputStyle} aria-label="Password (sample value)" />
+          </label>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: t.scale.caption, color: c.mutedForeground }}>
+            <input type="checkbox" defaultChecked readOnly style={{ accentColor: c.primary, width: 15, height: 15 }} />
+            Email me product updates
+          </label>
+          <button
+            type="button"
+            style={mockBtnStyle(t, { width: '100%', padding: '11px 16px', background: c.primary, color: c.primaryForeground })}
+          >
+            {t.primaryCta}
+          </button>
+          <p style={{ margin: 0, textAlign: 'center', fontSize: t.scale.caption, color: c.mutedForeground }}>
+            Already have an account?{' '}
+            <span style={{ color: c.primary, fontWeight: 600 }}>Sign in</span>
+          </p>
+        </form>
+      </div>
+    </div>
   )
 }

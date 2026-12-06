@@ -118,14 +118,17 @@ class ApiError extends Error {
   }
 }
 
-async function api(config, path, { method = 'GET', form, body, raw = false, timeoutMs = 120000 } = {}) {
+async function api(config, path, { method = 'GET', form, body, raw = false, timeoutMs = 120000, server } = {}) {
   const headers = { 'user-agent': UA };
   if (config.key) headers['x-user-key'] = config.key;
   if (body !== undefined) headers['content-type'] = 'application/json';
+  // `server` overrides the configured host for a single call (used by the
+  // pull command, which targets the origin a share link came from).
+  const base = (server || config.server).replace(/\/+$/, '');
 
   let res;
   try {
-    res = await fetch(`${config.server}${path}`, {
+    res = await fetch(`${base}${path}`, {
       method,
       headers,
       body: form ?? (body !== undefined ? JSON.stringify(body) : undefined),
@@ -696,6 +699,198 @@ async function cmdRefine(opts, positional) {
   say(`\n  the Before/After/Why changelog was saved into DESIGN.md - run ${bold(`mrdesign export ${id}`)} to pull the updated spec.`);
 }
 
+// ---------- pull (public share download) ----------
+
+const SHARE_TOKEN_RE = /^[A-Za-z0-9_-]{10,64}$/;
+
+/**
+ * Accept a full share URL (http(s)://host/share/<token>) or a bare
+ * share token. Returns { origin, token } - origin is null for bare
+ * tokens (the configured server is used instead) and errors out via
+ * usageExit for anything unparseable.
+ */
+function parseShareTarget(arg) {
+  const rawValue = String(arg || '').trim();
+  if (!rawValue) usageExit('pull needs a share link or token: mrdesign pull https://server/share/<token> (or the bare token)');
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(rawValue)) {
+    let url;
+    try {
+      url = new URL(rawValue);
+    } catch {
+      usageExit(`could not parse the share URL "${rawValue}" - expected http(s)://host/share/<token>`);
+    }
+    const match = /\/share\/([A-Za-z0-9_-]+)\/?$/.exec(url.pathname);
+    if (!match || !SHARE_TOKEN_RE.test(match[1])) {
+      usageExit(`that URL does not point at a share link - expected http(s)://host/share/<token>`);
+    }
+    return { origin: url.origin, token: match[1] };
+  }
+  if (!SHARE_TOKEN_RE.test(rawValue)) {
+    usageExit(`"${rawValue}" is neither a share URL nor a share token`);
+  }
+  return { origin: null, token: rawValue };
+}
+
+/** Parse an error envelope out of a failed raw (download) response. */
+async function downloadError(res, fallback) {
+  try {
+    const payload = await res.json();
+    return payload?.error || fallback;
+  } catch {
+    return `${fallback} (HTTP ${res.status})`;
+  }
+}
+
+/**
+ * Minimal dependency-free ZIP reader for STORED (method 0) entries,
+ * walking the central directory. Returns null when anything is off -
+ * deflated archives (method 8, what the server usually sends) make the
+ * caller fall back to the md/json endpoints instead of mis-extracting.
+ */
+function extractStoredZip(buf) {
+  const EOCD_SIG = 0x06054b50;
+  const CEN_SIG = 0x02014b50;
+  const LFH_SIG = 0x04034b50;
+
+  // Locate the End Of Central Directory record (scan back over a possible comment).
+  let eocd = -1;
+  const minPos = Math.max(0, buf.length - 22 - 65535);
+  for (let i = buf.length - 22; i >= minPos; i--) {
+    if (buf.readUInt32LE(i) === EOCD_SIG) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) return null;
+
+  const entryCount = buf.readUInt16LE(eocd + 10);
+  if (entryCount <= 0) return null;
+  let ptr = buf.readUInt32LE(eocd + 16); // central directory offset
+
+  const files = [];
+  for (let n = 0; n < entryCount; n++) {
+    if (ptr + 46 > buf.length || buf.readUInt32LE(ptr) !== CEN_SIG) return null;
+    const method = buf.readUInt16LE(ptr + 10);
+    const compSize = buf.readUInt32LE(ptr + 20);
+    const nameLen = buf.readUInt16LE(ptr + 28);
+    const extraLen = buf.readUInt16LE(ptr + 30);
+    const commentLen = buf.readUInt16LE(ptr + 32);
+    const localOffset = buf.readUInt32LE(ptr + 42);
+    const name = buf.toString('utf8', ptr + 46, ptr + 46 + nameLen);
+
+    // Only STORED entries can be read without an inflate implementation.
+    if (method !== 0) return null;
+
+    // Jump over the local file header to the payload.
+    if (localOffset + 30 > buf.length || buf.readUInt32LE(localOffset) !== LFH_SIG) return null;
+    const lNameLen = buf.readUInt16LE(localOffset + 26);
+    const lExtraLen = buf.readUInt16LE(localOffset + 28);
+    const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+    if (dataStart + compSize > buf.length) return null;
+
+    files.push({ name, data: buf.subarray(dataStart, dataStart + compSize) });
+    ptr += 46 + nameLen + extraLen + commentLen;
+  }
+  return files;
+}
+
+/** Strip anything that could escape the output directory. */
+function safeZipEntryName(name) {
+  return name
+    .replace(/\\/g, '/')
+    .split('/')
+    .filter((part) => part && part !== '.' && part !== '..')
+    .join('/');
+}
+
+async function cmdPull(opts, positional) {
+  const config = resolveConfig(opts);
+  const { origin, token } = parseShareTarget(positional[0]);
+  const base = origin || config.server;
+  const outDir = opts.out ? resolve(opts.out) : resolve(`mrdesign-${token}`);
+
+  step(`pulling the shared design from ${bold(base)}`);
+  info(`token ${token}`);
+
+  // ----- --md: DESIGN.md only, no zip involved -----
+  if (opts.md) {
+    let res;
+    try {
+      res = await api(config, `/api/share/${token}/export?format=md`, { raw: true, server: base });
+    } catch (err) {
+      handleApiError(err, 'downloading DESIGN.md');
+    }
+    if (!res.ok) die(await downloadError(res, 'the share download failed'));
+    mkdirSync(outDir, { recursive: true });
+    const target = join(outDir, 'DESIGN.md');
+    writeFileSync(target, Buffer.from(await res.arrayBuffer()));
+    step(`${green('done')} - wrote ${bold(target)}`);
+    info('DESIGN.md');
+    return;
+  }
+
+  // ----- full package: try the zip first -----
+  let res;
+  try {
+    res = await api(config, `/api/share/${token}/export?format=zip`, { raw: true, server: base, timeoutMs: 300000 });
+  } catch (err) {
+    handleApiError(err, 'downloading the package');
+  }
+  if (!res.ok) die(await downloadError(res, 'the share download failed'));
+
+  const zip = Buffer.from(await res.arrayBuffer());
+  const files = extractStoredZip(zip);
+
+  if (files && files.length) {
+    // STORED entries: extract straight from the archive, no dependencies.
+    const written = [];
+    for (const file of files) {
+      const name = safeZipEntryName(file.name);
+      if (!name) continue; // directory placeholder
+      const target = join(outDir, name);
+      mkdirSync(dirname(target), { recursive: true });
+      writeFileSync(target, file.data);
+      written.push(name);
+    }
+    if (!written.length) die('the archive held no extractable files');
+    step(`${green('done')} - wrote ${written.length} file${written.length === 1 ? '' : 's'} to ${bold(outDir)}`);
+    for (const f of written) info(f);
+    return;
+  }
+
+  // ----- fallback: deflated entries -> md + json endpoints -----
+  warn('the package arrived compressed - pulling DESIGN.md and tokens.json individually');
+  let mdRes;
+  try {
+    mdRes = await api(config, `/api/share/${token}/export?format=md`, { raw: true, server: base });
+  } catch (err) {
+    handleApiError(err, 'downloading DESIGN.md');
+  }
+  if (!mdRes.ok) die(await downloadError(mdRes, 'the share download failed'));
+
+  let payload;
+  try {
+    payload = await api(config, `/api/share/${token}/export?format=json`, { server: base, timeoutMs: 300000 });
+  } catch (err) {
+    handleApiError(err, 'fetching the tokens');
+  }
+
+  mkdirSync(outDir, { recursive: true });
+  const written = ['DESIGN.md'];
+  writeFileSync(join(outDir, 'DESIGN.md'), Buffer.from(await mdRes.arrayBuffer()));
+  if (payload?.tokens !== undefined) {
+    writeFileSync(join(outDir, 'tokens.json'), `${JSON.stringify(payload.tokens, null, 2)}\n`);
+    written.push('tokens.json');
+  }
+  if (payload?.metadata) {
+    writeFileSync(join(outDir, 'metadata.json'), `${JSON.stringify(payload.metadata, null, 2)}\n`);
+    written.push('metadata.json');
+  }
+  step(`${green('done')} - wrote ${written.length} file${written.length === 1 ? '' : 's'} to ${bold(outDir)}`);
+  for (const f of written) info(f);
+  info('the full archive (tailwind.config.ts, shadcn-theme.css, tokens.css, figma-tokens.json, a11y-report.md) is on the share page in your browser');
+}
+
 // ---------- generate (the full pipeline) ----------
 
 /** Light analysis summary for metadata.json without duplicating polling logic. */
@@ -913,6 +1108,7 @@ const HELP_TEXT = `  ${bold('mrdesign')} ${dim(VERSION)} - run the MrDesign.md p
     mrdesign generate --logo <file|url> --about "<what the app does>"   full pipeline, one command
     mrdesign generate --resume <projectId> ...                          continue an interrupted run
     mrdesign status <projectId>                                         where a project stands
+    mrdesign pull <share-url|token> [--md] [--out <dir>]                download a shared design (read-only)
     mrdesign refine <projectId> <unslop|pro_ui>                         one-click design review passes
     mrdesign export <projectId> [--zip] [--out <dir>]                   write the design package to disk
     mrdesign projects                                                   list projects on the server
@@ -937,10 +1133,16 @@ const HELP_TEXT = `  ${bold('mrdesign')} ${dim(VERSION)} - run the MrDesign.md p
     --timeout <seconds>  per-stage poll timeout (default 300)
     --help, --version
 
+  ${bold('pull options')}
+    --md                 fetch only DESIGN.md (skips the package download)
+    --out <dir>          output directory (default mrdesign-<token>)
+
   ${bold('examples')}
     mrdesign generate --logo ./logo.svg --about "LedgerMate - invoicing and expense tracking for solo freelancers"
     mrdesign generate --logo logo.png --brief agent-reply.txt --refine unslop --json
     mrdesign export cmx1eghrh0000q2rojsohi1ta
+    mrdesign pull https://ltd-xo.vercel.app/share/Ab3xY_9kQm2pLd0R
+    mrdesign pull Ab3xY_9kQm2pLd0R --md --out ./brand
 
   ${dim('docs: https://github.com/mrshah-xo/mrdesign.md#cli')}`;
 
@@ -964,6 +1166,7 @@ function parseGlobal(argv) {
       skip: { type: 'string' },
       json: { type: 'boolean' },
       zip: { type: 'boolean' },
+      md: { type: 'boolean' },
       file: { type: 'string' },
     },
     strict: false,
@@ -988,6 +1191,7 @@ async function main() {
     case 'projects': return await cmdProjects(opts);
     case 'status': return await cmdStatus(opts, rest);
     case 'export': return await cmdExport(opts, rest);
+    case 'pull': return await cmdPull(opts, rest);
     case 'refine': return await cmdRefine(opts, rest);
     case undefined: say(HELP_TEXT); return;
     default: usageExit(`unknown command "${command}"`);

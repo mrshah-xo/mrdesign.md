@@ -33,12 +33,16 @@ import type {
   ThemeVariant,
 } from '@/lib/types';
 import type { PaletteStep } from '@/lib/types';
+import type { A11yPair, ColorRole, ColorToken, RefineChange } from '@/lib/types';
 import { normalizeTokens } from '@/lib/server/ai';
 import { parseBackgroundSuggestion } from '@/lib/server/background-suggestion';
 import { getCursorPack } from '@/lib/cursor-packs';
 import {
   contrastRatio,
+  darkenHex,
+  hexToRgb,
   lightenHex,
+  rgbToHsl,
 } from '@/lib/server/logo-image';
 
 // Prisma row aliases.
@@ -216,6 +220,30 @@ export function parseResearchRow(row: ResearchRow | null): ResearchData | null {
   };
 }
 
+/**
+ * Design payload for public read-only surfaces (the share page + share API):
+ * tokens + markdown + match score + the last refine changelog. Deliberately
+ * excludes logoFeedback - the share package stays lightweight and safe.
+ */
+export function parseShareDesign(
+  row: DesignRow | null,
+): {
+  tokens: DesignTokens;
+  markdown: string;
+  matchScore: number;
+  changes: RefineChange[] | null;
+} | null {
+  if (!row) return null;
+  const tokens = normalizeTokens(safeJsonParse<unknown>(row.tokens, {}));
+  const changes = safeJsonParse<unknown>(row.changes, null);
+  return {
+    tokens,
+    markdown: row.markdown ?? '',
+    matchScore: row.matchScore,
+    changes: Array.isArray(changes) ? (changes as RefineChange[]) : null,
+  };
+}
+
 export function parseDesignRow(row: DesignRow | null): DesignData | null {
   if (!row) return null;
   // Re-normalize so the stored spec is always a complete DesignTokens object.
@@ -239,13 +267,19 @@ export function parseThemeRow(row: ThemeRow): ThemeVariant {
   };
 }
 
-export function toProjectSummary(project: ProjectRow): ProjectSummary {
+export function toProjectSummary(
+  project: ProjectRow,
+  // List responses pass a 96px thumbnail here so N full-size base64
+  // logos never leave the server; detail responses omit the option and
+  // ship the real logo.
+  opts?: { thumbnailUrl?: string },
+): ProjectSummary {
   return {
     id: project.id,
     name: project.name,
     description: project.description ?? '',
     status: project.status,
-    logoDataUrl: project.logoData,
+    logoDataUrl: opts?.thumbnailUrl ?? project.logoData,
     createdAt: project.createdAt.toISOString(),
     updatedAt: project.updatedAt.toISOString(),
   };
@@ -548,7 +582,9 @@ export async function buildExportZip(
 ): Promise<Buffer> {
   const tokens = parseDesignRow(design)?.tokens ?? normalizeTokens(null);
   const zip = new JSZip();
-  zip.file('DESIGN.md', design.markdown ?? '');
+  // DESIGN.md carries the WCAG contrast appendix (skipped when the
+  // markdown already contains it, e.g. the fallback template).
+  zip.file('DESIGN.md', appendA11ySection(design.markdown ?? '', tokens));
   zip.file('tokens.json', JSON.stringify(tokens, null, 2));
   zip.file(
     'metadata.json',
@@ -557,7 +593,428 @@ export async function buildExportZip(
   const ext = LOGO_EXT_BY_MIME[project.logoMime] ?? 'png';
   zip.file(`logo.${ext}`, Buffer.from(logoBase64(project.logoData), 'base64'));
   zip.file('brand-sheet.svg', buildBrandSheetSvg(tokens));
+  // Framework + design-tool artifacts (additive since the share/a11y pass).
+  zip.file('tailwind.config.ts', tailwindConfig(tokens));
+  zip.file('shadcn-theme.css', shadcnThemeCss(tokens));
+  zip.file('tokens.css', tokensCss(tokens));
+  zip.file('figma-tokens.json', figmaTokensJson(tokens));
+  zip.file('a11y-report.md', buildA11yReport(tokens).markdown);
   return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
+
+// ---------- shareable config artifacts + WCAG contrast report ----------
+//
+// Pure functions over normalized DesignTokens. They power the extra export
+// artifacts (tailwind.config.ts, shadcn-theme.css, tokens.css,
+// figma-tokens.json, a11y-report.md) and the public share payload. No
+// dependencies beyond the color primitives in logo-image.ts.
+
+/** shadcn/ui convention: bare HSL triplets without the hsl() wrapper. */
+export function hexToHslParts(hex: string): string {
+  const { r, g, b } = hexToRgb(hex);
+  const { h, s, l } = rgbToHsl(r, g, b);
+  return `${Math.round(h)} ${Math.round(s)}% ${Math.round(l)}%`;
+}
+
+/** Every surface the derived dark theme needs (superset of ColorRole). */
+interface ThemeSurfaces {
+  background: string;
+  foreground: string;
+  card: string;
+  popover: string;
+  primary: string;
+  primaryForeground: string;
+  secondary: string;
+  muted: string;
+  mutedForeground: string;
+  accent: string;
+  border: string;
+  input: string;
+  ring: string;
+  success: string;
+  warning: string;
+  danger: string;
+}
+
+/** Light-theme surfaces straight from the token roles (card == background). */
+function lightSurfaces(tokens: DesignTokens): ThemeSurfaces {
+  const c = tokens.colors;
+  return {
+    background: c.background.hex,
+    foreground: c.foreground.hex,
+    card: c.background.hex,
+    popover: c.background.hex,
+    primary: c.primary.hex,
+    primaryForeground: c.primaryForeground.hex,
+    secondary: c.secondary.hex,
+    muted: c.muted.hex,
+    mutedForeground: c.mutedForeground.hex,
+    accent: c.accent.hex,
+    border: c.border.hex,
+    input: c.border.hex,
+    ring: c.primary.hex,
+    success: c.success.hex,
+    warning: c.warning.hex,
+    danger: c.danger.hex,
+  };
+}
+
+/**
+ * Deterministic dark theme derived from the light tokens: the ink hue flips
+ * to the canvas while the primary stays recognizable. The token schema only
+ * carries a light theme, so this derivation is the single source for every
+ * dark artifact (CSS variables, Figma tokens, contrast measurements).
+ */
+function deriveDarkColors(colors: DesignTokens['colors']): ThemeSurfaces {
+  const background = darkenHex(colors.foreground.hex, 0.82);
+  const card = lightenHex(background, 0.06);
+  return {
+    background,
+    foreground: lightenHex(colors.background.hex, 0.9),
+    card,
+    popover: lightenHex(background, 0.04),
+    primary: colors.primary.hex,
+    primaryForeground: colors.primaryForeground.hex,
+    secondary: darkenHex(colors.secondary.hex, 0.82),
+    muted: darkenHex(colors.muted.hex, 0.82),
+    mutedForeground: lightenHex(colors.mutedForeground.hex, 0.3),
+    accent: darkenHex(colors.accent.hex, 0.78),
+    border: lightenHex(background, 0.14),
+    input: lightenHex(background, 0.14),
+    ring: lightenHex(colors.primary.hex, 0.2),
+    success: lightenHex(colors.success.hex, 0.15),
+    warning: lightenHex(colors.warning.hex, 0.15),
+    danger: lightenHex(colors.danger.hex, 0.15),
+  };
+}
+
+function fontArrayLiteral(family: string): string {
+  return `[${fontStack(family)
+    .split(', ')
+    .map((part) => JSON.stringify(part))
+    .join(', ')}]`;
+}
+
+/** Drop-in `tailwind.config.ts` (theme.extend only) from the light tokens. */
+export function tailwindConfig(tokens: DesignTokens): string {
+  const q = (v: string) => JSON.stringify(v);
+  const c = tokens.colors;
+  const { typography, radius, shadows } = tokens;
+  return `// tailwind.config.ts - generated by MrDesign.md from the "${tokens.brand.name || 'Untitled Brand'}" design tokens.
+// theme.extend only, so it merges cleanly into an existing config.
+const config = {
+  content: ['./src/**/*.{ts,tsx,mdx}'],
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        background: ${q(c.background.hex)},
+        foreground: ${q(c.foreground.hex)},
+        card: { DEFAULT: ${q(c.background.hex)}, foreground: ${q(c.foreground.hex)} },
+        popover: { DEFAULT: ${q(c.background.hex)}, foreground: ${q(c.foreground.hex)} },
+        primary: { DEFAULT: ${q(c.primary.hex)}, foreground: ${q(c.primaryForeground.hex)} },
+        secondary: { DEFAULT: ${q(c.secondary.hex)} },
+        muted: { DEFAULT: ${q(c.muted.hex)}, foreground: ${q(c.mutedForeground.hex)} },
+        accent: { DEFAULT: ${q(c.accent.hex)} },
+        border: ${q(c.border.hex)},
+        input: ${q(c.border.hex)},
+        ring: ${q(c.primary.hex)},
+        success: ${q(c.success.hex)},
+        warning: ${q(c.warning.hex)},
+        danger: ${q(c.danger.hex)},
+      },
+      fontFamily: {
+        heading: ${fontArrayLiteral(typography.heading.family)},
+        body: ${fontArrayLiteral(typography.body.family)},
+      },
+      borderRadius: {
+        sm: ${q(radius.sm)},
+        md: ${q(radius.md)},
+        lg: ${q(radius.lg)},
+        full: ${q(radius.full)},
+      },
+      boxShadow: {
+        sm: ${q(shadows.sm)},
+        md: ${q(shadows.md)},
+        lg: ${q(shadows.lg)},
+      },
+    },
+  },
+};
+
+export default config;
+`;
+}
+
+/** shadcn/ui CSS variables (`:root` + `.dark`), HSL triplets per convention. */
+export function shadcnThemeCss(tokens: DesignTokens): string {
+  const light = lightSurfaces(tokens);
+  const dark = deriveDarkColors(tokens.colors);
+  const h = (hex: string) => hexToHslParts(hex);
+  const block = (selector: string, s: ThemeSurfaces) =>
+    `${selector} {
+  --background: ${h(s.background)};
+  --foreground: ${h(s.foreground)};
+  --card: ${h(s.card)};
+  --popover: ${h(s.popover)};
+  --primary: ${h(s.primary)};
+  --primary-foreground: ${h(s.primaryForeground)};
+  --secondary: ${h(s.secondary)};
+  --muted: ${h(s.muted)};
+  --accent: ${h(s.accent)};
+  --border: ${h(s.border)};
+  --input: ${h(s.input)};
+  --ring: ${h(s.ring)};
+  --radius: ${tokens.radius.md};
+}`;
+  return `/* shadcn-theme.css - generated by MrDesign.md from the "${
+    tokens.brand.name || 'Untitled Brand'
+  }" design tokens.
+   Paste into globals.css and map these variables in your Tailwind config. */
+
+${block(':root', light)}
+
+${block('.dark', dark)}
+`;
+}
+
+/** Plain CSS custom properties (hex values) for light and dark. */
+export function tokensCss(tokens: DesignTokens): string {
+  const c = tokens.colors;
+  const dark = deriveDarkColors(c);
+  const { typography, radius, shadows } = tokens;
+  const colorBlock = (s: ThemeSurfaces) =>
+    [
+      '  /* Color roles */',
+      `  --color-primary: ${s.primary};`,
+      `  --color-primary-foreground: ${s.primaryForeground};`,
+      `  --color-secondary: ${s.secondary};`,
+      `  --color-accent: ${s.accent};`,
+      `  --color-background: ${s.background};`,
+      `  --color-foreground: ${s.foreground};`,
+      `  --color-card: ${s.card};`,
+      `  --color-muted: ${s.muted};`,
+      `  --color-muted-foreground: ${s.mutedForeground};`,
+      `  --color-border: ${s.border};`,
+      `  --color-input: ${s.input};`,
+      `  --color-ring: ${s.ring};`,
+      `  --color-success: ${s.success};`,
+      `  --color-warning: ${s.warning};`,
+      `  --color-danger: ${s.danger};`,
+    ].join('\n');
+  return `/* ============================================================
+   tokens.css - design tokens as CSS custom properties
+   Generated by MrDesign.md - brand: ${tokens.brand.name || 'Untitled Brand'}
+   Light theme is the default; the dark theme is derived from it.
+   ============================================================ */
+
+:root {
+${colorBlock(lightSurfaces(tokens))}
+
+  /* Typography */
+  --font-heading: ${fontStack(typography.heading.family)};
+  --font-body: ${fontStack(typography.body.family)};
+  --leading-body: ${typography.body.lineHeight};
+  --tracking-heading: ${typography.heading.letterSpacing};
+
+  /* Type scale */
+  --text-h1: ${typography.scale.h1};
+  --text-h2: ${typography.scale.h2};
+  --text-h3: ${typography.scale.h3};
+  --text-h4: ${typography.scale.h4};
+  --text-body: ${typography.scale.body};
+  --text-small: ${typography.scale.small};
+  --text-caption: ${typography.scale.caption};
+
+  /* Radius */
+  --radius-sm: ${radius.sm};
+  --radius-md: ${radius.md};
+  --radius-lg: ${radius.lg};
+  --radius-full: ${radius.full};
+
+  /* Shadows */
+  --shadow-sm: ${shadows.sm};
+  --shadow-md: ${shadows.md};
+  --shadow-lg: ${shadows.lg};
+}
+
+/* ---------- Dark theme (derived from the light tokens) ---------- */
+
+.dark {
+${colorBlock(dark)}
+}
+`;
+}
+
+/** Tokens Studio (Figma) JSON export with light and dark theme sets. */
+export function figmaTokensJson(tokens: DesignTokens): string {
+  const typography = tokens.typography;
+  const buildTheme = (s: ThemeSurfaces) => ({
+    colors: {
+      'bg.default': { value: s.background, type: 'color' },
+      'fg.default': { value: s.foreground, type: 'color' },
+      'surface.card': { value: s.card, type: 'color' },
+      'surface.muted': { value: s.muted, type: 'color' },
+      'fg.muted': { value: s.mutedForeground, type: 'color' },
+      'action.primary': { value: s.primary, type: 'color' },
+      'action.primaryForeground': { value: s.primaryForeground, type: 'color' },
+      'action.secondary': { value: s.secondary, type: 'color' },
+      'action.accent': { value: s.accent, type: 'color' },
+      'stroke.border': { value: s.border, type: 'color' },
+      'state.success': { value: s.success, type: 'color' },
+      'state.warning': { value: s.warning, type: 'color' },
+      'state.danger': { value: s.danger, type: 'color' },
+    },
+    typography: {
+      heading: {
+        value: {
+          fontFamily: typography.heading.family,
+          fontWeight: typography.heading.weights[0] ?? 600,
+          letterSpacing: typography.heading.letterSpacing,
+        },
+        type: 'typography',
+      },
+      body: {
+        value: {
+          fontFamily: typography.body.family,
+          fontWeight: typography.body.weights[0] ?? 400,
+          lineHeight: typography.body.lineHeight,
+        },
+        type: 'typography',
+      },
+      'size.h1': { value: typography.scale.h1, type: 'fontSizes' },
+      'size.h2': { value: typography.scale.h2, type: 'fontSizes' },
+      'size.h3': { value: typography.scale.h3, type: 'fontSizes' },
+      'size.h4': { value: typography.scale.h4, type: 'fontSizes' },
+      'size.body': { value: typography.scale.body, type: 'fontSizes' },
+      'size.small': { value: typography.scale.small, type: 'fontSizes' },
+      'size.caption': { value: typography.scale.caption, type: 'fontSizes' },
+    },
+    radius: {
+      sm: { value: tokens.radius.sm, type: 'borderRadius' },
+      md: { value: tokens.radius.md, type: 'borderRadius' },
+      lg: { value: tokens.radius.lg, type: 'borderRadius' },
+      full: { value: tokens.radius.full, type: 'borderRadius' },
+    },
+    shadow: {
+      sm: { value: tokens.shadows.sm, type: 'boxShadow' },
+      md: { value: tokens.shadows.md, type: 'boxShadow' },
+      lg: { value: tokens.shadows.lg, type: 'boxShadow' },
+    },
+  });
+
+  return JSON.stringify(
+    { light: buildTheme(lightSurfaces(tokens)), dark: buildTheme(deriveDarkColors(tokens.colors)) },
+    null,
+    2,
+  );
+}
+
+/** Marker used to detect whether DESIGN.md already carries the appendix. */
+export const A11Y_SECTION_HEADER = '### Accessibility (WCAG 2.1 contrast)';
+
+function a11yPairFrom(name: string, fg: string, bg: string, theme: 'light' | 'dark'): A11yPair {
+  const ratio = Math.round(contrastRatio(fg, bg) * 100) / 100;
+  return {
+    name,
+    fg,
+    bg,
+    ratio,
+    aa: ratio >= 4.5,
+    aaa: ratio >= 7,
+    largeTextAa: ratio >= 3,
+    theme,
+  };
+}
+
+/**
+ * WCAG 2.1 contrast report over the token color pairs, in BOTH themes.
+ * The dark theme is the deterministic derivation from deriveDarkColors, so
+ * every measurement is reproducible from tokens.json alone.
+ */
+export function buildA11yReport(tokens: DesignTokens): { pairs: A11yPair[]; markdown: string } {
+  const c = tokens.colors;
+  const light = lightSurfaces(tokens);
+  const dark = deriveDarkColors(c);
+  // secondaryForeground is not part of the declared ColorRole set - measure
+  // it only when a token normalization left one behind.
+  const maybeSecondaryFg = (c as unknown as Record<string, ColorToken | undefined>)
+    .secondaryForeground;
+  const secondaryFgHex =
+    maybeSecondaryFg && typeof maybeSecondaryFg.hex === 'string' ? maybeSecondaryFg.hex : null;
+
+  const pairs: A11yPair[] = [
+    a11yPairFrom('foreground on background (body text)', light.foreground, light.background, 'light'),
+    a11yPairFrom('foreground on card (surface text)', light.foreground, light.card, 'light'),
+    a11yPairFrom('primaryForeground on primary (button label)', light.primaryForeground, light.primary, 'light'),
+    a11yPairFrom('mutedForeground on background (secondary text)', light.mutedForeground, light.background, 'light'),
+    a11yPairFrom('accent on background (accent surface)', light.accent, light.background, 'light'),
+    a11yPairFrom('primary on background (CTA on page)', light.primary, light.background, 'light'),
+    a11yPairFrom('foreground on background (body text)', dark.foreground, dark.background, 'dark'),
+    a11yPairFrom('foreground on card (surface text)', dark.foreground, dark.card, 'dark'),
+    a11yPairFrom('primaryForeground on primary (button label)', dark.primaryForeground, dark.primary, 'dark'),
+    a11yPairFrom('foreground on secondary (secondary button label)', dark.foreground, dark.secondary, 'dark'),
+    a11yPairFrom('mutedForeground on background (secondary text)', dark.mutedForeground, dark.background, 'dark'),
+    a11yPairFrom('accent on background (accent surface)', dark.accent, dark.background, 'dark'),
+    a11yPairFrom('primary on background (CTA on page)', dark.primary, dark.background, 'dark'),
+  ];
+  if (secondaryFgHex) {
+    pairs.splice(
+      4,
+      0,
+      a11yPairFrom('secondaryForeground on secondary (secondary button label)', secondaryFgHex, light.secondary, 'light'),
+    );
+  }
+
+  const mark = (pass: boolean) => (pass ? 'Pass' : 'Fail');
+  const row = (p: A11yPair) =>
+    `| ${p.name} | \`${p.fg}\` | \`${p.bg}\` | ${p.ratio.toFixed(2)} | ${mark(p.aa)} | ${mark(p.aaa)} | ${mark(p.largeTextAa)} |`;
+  const themeTable = (theme: 'light' | 'dark', title: string) => {
+    const rows = pairs.filter((p) => p.theme === theme);
+    return [
+      `#### ${title}`,
+      '',
+      '| Pair | Foreground | Background | Ratio | AA >= 4.5 | AAA >= 7 | AA large >= 3 |',
+      '| --- | --- | --- | --- | --- | --- | --- |',
+      ...rows.map(row),
+    ].join('\n');
+  };
+
+  const aaCount = pairs.filter((p) => p.aa).length;
+  const aaaCount = pairs.filter((p) => p.aaa).length;
+  const fails = pairs.length - aaCount;
+  let summary = `${aaCount} of ${pairs.length} measured color pairs pass WCAG AA for body text (>= 4.5:1); ${aaaCount} also reach AAA (>= 7:1).`;
+  if (fails > 0) {
+    summary += ` ${fails} pair${fails === 1 ? ' falls' : 's fall'} below AA - avoid body copy in ${
+      fails === 1 ? 'that combination' : 'those combinations'
+    } or adjust the colors until they pass.`;
+  }
+
+  const markdown = [
+    A11Y_SECTION_HEADER,
+    '',
+    summary,
+    '',
+    themeTable('light', 'Light theme'),
+    '',
+    themeTable('dark', 'Dark theme'),
+    '',
+  ].join('\n');
+
+  return { pairs, markdown };
+}
+
+/**
+ * Append the measured WCAG contrast appendix to DESIGN.md content.
+ * Idempotent: a no-op when the section header is already present, and a
+ * no-op when tokens are missing (early states must never crash exports).
+ */
+export function appendA11ySection(markdown: string, tokens: DesignTokens | null): string {
+  const md = markdown ?? '';
+  if (!tokens?.colors) return md;
+  if (md.includes(A11Y_SECTION_HEADER)) return md;
+  const sep = md.trim().length ? '\n\n' : '';
+  return `${md.replace(/\s+$/, '')}${sep}${buildA11yReport(tokens).markdown}\n`;
 }
 
 // ---------- deterministic fallback DESIGN.md ----------
@@ -615,7 +1072,7 @@ export function buildFallbackMarkdown(
     : [
       '- System cursors everywhere: `cursor: pointer` on links and buttons, `cursor: text` inside fields, `cursor: not-allowed` on disabled controls.',
       '- Do not hide or replace the system cursor unless a dedicated custom-cursor pack (Windows / macOS / dot / crosshair) is enabled for the whole surface.',
-    ];
+    ].join('\n');
 
   // Layout redesign flag - describes the whole-page arrangement in DESIGN.md.
   const layoutRedesign = tokens.style?.layoutRedesign;
@@ -660,7 +1117,9 @@ export function buildFallbackMarkdown(
     use: string,
   ) => `| ${token} | ${typography.scale[token]} | ${weight} | ${lh} | ${typography.heading.letterSpacing} | ${use} |`;
 
-  return `# DESIGN.md - ${project.name}
+  // The template is assigned first so the measured WCAG contrast appendix
+  // can be appended below (the fallback path ships it too).
+  const template = `# DESIGN.md - ${project.name}
 
 > Agent-ready design system specification generated by MrDesign.md. Paste this file into Cursor, v0, Lovable, Claude Code, or any AI builder to produce consistent, on-brand UI.
 
@@ -837,7 +1296,7 @@ ${layoutLines}
 
 ### Cursor
 
-${cursorLines.join('\n')}
+${cursorLines}
 
 ### Inputs & Forms
 
@@ -904,4 +1363,8 @@ ${analysis && matchScore < 70 ? '- Note: check the logo fit report for suggested
 - Focus ring: 2px ${colors.primary.hex} outline with 2px offset, visible on all interactive elements.
 - Touch targets ≥ 44×44px; never rely on color alone to convey state.
 `;
+
+  // The fallback path also ships the measured WCAG contrast appendix
+  // (appendA11ySection is a no-op when the header is already present).
+  return appendA11ySection(template, tokens);
 }

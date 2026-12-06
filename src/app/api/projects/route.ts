@@ -1,29 +1,58 @@
 // ============================================================
 // POST /api/projects - create project from multipart logo upload
-// GET  /api/projects - list projects (createdAt desc)
+// GET  /api/projects - list ONLY the caller's projects (createdAt desc)
 // ============================================================
+//
+// Security model (code review fixes):
+//  - Every visitor carries an anonymous owner token in an httpOnly
+//    cookie; the listing filters by it. Strangers never see each
+//    other's projects, names, descriptions or logos.
+//  - The list ships 96px thumbnails instead of full 5MB base64 logos.
+//  - Uploads are validated server-side (magic bytes) and SVGs are
+//    sanitized + rasterized (src/lib/server/upload-validate.ts).
+//  - Creation is rate limited per caller.
 
 import { NextRequest, NextResponse } from 'next/server';
+import type { ProjectSummary } from '@/lib/types';
 import { db } from '@/lib/db';
 import { toProjectSummary } from '@/lib/server/export';
+import { getOrCreateOwnerToken } from '@/lib/server/owner';
+import { rateLimit } from '@/lib/server/rate-limit';
+import { LogoValidationError, thumbnailFromStored, validateLogoUpload } from '@/lib/server/upload-validate';
+import { withSchemaRetry } from '@/lib/server/ensure-schema';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
-const MAX_LOGO_BYTES = 5 * 1024 * 1024; // 5MB
+/** Project creations allowed per caller per hour. */
+const CREATE_LIMIT = 12;
+/** Thumbnails cached in-process keyed by updatedAt so list refreshes stay cheap. */
+const THUMB_CACHE = new Map<string, string>();
 
-const ALLOWED_MIMES: Record<string, string> = {
-  'image/png': 'png',
-  'image/jpeg': 'jpeg',
-  'image/webp': 'webp',
-  'image/gif': 'gif',
-  'image/svg+xml': 'svg',
-};
-
-export async function GET() {
+export async function GET(req: NextRequest) {
   try {
-    const projects = await db.project.findMany({ orderBy: { createdAt: 'desc' } });
-    return NextResponse.json({ ok: true, data: { projects: projects.map(toProjectSummary) } });
+    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const projects = await withSchemaRetry(() =>
+      db.project.findMany({ where: { ownerToken: token }, orderBy: { createdAt: 'desc' } }),
+    );
+
+    const summaries: ProjectSummary[] = [];
+    for (const project of projects) {
+      let thumb = THUMB_CACHE.get(`${project.id}:${project.updatedAt.toISOString()}`);
+      if (!thumb) {
+        thumb = (await thumbnailFromStored(project.logoData)) ?? project.logoData;
+        THUMB_CACHE.set(`${project.id}:${project.updatedAt.toISOString()}`, thumb);
+        if (THUMB_CACHE.size > 200) {
+          const oldest = THUMB_CACHE.keys().next().value;
+          if (oldest) THUMB_CACHE.delete(oldest);
+        }
+      }
+      summaries.push(toProjectSummary(project, { thumbnailUrl: thumb }));
+    }
+
+    const response = NextResponse.json({ ok: true, data: { projects: summaries } });
+    if (issuedCookie) response.headers.set('set-cookie', issuedCookie);
+    return response;
   } catch (err) {
     console.error('GET /api/projects failed:', err);
     return NextResponse.json({ ok: false, error: 'Failed to list projects' }, { status: 500 });
@@ -32,6 +61,11 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
+    const limited = rateLimit(req, 'projects.create', CREATE_LIMIT);
+    if (limited) {
+      return NextResponse.json({ ok: false, error: limited }, { status: 429 });
+    }
+
     const form = await req.formData().catch(() => null);
     if (!form) {
       return NextResponse.json(
@@ -66,45 +100,35 @@ export async function POST(req: NextRequest) {
         { status: 400 },
       );
     }
-    // Some browsers send image/jpg - normalize to the canonical mime.
-    const mime = file.type === 'image/jpg' ? 'image/jpeg' : file.type;
-    if (!ALLOWED_MIMES[mime]) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error: `Unsupported logo format "${file.type || 'unknown'}". Allowed: ${Object.keys(ALLOWED_MIMES).join(', ')}`,
-        },
-        { status: 400 },
-      );
-    }
-    if (file.size > MAX_LOGO_BYTES) {
-      return NextResponse.json(
-        { ok: false, error: 'Logo file exceeds the 5MB limit' },
-        { status: 400 },
-      );
+    if (file.size > 5 * 1024 * 1024) {
+      return NextResponse.json({ ok: false, error: 'Logo file exceeds the 5MB limit' }, { status: 400 });
     }
     const bytes = Buffer.from(await file.arrayBuffer());
-    if (bytes.length === 0) {
-      return NextResponse.json({ ok: false, error: 'Logo file is empty' }, { status: 400 });
-    }
-    if (bytes.length > MAX_LOGO_BYTES) {
-      return NextResponse.json(
-        { ok: false, error: 'Logo file exceeds the 5MB limit' },
-        { status: 400 },
-      );
-    }
 
-    const logoData = `data:${mime};base64,${bytes.toString('base64')}`;
+    // Server-side validation: magic bytes vs declared type, SVG
+    // sanitize + rasterize, thumbnail render. Throws LogoValidationError
+    // with a user-safe message on any rejection.
+    const logo = await validateLogoUpload(file.type, bytes);
+
+    // Ownership: mint (or reuse) the caller's anonymous token and stamp
+    // it on the row so only this browser can ever read or delete it.
+    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+
     const project = await db.project.create({
-      data: { name, description, logoData, logoMime: mime, status: 'uploaded' },
+      data: { name, description, logoData: logo.logoDataUrl, logoMime: logo.mime, ownerToken: token, status: 'uploaded' },
     });
 
-    return NextResponse.json({ ok: true, data: toProjectSummary(project) }, { status: 201 });
-  } catch (err) {
-    console.error('POST /api/projects failed:', err);
-    return NextResponse.json(
-      { ok: false, error: err instanceof Error ? err.message : 'Failed to create project' },
-      { status: 500 },
+    const response = NextResponse.json(
+      { ok: true, data: toProjectSummary(project, { thumbnailUrl: logo.thumbnailDataUrl }) },
+      { status: 201 },
     );
+    if (issuedCookie) response.headers.set('set-cookie', issuedCookie);
+    return response;
+  } catch (err) {
+    if (err instanceof LogoValidationError) {
+      return NextResponse.json({ ok: false, error: err.message }, { status: 400 });
+    }
+    console.error('POST /api/projects failed:', err);
+    return NextResponse.json({ ok: false, error: 'Failed to create project' }, { status: 500 });
   }
 }

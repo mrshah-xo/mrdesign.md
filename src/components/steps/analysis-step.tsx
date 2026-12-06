@@ -1,7 +1,6 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { motion } from 'framer-motion'
 import { ArrowRight, Copy, Layers2, ScanSearch, ShieldCheck, Smile, Sun, Wallpaper } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -9,6 +8,7 @@ import { Badge } from '@/components/ui/badge'
 import { DesignGenerating } from '@/components/wizard/design-generating'
 import { ANALYSIS_MESSAGES } from '@/components/wizard/progress-messages'
 import { copyToClipboard } from '@/lib/client/api'
+import { mixHex, readableOn } from '@/lib/template-tokens'
 import type { AnalysisData, BackgroundSuggestion, ProjectDetail } from '@/lib/types'
 
 interface AnalysisStepProps {
@@ -18,18 +18,15 @@ interface AnalysisStepProps {
   onContinue: () => void
 }
 
-function WeightBar({ weight, max }: { weight: number; max: number }) {
-  const pct = max > 0 ? Math.max(4, Math.round((weight / max) * 100)) : 0
-  return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
-      <motion.div
-        className="h-full rounded-full bg-gray-900 dark:bg-gray-300"
-        initial={{ width: 0 }}
-        animate={{ width: `${pct}%` }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
-      />
-    </div>
-  )
+/** Rough relative luminance (0 = black, 1 = white) for teaser contrast work. */
+function hexLum(hex: string): number {
+  const m = /^#([0-9A-Fa-f]{6})$/.exec(hex)
+  if (!m) return 1
+  const n = parseInt(m[1], 16)
+  const r = (n >> 16) & 255
+  const g = (n >> 8) & 255
+  const b = n & 255
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255
 }
 
 function InfoCard({
@@ -143,51 +140,169 @@ export function AnalysisStep({ project, analyzing, onRunAnalysis, onContinue }: 
 
   // ---------------- Analysis ready ----------------
   const analysis: AnalysisData = project.analysis
-  const maxWeight = Math.max(...analysis.palette.map((c) => c.weight), 1)
+
+  // Payoff palette: the dominant color drives the quick-look teaser surfaces.
+  const sortedPalette = [...analysis.palette].sort((a, b) => b.weight - a.weight)
+  const primaryHex =
+    sortedPalette.find((c) => /^#[0-9A-Fa-f]{6}$/.test(c.hex))?.hex ?? '#18181b'
+  const canvasHex =
+    analysis.background?.from && /^#[0-9A-Fa-f]{6}$/.test(analysis.background.from)
+      ? analysis.background.from
+      : mixHex(primaryHex, '#ffffff', 0.88)
+  const teaserFg = readableOn(canvasHex)
+  const teaserMuted = mixHex(canvasHex, teaserFg, 0.52)
+  const teaserBorder = mixHex(canvasHex, teaserFg, 0.16)
+  const teaserCard = mixHex(canvasHex, teaserFg, 0.04)
+  const teaserPrimary = hexLum(primaryHex) > 0.82 ? mixHex(primaryHex, '#000000', 0.3) : primaryHex
+
+  const copyHex = (hex: string) => {
+    void copyToClipboard(hex)
+      .then(() => toast.success(`Copied ${hex}`))
+      .catch(() => toast.error('Could not copy to clipboard'))
+  }
 
   return (
     <div className="space-y-6">
-      {/* Palette */}
-      <section aria-labelledby="palette-heading">
-        <h2 id="palette-heading" className="mb-3 text-lg font-semibold text-gray-900 dark:text-gray-50">
-          Color signature
-        </h2>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {analysis.palette.map((color, i) => (
-            <motion.button
-              key={`${color.hex}-${color.name}`}
-              type="button"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2, delay: 0.04 * i }}
-              whileHover={{ y: -2 }}
-              onClick={() => {
-                void copyToClipboard(color.hex)
-                  .then(() => toast.success(`Copied ${color.hex}`))
-                  .catch(() => toast.error('Could not copy to clipboard'))
-              }}
-              className="overflow-hidden rounded-lg border border-border bg-card text-left shadow-sm transition-shadow hover:shadow-md"
-              aria-label={`Copy ${color.hex} (${color.name})`}
+      {/* Payoff: extracted palette + quick-look teaser, front and center */}
+      <section
+        aria-labelledby="payoff-heading"
+        className="overflow-hidden rounded-lg border border-border bg-card shadow-sm"
+      >
+        <div className="grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          {/* Palette strip - weighted by dominance, click to copy */}
+          <div className="min-w-0 p-5 sm:p-6">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 id="payoff-heading" className="text-lg font-semibold text-gray-900 dark:text-gray-50">
+                  Color signature
+                </h2>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  Extracted straight from your logo - click a swatch to copy its hex.
+                </p>
+              </div>
+              <Badge
+                variant="outline"
+                className="border-ink-200 bg-ink-50 text-ink-700 dark:border-ink-500/30 dark:bg-ink-500/10 dark:text-ink-300"
+              >
+                {analysis.palette.length} {analysis.palette.length === 1 ? 'color' : 'colors'}
+              </Badge>
+            </div>
+
+            <div
+              className="mt-4 flex h-16 overflow-hidden rounded-lg border border-border shadow-sm"
+              role="list"
+              aria-label="Extracted palette, widest swatch is the dominant color"
             >
-              <div className="h-16 w-full" style={{ backgroundColor: color.hex }} />
-              <div className="space-y-1.5 p-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate text-xs font-medium text-gray-800 dark:text-gray-200">
-                    {color.name}
-                  </span>
-                  <code className="shrink-0 rounded bg-gray-100 px-1.5 py-0.5 font-mono text-[10px] text-gray-600 dark:bg-gray-800 dark:text-gray-300">
+              {analysis.palette.map((color) => (
+                <button
+                  key={`${color.hex}-${color.name}`}
+                  type="button"
+                  role="listitem"
+                  onClick={() => copyHex(color.hex)}
+                  className="group relative min-w-0 cursor-pointer transition-[flex-grow,filter] hover:brightness-105 focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ink-500"
+                  style={{
+                    backgroundColor: color.hex,
+                    flexGrow: Math.max(color.weight, 2),
+                    flexBasis: 0,
+                  }}
+                  title={`${color.name} · ${color.hex}`}
+                  aria-label={`Copy ${color.hex} (${color.name})`}
+                >
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 hidden bg-black/35 py-0.5 text-center font-mono text-[9px] text-white group-hover:block group-focus-visible:block">
                     {color.hex}
-                  </code>
-                </div>
-                <div className="flex items-center gap-2">
-                  <WeightBar weight={color.weight} max={maxWeight} />
-                  <span className="w-9 shrink-0 text-right text-[10px] text-gray-400">
-                    {Math.round(color.weight)}%
                   </span>
+                </button>
+              ))}
+            </div>
+
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+              {analysis.palette.map((color) => (
+                <li key={`${color.hex}-${color.name}-legend`} className="flex items-center gap-1.5 text-xs">
+                  <span
+                    aria-hidden="true"
+                    className="size-3 shrink-0 rounded-full border border-border"
+                    style={{ backgroundColor: color.hex }}
+                  />
+                  <span className="font-medium text-gray-800 dark:text-gray-200">{color.name}</span>
+                  <code className="font-mono text-[10px] text-muted-foreground">{color.hex}</code>
+                  <span className="text-[10px] text-muted-foreground">{Math.round(color.weight)}%</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Quick look: a compact taste of the system this palette becomes */}
+          <div
+            className="border-t border-border lg:border-l lg:border-t-0"
+            style={{ background: canvasHex }}
+          >
+            <div className="flex h-full flex-col p-5 sm:p-6">
+              <p
+                className="text-[11px] font-semibold uppercase tracking-[0.14em]"
+                style={{ color: teaserMuted }}
+              >
+                Quick look
+              </p>
+              <div
+                className="mt-3 rounded-xl border p-4"
+                style={{ background: teaserCard, borderColor: teaserBorder }}
+              >
+                <p className="truncate text-base font-bold tracking-tight" style={{ color: teaserFg }}>
+                  {project.name}
+                </p>
+                <p className="mt-1 truncate text-xs" style={{ color: teaserMuted }}>
+                  {[analysis.mood, analysis.industry].filter(Boolean).join(' · ') || 'Your design system'}
+                </p>
+                <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                  <span
+                    className="inline-flex items-center rounded-full px-3.5 py-1.5 text-xs font-semibold"
+                    style={{ background: teaserPrimary, color: readableOn(teaserPrimary) }}
+                  >
+                    Get started
+                  </span>
+                  <span
+                    className="inline-flex items-center rounded-full border px-3.5 py-1.5 text-xs font-medium"
+                    style={{ borderColor: teaserBorder, color: teaserMuted }}
+                  >
+                    Learn more
+                  </span>
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-2">
+                  {[
+                    { value: '98%', label: 'Satisfaction' },
+                    { value: '12k+', label: 'Teams' },
+                  ].map((stat) => (
+                    <div
+                      key={stat.label}
+                      className="rounded-lg px-3 py-2"
+                      style={{ background: mixHex(canvasHex, teaserFg, 0.07) }}
+                    >
+                      <p className="text-sm font-bold tracking-tight" style={{ color: teaserFg }}>
+                        {stat.value}
+                      </p>
+                      <p className="text-[10px]" style={{ color: teaserMuted }}>
+                        {stat.label}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </div>
-            </motion.button>
-          ))}
+              <p className="mt-3 text-xs" style={{ color: teaserMuted }}>
+                A taste of the design system this palette becomes.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Clear next step, right under the payoff */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-muted/40 px-5 py-3.5 sm:px-6">
+          <p className="text-xs text-muted-foreground">
+            Next: tell us who it is for, then generate the full system.
+          </p>
+          <Button onClick={onContinue}>
+            Continue to audience
+            <ArrowRight className="size-4" />
+          </Button>
         </div>
       </section>
 
@@ -267,16 +382,6 @@ export function AnalysisStep({ project, analyzing, onRunAnalysis, onContinue }: 
           {analysis.description}
         </p>
       </section>
-
-      <div className="flex justify-end">
-        <Button
-          onClick={onContinue}
-          className=""
-        >
-          Continue → Who will use it
-          <ArrowRight className="size-4" />
-        </Button>
-      </div>
     </div>
   )
 }

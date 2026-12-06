@@ -52,6 +52,13 @@ function compactAudience(audience: AudienceData): Record<string, unknown> {
 
 /** Condensed research digest: section titles + bullets (used by design + markdown prompts). */
 function digestResearch(research: ResearchData): string {
+  // Skipped research: the user opted out of web research. The sections are
+  // a valid but empty ResearchSections object, so building the digest would
+  // only emit empty headings - say so explicitly instead, so the model
+  // grounds everything in the audience brief + logo analysis alone.
+  if (research.status === 'skipped') {
+    return '### Research skipped\nThe user skipped the research stage. Derive trust patterns, color direction and copy from the audience brief and the logo analysis alone.';
+  }
   const s = research.sections;
   const lines: string[] = [];
   const pushSection = (title: string, body: string, bullets: string[]) => {

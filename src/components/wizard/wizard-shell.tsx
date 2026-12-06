@@ -24,6 +24,16 @@ import {
   WELCOME_SEEN_KEY,
   WelcomeGuide,
 } from '@/components/wizard/welcome-guide'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 
 import { Header, type AppView } from '@/components/wizard/header'
 import { SkillsLibrary } from '@/components/skills/skills-library'
@@ -626,6 +636,40 @@ export function WizardShell() {
     window.scrollTo({ top: 0 })
   }, [changeView, refreshProjects])
 
+  // ---------------- Project deletion (Projects menu) ----------------
+  // The header's per-row trash affordance asks the shell; the shell owns
+  // the confirm dialog, the API call and the reset path. deletingProjectId
+  // feeds the row's busy spinner (and the dialog button) while the request
+  // is in flight.
+  const [pendingDelete, setPendingDelete] = useState<ProjectSummary | null>(null)
+  const [deletingProjectId, setDeletingProjectId] = useState<string | null>(null)
+
+  const confirmDeleteProject = useCallback(async () => {
+    const target = pendingDelete
+    if (!target || deletingProjectId !== null) return
+    setDeletingProjectId(target.id)
+    try {
+      await api.deleteProject(target.id)
+      setPendingDelete(null)
+      // Drop the row from local state immediately, then re-sync with the
+      // server through the menu's own refresh flow.
+      setProjects((prev) => prev.filter((p) => p.id !== target.id))
+      if (project?.id === target.id) {
+        // Deleted the OPEN project: reuse the "New project" reset path -
+        // it clears wizard state, returns to the landing/upload view and
+        // refreshes the projects list itself.
+        startNew()
+      } else {
+        void refreshProjects()
+      }
+      toast.success('Project deleted')
+    } catch (err) {
+      toast.error('Could not delete project', { description: errMsg(err) })
+    } finally {
+      setDeletingProjectId(null)
+    }
+  }, [pendingDelete, deletingProjectId, project, startNew, refreshProjects])
+
   // ---------------- Derived step state ----------------
   const stepState = useMemo<Record<number, StepStatus>>(() => {
     const hasAnalysis = !!project?.analysis
@@ -771,6 +815,8 @@ export function WizardShell() {
         loadingProjects={loadingProjects}
         onOpenProject={(id) => void openProject(id)}
         onNewProject={startNew}
+        onDeleteProject={(id) => setPendingDelete(projects.find((p) => p.id === id) ?? null)}
+        deletingProjectId={deletingProjectId}
         progress={progress}
         view={view}
         onViewChange={changeView}
@@ -894,6 +940,41 @@ export function WizardShell() {
       )}
 
       <RefineChangelog result={refineResult} onDismiss={() => setRefineResult(null)} />
+
+      {/* Confirm dialog behind the Projects menu's per-row delete
+          affordance (repo convention: AlertDialog). The row's trash button
+          only ASKS; this shell performs. */}
+      <AlertDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete "{pendingDelete?.name}"?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The project and its analysis, research and design files are
+              permanently removed. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deletingProjectId !== null}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deletingProjectId !== null}
+              onClick={(e) => {
+                // Radix closes the dialog on Action by default; hold it
+                // open with a spinner until the request resolves.
+                e.preventDefault()
+                void confirmDeleteProject()
+              }}
+            >
+              {deletingProjectId !== null && <Loader2 className="size-4 animate-spin" />}
+              Delete project
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* First-visit product tour: announcement page + video guide page. */}
       <WelcomeGuide

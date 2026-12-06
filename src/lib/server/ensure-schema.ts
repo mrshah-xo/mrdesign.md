@@ -116,6 +116,17 @@ const DDL: string[] = [
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`,
   `CREATE INDEX IF NOT EXISTS "GenerationJob_projectId_kind_idx" ON "GenerationJob"("projectId", "kind")`,
+  `CREATE TABLE IF NOT EXISTS "DesignVersion" (
+    "id" TEXT NOT NULL PRIMARY KEY,
+    "projectId" TEXT NOT NULL,
+    "label" TEXT NOT NULL DEFAULT 'baseline',
+    "tokens" TEXT NOT NULL,
+    "markdown" TEXT NOT NULL,
+    "changes" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE INDEX IF NOT EXISTS "DesignVersion_projectId_createdAt_idx" ON "DesignVersion"("projectId", "createdAt")`,
+  `CREATE INDEX IF NOT EXISTS "Project_ownerToken_idx" ON "Project"("ownerToken")`,
 ];
 
 // Column migrations - `CREATE TABLE IF NOT EXISTS` cannot add columns to
@@ -142,6 +153,20 @@ const COLUMN_MIGRATIONS: Array<{ table: string; column: string; ddl: string }> =
     // column `DesignSpec.changes` does not exist in the current
     // database").
     ddl: `ALTER TABLE "DesignSpec" ADD COLUMN "changes" TEXT`,
+  },
+  {
+    table: 'Project',
+    column: 'ownerToken',
+    // Anonymous per-browser ownership (see src/lib/server/owner.ts).
+    // Nullable: pre-ownership rows belong to no one and stay invisible.
+    ddl: `ALTER TABLE "Project" ADD COLUMN "ownerToken" TEXT`,
+  },
+  {
+    table: 'Project',
+    column: 'shareToken',
+    // Public read-only share token. UNIQUE both in this DDL and in
+    // schema.prisma; older databases get the column + index additively.
+    ddl: `ALTER TABLE "Project" ADD COLUMN "shareToken" TEXT`,
   },
 ];
 

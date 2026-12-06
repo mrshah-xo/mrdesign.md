@@ -3,14 +3,20 @@
 // text (usually an AI AI assistant's reply) when the tolerant
 // local parser finds nothing. LLM fallback for the "Want a
 // prompt?" flow on the landing page.
+//
+// No project is involved (no ownership scope), but the endpoint
+// triggers an LLM call, so it is rate limited per caller.
 // ============================================================
 
 import { NextRequest, NextResponse } from 'next/server';
 import { isMissingUserKey, llmJson, userKeyFromRequest } from '@/lib/server/ai';
 import { PARSE_BRIEF_MAX_CHARS, normalizeBriefRaw } from '@/lib/brief';
+import { rateLimit } from '@/lib/server/rate-limit';
 
 export const runtime = 'nodejs';
 export const maxDuration = 120;
+
+const PARSE_BRIEF_LIMIT = 30; // extractions per hour, per caller
 
 const EXTRACTION_SYSTEM = `You are a precise data-extraction engine for MrDesign.md, a tool that turns a logo plus brand info into a design system.
 
@@ -36,6 +42,10 @@ Guidance:
 
 export async function POST(req: NextRequest) {
   try {
+    const limited = rateLimit(req, 'parse-brief', PARSE_BRIEF_LIMIT);
+    if (limited) {
+      return NextResponse.json({ ok: false, error: limited }, { status: 429 });
+    }
     let body: { text?: unknown };
     try {
       body = (await req.json()) as { text?: unknown };
@@ -67,7 +77,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         ok: false,
-        error: err instanceof Error ? err.message : 'Could not extract the brief',
+        // BYOK rejections are controlled messages; anything else is generic.
+        error: missing && err instanceof Error ? err.message : 'Could not extract the brief',
         ...(missing ? { requiresUserKey: true } : {}),
       },
       { status: missing ? 401 : 500 },

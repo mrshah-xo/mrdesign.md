@@ -157,12 +157,19 @@ Both passes are codified from the bundled agent skills (see [Agent skills](#agen
 
 ```text
 <project>-design-package.zip
-├── DESIGN.md         Agent-ready design system spec
-├── tokens.json       Structured design tokens
-├── metadata.json     Project, audience, research and analysis metadata
-├── logo.*            Original logo file
-└── brand-sheet.svg   Palette and type samples as SVG
+├── DESIGN.md           Agent-ready design system spec (+ measured WCAG contrast appendix)
+├── tokens.json         Structured design tokens
+├── metadata.json       Project, audience, research and analysis metadata
+├── logo.*              Original logo file
+├── brand-sheet.svg     Palette and type samples as SVG
+├── tailwind.config.ts  Drop-in Tailwind theme.extend from the tokens
+├── shadcn-theme.css    shadcn/ui CSS variables (:root + .dark, HSL triplets)
+├── tokens.css          Plain CSS custom properties (light + derived dark)
+├── figma-tokens.json   Tokens Studio (Figma) export, light and dark sets
+└── a11y-report.md      WCAG 2.1 contrast report for both themes
 ```
+
+The WCAG appendix measures every critical token pair (body text, buttons, muted text, CTAs) in both the light theme and the deterministic dark derivation, with AA / AAA / large-text verdicts. The same table renders on the public share page.
 
 ---
 
@@ -287,6 +294,7 @@ mrdesign generate --logo ./logo.png --brief agent-reply.txt --refine unslop
 | `mrdesign status <id>` | What stage a project is at |
 | `mrdesign refine <id> <unslop\|pro_ui>` | One-click design review passes (Before/After/Why) |
 | `mrdesign export <id> [--zip] [--out dir]` | Write the export package to disk |
+| `mrdesign pull <share-url\|token> [--md] [--out dir]` | Download a shared design (public, read-only) |
 | `mrdesign projects` | List projects on the server |
 | `mrdesign brief` | Print the agent brief template |
 | `mrdesign parse [--file f]` | Parse a brief block to JSON (offline) |
@@ -302,6 +310,16 @@ mrdesign generate --logo ./logo.png --brief agent-reply.txt --refine unslop
 | 4 | Default: the public live app |
 
 On public servers the AI stages are **bring-your-own-key**, same as the web app: grab a free key at [z.ai](https://z.ai/manage-apikey/apikey-list) and pass it with `--key`. The key is sent per request and never stored. Project creation and audience steps work without any key.
+
+#### Pull a shared design
+
+Projects can expose a public read-only share link (`POST /api/projects/:id/share`, or the app's share button). The token after `/share/` is all `pull` needs - no account, no key:
+
+```bash
+mrdesign pull https://ltd-xo.vercel.app/share/Ab3xY_9kQm2pLd0R   # full package into ./mrdesign-<token>/
+mrdesign pull Ab3xY_9kQm2pLd0R                                   # bare token: uses --server / .mrdesign.json
+mrdesign pull Ab3xY_9kQm2pLd0R --md --out ./brand                # DESIGN.md only
+```
 
 ### How it talks to the server
 
@@ -372,11 +390,14 @@ restart; the provider flips back to `postgresql` on the next `bun run dev` or `b
 
 ## API
 
+All endpoints answer the standard envelope `{ ok, data }` or `{ ok: false, error }`. Project routes are scoped to the anonymous owner cookie; the share routes are public and strictly read-only.
+
 | Method | Route | Purpose |
 | :-: | --- | --- |
 | `GET` | `/api/projects` | List projects |
 | `POST` | `/api/projects` | Create a project (multipart logo upload) |
 | `GET` | `/api/projects/:id` | Full project state |
+| `DELETE` | `/api/projects/:id` | Delete the caller's own project |
 | `POST` | `/api/projects/:id/analyze` | Run logo analysis |
 | `PUT` | `/api/projects/:id/audience` | Save audience profile |
 | `POST` | `/api/projects/:id/research` | Run automatic research |
@@ -384,7 +405,15 @@ restart; the provider flips back to `postgresql` on the next `bun run dev` or `b
 | `POST` | `/api/projects/:id/design` | Generate design (async job) |
 | `GET` | `/api/projects/:id/design?jobId=` | Poll a design job |
 | `PUT` | `/api/projects/:id/design` | Update tokens (visual and spec editor) |
+| `GET` | `/api/projects/:id/design/versions` | Refine-pass history (10 newest, payload-free) |
+| `POST` | `/api/projects/:id/design/versions/:versionId/restore` | Restore a snapshot (snapshots the current state first) |
 | `GET` | `/api/projects/:id/export` | Download the full package (`.zip`) |
+| `GET` | `/api/projects/:id/export?format=md\|tokens\|json` | DESIGN.md / tokens.json / full JSON export (incl. `a11y.pairs`) |
+| `POST` | `/api/projects/:id/share` | Create (or reuse) the public share token - owner only |
+| `GET` | `/api/share/:token` | Public read-only share payload (no research, no audience) |
+| `GET` | `/api/share/:token/export` | Public package download - `format=zip` (default), `md` or `json` |
+
+The share payload carries the sanitized design system: name, status, logo, analysis summary (palette, style tags, mood, description), tokens + DESIGN.md + match score + last changelog, theme variants, and the computed WCAG contrast pairs. Nothing writable exists under `/api/share/**`.
 
 ---
 
