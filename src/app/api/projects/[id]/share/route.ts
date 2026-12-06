@@ -49,11 +49,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     let shareToken = project.shareToken;
     if (!shareToken) {
       try {
-        const updated = await db.project.update({
-          where: { id },
-          data: { shareToken: newShareToken() },
-          select: { shareToken: true },
-        });
+        const updated = await withSchemaRetry(() =>
+          db.project.update({
+            where: { id },
+            data: { shareToken: newShareToken() },
+            select: { shareToken: true },
+          }),
+        );
         shareToken = updated.shareToken;
       } catch (err) {
         // P2002 = unique-constraint violation (shareToken collision).
@@ -64,11 +66,13 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
           err.code === 'P2002' &&
           (err.meta?.target as string[] | undefined)?.includes('shareToken')
         ) {
-          const updated = await db.project.update({
-            where: { id },
-            data: { shareToken: newShareToken() },
-            select: { shareToken: true },
-          });
+          const updated = await withSchemaRetry(() =>
+            db.project.update({
+              where: { id },
+              data: { shareToken: newShareToken() },
+              select: { shareToken: true },
+            }),
+          );
           shareToken = updated.shareToken;
         } else {
           throw err;

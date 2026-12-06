@@ -114,9 +114,16 @@ export async function POST(req: NextRequest) {
     // it on the row so only this browser can ever read or delete it.
     const { token, issuedCookie } = getOrCreateOwnerToken(req);
 
-    const project = await db.project.create({
-      data: { name, description, logoData: logo.logoDataUrl, logoMime: logo.mime, ownerToken: token, status: 'uploaded' },
-    });
+    // withSchemaRetry: the row carries ownerToken, one of the columns the
+    // self-healing baseline adds on databases created before ownership
+    // shipped. Without the wrapper, a stale database would 500 right here
+    // (P2022) instead of healing first - the exact "Could not create
+    // project" report. Same contract as every other route.
+    const project = await withSchemaRetry(() =>
+      db.project.create({
+        data: { name, description, logoData: logo.logoDataUrl, logoMime: logo.mime, ownerToken: token, status: 'uploaded' },
+      }),
+    );
 
     const response = NextResponse.json(
       { ok: true, data: toProjectSummary(project, { thumbnailUrl: logo.thumbnailDataUrl }) },

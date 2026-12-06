@@ -20,12 +20,25 @@
 //     (NUMERIC affinity - Prisma still stores DateTime as ISO text)
 //   - quoted identifiers, table constraints, and
 //     CREATE INDEX IF NOT EXISTS work on both engines
+//
+// Ordering invariant (this broke once - see below): statements run in
+// three phases, tables -> additive column migrations -> indexes. Every
+// index lives in INDEX_DDL and runs AFTER COLUMN_MIGRATIONS, because an
+// index over a column that only the migrations add (Project.ownerToken)
+// would otherwise be created before that column exists. SQLite 3.35+
+// shrugs that off; Postgres validates indexed columns at CREATE INDEX
+// time, aborts the whole baseline with "column ... does not exist", and
+// left older Postgres databases permanently un-healed - every create
+// 500-ed with P2022 because ensureSchema could never finish.
 // ============================================================
 
 import { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 
 const DDL: string[] = [
+  // Fresh databases get the complete Project shape immediately -
+  // ownerToken/shareToken included. Older databases skip this (the
+  // table exists) and pick the columns up from COLUMN_MIGRATIONS below.
   `CREATE TABLE IF NOT EXISTS "Project" (
     "id" TEXT NOT NULL PRIMARY KEY,
     "name" TEXT NOT NULL,
@@ -33,6 +46,8 @@ const DDL: string[] = [
     "logoData" TEXT NOT NULL,
     "logoMime" TEXT NOT NULL DEFAULT 'image/png',
     "status" TEXT NOT NULL DEFAULT 'uploaded',
+    "ownerToken" TEXT,
+    "shareToken" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`,
@@ -126,7 +141,16 @@ const DDL: string[] = [
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`,
   `CREATE INDEX IF NOT EXISTS "DesignVersion_projectId_createdAt_idx" ON "DesignVersion"("projectId", "createdAt")`,
+];
+
+// Indexes run strictly after COLUMN_MIGRATIONS: every indexed column is
+// guaranteed to exist on every engine. Project_ownerToken_idx covers the
+// per-caller listing filter; Project_shareToken_key mirrors the @unique
+// in schema.prisma (NULLs are allowed multiple times on both engines, so
+// unshared projects coexist fine).
+const INDEX_DDL: string[] = [
   `CREATE INDEX IF NOT EXISTS "Project_ownerToken_idx" ON "Project"("ownerToken")`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS "Project_shareToken_key" ON "Project"("shareToken")`,
 ];
 
 // Column migrations - `CREATE TABLE IF NOT EXISTS` cannot add columns to
@@ -216,13 +240,20 @@ let schemaPromise: Promise<void> | null = null;
 export function ensureSchema(): Promise<void> {
   if (!schemaPromise) {
     schemaPromise = (async () => {
+      // Phase 1: tables (baseline shape already includes every column on
+      // fresh databases; older databases keep their shape for now).
       for (const stmt of DDL) {
         await db.$executeRawUnsafe(stmt);
       }
-      // Additive column migrations: skip the ones already applied.
+      // Phase 2: additive column migrations - skip the ones already applied.
       for (const mig of COLUMN_MIGRATIONS) {
         if (await columnExists(mig.table, mig.column)) continue;
         await db.$executeRawUnsafe(mig.ddl);
+      }
+      // Phase 3: indexes - only after phase 2, so a migrated column can
+      // never be referenced before it exists (Postgres aborts otherwise).
+      for (const stmt of INDEX_DDL) {
+        await db.$executeRawUnsafe(stmt);
       }
     })().catch((err) => {
       schemaPromise = null;
