@@ -65,12 +65,13 @@ export function Landing({ analyzing, onStart, onAudiencePrefill, audiencePrefill
         >
           {/* The value proposition in the official mark's own hand - the
               same Sacramento calligraphy as the "mr" logo and the navbar
-              wordmark. Monoline script carries no bold weight (a faux
-              bold would smear the hairline strokes), so the display size
-              steps up one notch instead. Soft halo keeps it legible over
-              bright clouds. */}
-          <h1 className="font-identity text-balance text-5xl leading-[1.25] tracking-normal text-white [text-shadow:0_2px_14px_rgb(0_0_0/0.30)] sm:text-6xl lg:text-7xl">
-            Logo in, DESIGN.md out
+              wordmark. Sacramento is a monoline 400-only face, so the
+              weight is pinned to font-normal: the Astryx heading layer
+              assigns h1 a 600 and the browser would smear a faux bold
+              over the hairline strokes. Display size carries the hero
+              instead. Soft halo keeps it legible over bright clouds. */}
+          <h1 className="font-identity font-normal text-balance text-5xl leading-[1.25] tracking-normal text-white [text-shadow:0_2px_14px_rgb(0_0_0/0.30)] sm:text-6xl lg:text-7xl">
+            Logo in, Design.md out
           </h1>
           <p className="text-pretty text-lg text-white/90 [text-shadow:0_1px_8px_rgb(0_0_0/0.25)]">
             Upload a logo. Get a complete design system.
