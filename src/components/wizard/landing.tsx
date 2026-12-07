@@ -63,15 +63,13 @@ export function Landing({ analyzing, onStart, onAudiencePrefill, audiencePrefill
           transition={{ duration: 0.25 }}
           className="mx-auto flex max-w-2xl flex-col items-center gap-4"
         >
-          {/* Short Sacramento brand moment, deliberately subordinate: the
-              navbar already carries the script wordmark, so the hero keeps
-              only a whisper of calligraphy above a bold sans headline. */}
-          <p className="font-identity text-xl leading-[1.4] text-white/85 [text-shadow:0_1px_8px_rgb(0_0_0/0.25)] sm:text-2xl">
-            From mark to system
-          </p>
-          {/* Concrete value proposition in bold display type (Apple font
-              stack). Soft halo keeps it legible over bright clouds. */}
-          <h1 className="text-balance text-4xl font-bold leading-[1.08] tracking-tight text-white [text-shadow:0_2px_14px_rgb(0_0_0/0.30)] sm:text-5xl lg:text-6xl">
+          {/* The value proposition in the official mark's own hand - the
+              same Sacramento calligraphy as the "mr" logo and the navbar
+              wordmark. Monoline script carries no bold weight (a faux
+              bold would smear the hairline strokes), so the display size
+              steps up one notch instead. Soft halo keeps it legible over
+              bright clouds. */}
+          <h1 className="font-identity text-balance text-5xl leading-[1.25] tracking-normal text-white [text-shadow:0_2px_14px_rgb(0_0_0/0.30)] sm:text-6xl lg:text-7xl">
             Logo in, DESIGN.md out
           </h1>
           <p className="text-pretty text-lg text-white/90 [text-shadow:0_1px_8px_rgb(0_0_0/0.25)]">
