@@ -1,61 +1,62 @@
 #!/usr/bin/env python3
 # ============================================================
-# Regenerates the MrDesign.md favicon set from the brand mark.
+# Regenerates the MrDesign.md favicon set from the official mark.
 #
-# The mark is the lowercase script "mr" rendered in Sacramento -
-# the same identity font the header wordmark and the landing
-# headline use (src/app/layout.tsx loads it via next/font).
-# This script draws it white-on-black at 1024px and downsamples
-# to every shipped tab/Apple icon:
+# The source of truth is scripts/assets/mr-mark.png - the exact
+# "mr" logo art supplied by the owner (white monoline script on
+# pure black, 42x42 with the ink at ~90% width). The script lifts
+# the ink out of that square, scales it to fill ~96% of the icon
+# canvas (as large as the wide ~2.7:1 mark can sit on a square
+# without distortion), centers it and downsamples to every
+# shipped tab/Apple icon:
 #
 #   src/app/icon.png        32x32 (Next App Router file convention)
 #   src/app/icon.ico        16 + 32 + 48
 #   src/app/apple-icon.png  180x180 (solid RGB, iOS home screen)
 #   public/favicon.ico      16 + 32 + 48 (legacy /favicon.ico hits)
 #
-# Run from the repo root:  python3 scripts/make-favicon.py
+# Edge quality: a 42px source upscaled 24x goes soft, so the master
+# passes through a smoothstep luminance curve (g -> g^2(3-2g)) which
+# tightens the antialiased edge profile without moving any geometry -
+# the mark keeps the owner's exact strokes.
 #
-# Font provenance: scripts/assets/Sacramento.ttf, Google Fonts,
-# SIL Open Font License 1.1 (redistribution permitted).
+# Run from the repo root:  python3 scripts/make-favicon.py
 # ============================================================
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from PIL import Image
 
 REPO = Path(__file__).resolve().parent.parent
-FONT = REPO / "scripts" / "assets" / "Sacramento.ttf"
+MARK = REPO / "scripts" / "assets" / "mr-mark.png"
 MASTER = 1024
-# The mark spans ~72% of the canvas width, matching the uploaded
-# reference art (script glyphs are wide: bbox aspect is ~3:1).
-FILL = 0.72
-INK = (0, 0, 0)  # pure black, same ground as the reference mark
-FOREGROUND = (255, 255, 255)
+# Ink fills 96% of the canvas width - the maximum a ~2.7:1 wide mark
+# can occupy on a square icon while keeping hairline breathing room
+# at 16px. (The owner's own framing carried ~4.8% side margins.)
+FILL = 0.96
+INK_THRESHOLD = 60
+INK_PAD = 1  # px of source black kept around the ink bbox
 
 
 def build_master() -> Image.Image:
-    canvas = Image.new("RGB", (MASTER, MASTER), INK)
-    # Oversized transparent layer first, then crop to the ink's true
-    # bounding box so the mark is centered optically, not by baseline.
-    probe = ImageFont.truetype(str(FONT), 220)
-    probe_layer = Image.new("RGBA", (220 * 6, 220 * 4), (0, 0, 0, 0))
-    probe_draw = ImageDraw.Draw(probe_layer)
-    probe_draw.text((50, 50), "mr", font=probe, fill=FOREGROUND + (255,))
-    l, t, r, b = probe_layer.getbbox()
-    glyph_w, glyph_h = r - l, b - t
+    src = Image.open(MARK).convert("L")
+    ink_box = src.point(lambda p: 255 if p > INK_THRESHOLD else 0).getbbox()
+    left = max(0, ink_box[0] - INK_PAD)
+    top = max(0, ink_box[1] - INK_PAD)
+    right = min(src.width, ink_box[2] + INK_PAD)
+    bottom = min(src.height, ink_box[3] + INK_PAD)
+    ink = src.crop((left, top, right, bottom))
 
-    size = int(MASTER * FILL / (glyph_w / 220))
-    layer = Image.new("RGBA", (MASTER, MASTER), (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-    font = ImageFont.truetype(str(FONT), size)
-    draw.text((50, 50), "mr", font=font, fill=FOREGROUND + (255,))
-    l, t, r, b = layer.getbbox()
-    glyph = layer.crop((l, t, r, b))
-    canvas.paste(
-        glyph,
-        ((MASTER - glyph.width) // 2, (MASTER - glyph.height) // 2),
-        glyph,
-    )
+    # Exact-pixel upscale to the fill width, then tighten edges.
+    ink_w = round(MASTER * FILL)
+    ink_h = round(ink.height * ink_w / ink.width)
+    ink = ink.resize((ink_w, ink_h), Image.LANCZOS)
+    a = np.asarray(ink, float) / 255.0
+    ink = Image.fromarray((a * a * (3 - 2 * a) * 255).astype("uint8"))
+
+    canvas = Image.new("RGB", (MASTER, MASTER), (0, 0, 0))  # pure black ground
+    canvas.paste(ink, ((MASTER - ink_w) // 2, (MASTER - ink_h) // 2))
     return canvas
 
 
