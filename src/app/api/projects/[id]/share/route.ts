@@ -16,7 +16,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@prisma/client';
 import { db } from '@/lib/db';
 import { withSchemaRetry } from '@/lib/server/ensure-schema';
-import { getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
+import { isInvalidLicenseError, getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
 import { rateLimit } from '@/lib/server/rate-limit';
 
 export const runtime = 'nodejs';
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json({ ok: false, error: limited }, { status: 429 });
     }
     const { id } = await params;
-    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const { token, issuedCookie } = await getOrCreateOwnerToken(req);
     const project = await withSchemaRetry(() =>
       db.project.findUnique({ where: { id }, select: { ownerToken: true, shareToken: true } }),
     );
@@ -58,6 +58,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
         );
         shareToken = updated.shareToken;
       } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
         // P2002 = unique-constraint violation (shareToken collision).
         // Retry once with a fresh token; a second hit would be a 1-in-2^96
         // event and surfaces as the generic 500 below.
@@ -85,6 +88,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (issuedCookie) response.headers.set('set-cookie', issuedCookie);
     return response;
   } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
     console.error('POST /api/projects/[id]/share failed:', err);
     return NextResponse.json({ ok: false, error: 'Could not create the share link' }, { status: 500 });
   }

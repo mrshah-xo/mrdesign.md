@@ -39,7 +39,7 @@ import {
   STALE_JOB_MS,
   JOB_TS_SKEW_MS,
 } from '@/lib/server/jobs';
-import { getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
+import { isInvalidLicenseError, getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
 import { rateLimit } from '@/lib/server/rate-limit';
 
 export const runtime = 'nodejs';
@@ -211,7 +211,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json({ ok: false, error: limited }, { status: 429 });
     }
     const { id } = await params;
-    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const { token, issuedCookie } = await getOrCreateOwnerToken(req);
     let body: Record<string, unknown>;
     try {
       body = (await req.json()) as Record<string, unknown>;
@@ -259,6 +259,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     after(() => runRefinePipeline(id, job.id, mode, userKey));
     return jsonWithCookie({ ok: true, data: { job: publicJob(job) } }, issuedCookie);
   } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
     console.error('POST /api/projects/[id]/refine failed:', err);
     return NextResponse.json(
       { ok: false, error: 'Could not start the refine pass' },
@@ -272,7 +275,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const { token, issuedCookie } = await getOrCreateOwnerToken(req);
     // Status polling is scoped to the owner too - job ids are not capabilities.
     const project = await db.project.findUnique({ where: { id }, select: { ownerToken: true } });
     if (!project || !ownsProject(project.ownerToken, token)) {
@@ -339,6 +342,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       issuedCookie,
     );
   } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
     console.error('GET /api/projects/[id]/refine failed:', err);
     return NextResponse.json(
       { ok: false, error: 'Could not check refine status' },

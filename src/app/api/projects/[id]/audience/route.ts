@@ -11,7 +11,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { AudienceData } from '@/lib/types';
 import { CATEGORIES, MONETIZATION, PLATFORMS, TRUST_LEVELS } from '@/lib/types';
 import { db } from '@/lib/db';
-import { getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
+import { isInvalidLicenseError, getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
 import { rateLimit } from '@/lib/server/rate-limit';
 
 export const runtime = 'nodejs';
@@ -26,7 +26,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json({ ok: false, error: limited }, { status: 429 });
     }
     const { id } = await params;
-    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const { token, issuedCookie } = await getOrCreateOwnerToken(req);
     const project = await db.project.findUnique({
       where: { id },
       include: { research: true, design: true },
@@ -122,6 +122,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (issuedCookie) response.headers.set('set-cookie', issuedCookie);
     return response;
   } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
     console.error('POST /api/projects/[id]/audience failed:', err);
     return NextResponse.json({ ok: false, error: 'Failed to save audience' }, { status: 500 });
   }

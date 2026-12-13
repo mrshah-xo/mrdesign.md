@@ -14,10 +14,14 @@
 // start via src/instrumentation.ts): already-up-to-date databases
 // skip all statements in a few milliseconds.
 //
-// The DDL is Postgres-flavored yet also valid on SQLite:
+// The DDL is valid on both engines:
 //   - TEXT / INTEGER exist on both
-//   - TIMESTAMP(3) is native on Postgres and accepted by SQLite
-//     (NUMERIC affinity - Prisma still stores DateTime as ISO text)
+//   - DateTime columns are declared DATETIME - what `prisma db push`
+//     emits for SQLite. Postgres accepts DATETIME as a synonym for
+//     TIMESTAMP. The reverse is NOT true: a SQLite column declared
+//     DATETIME stores fine but Prisma's query engine refuses to
+//     READ it back (P2023 "Value DATETIME not supported") - every
+//     select/create on such a table 500s. Learned on OwnerBilling.
 //   - quoted identifiers, table constraints, and
 //     CREATE INDEX IF NOT EXISTS work on both engines
 //
@@ -48,8 +52,8 @@ const DDL: string[] = [
     "status" TEXT NOT NULL DEFAULT 'uploaded',
     "ownerToken" TEXT,
     "shareToken" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`,
   `CREATE TABLE IF NOT EXISTS "LogoAnalysis" (
     "id" TEXT NOT NULL PRIMARY KEY,
@@ -63,7 +67,7 @@ const DDL: string[] = [
     "trustSignals" TEXT NOT NULL,
     "description" TEXT NOT NULL,
     "backgroundSuggestion" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "LogoAnalysis_projectId_key" UNIQUE ("projectId")
   )`,
   `CREATE TABLE IF NOT EXISTS "AudienceProfile" (
@@ -76,7 +80,7 @@ const DDL: string[] = [
     "monetization" TEXT NOT NULL,
     "trustNeed" TEXT NOT NULL,
     "notes" TEXT NOT NULL DEFAULT '',
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "AudienceProfile_projectId_key" UNIQUE ("projectId")
   )`,
   `CREATE TABLE IF NOT EXISTS "ResearchReport" (
@@ -85,9 +89,9 @@ const DDL: string[] = [
     "status" TEXT NOT NULL DEFAULT 'needs_review',
     "sections" TEXT NOT NULL,
     "sources" TEXT NOT NULL,
-    "reviewedAt" TIMESTAMP(3),
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "reviewedAt" DATETIME,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "ResearchReport_projectId_key" UNIQUE ("projectId")
   )`,
   `CREATE TABLE IF NOT EXISTS "DesignSpec" (
@@ -98,8 +102,8 @@ const DDL: string[] = [
     "matchScore" INTEGER NOT NULL,
     "logoFeedback" TEXT NOT NULL,
     "changes" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "DesignSpec_projectId_key" UNIQUE ("projectId")
   )`,
   `CREATE TABLE IF NOT EXISTS "DesignTheme" (
@@ -109,7 +113,7 @@ const DDL: string[] = [
     "reason" TEXT NOT NULL,
     "score" INTEGER NOT NULL DEFAULT 0,
     "tokens" TEXT NOT NULL,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`,
   `CREATE INDEX IF NOT EXISTS "DesignTheme_projectId_idx" ON "DesignTheme"("projectId")`,
   `CREATE TABLE IF NOT EXISTS "TemplateStat" (
@@ -117,7 +121,7 @@ const DDL: string[] = [
     "slug" TEXT NOT NULL,
     "installs" INTEGER NOT NULL DEFAULT 0,
     "saves" INTEGER NOT NULL DEFAULT 0,
-    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT "TemplateStat_slug_key" UNIQUE ("slug")
   )`,
   `CREATE TABLE IF NOT EXISTS "GenerationJob" (
@@ -127,8 +131,8 @@ const DDL: string[] = [
     "status" TEXT NOT NULL DEFAULT 'running',
     "progress" TEXT,
     "error" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`,
   `CREATE INDEX IF NOT EXISTS "GenerationJob_projectId_kind_idx" ON "GenerationJob"("projectId", "kind")`,
   `CREATE TABLE IF NOT EXISTS "DesignVersion" (
@@ -138,7 +142,22 @@ const DDL: string[] = [
     "tokens" TEXT NOT NULL,
     "markdown" TEXT NOT NULL,
     "changes" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )`,
+  // Monetization state per anonymous owner (plans.ts). Fresh databases
+  // get the complete shape immediately - the unique licenseKey index
+  // lives in INDEX_DDL so existing databases pick it up in phase 3.
+  `CREATE TABLE IF NOT EXISTS "OwnerBilling" (
+    "ownerToken" TEXT NOT NULL PRIMARY KEY,
+    "plan" TEXT NOT NULL DEFAULT 'free',
+    "licenseKey" TEXT,
+    "licensePlan" TEXT,
+    "activatedAt" DATETIME,
+    "monthStamp" TEXT NOT NULL DEFAULT '',
+    "projectsUsed" INTEGER NOT NULL DEFAULT 0,
+    "exportsUsed" INTEGER NOT NULL DEFAULT 0,
+    "stripeCustomerId" TEXT,
+    "updatedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
   )`,
   `CREATE INDEX IF NOT EXISTS "DesignVersion_projectId_createdAt_idx" ON "DesignVersion"("projectId", "createdAt")`,
 ];
@@ -151,6 +170,10 @@ const DDL: string[] = [
 const INDEX_DDL: string[] = [
   `CREATE INDEX IF NOT EXISTS "Project_ownerToken_idx" ON "Project"("ownerToken")`,
   `CREATE UNIQUE INDEX IF NOT EXISTS "Project_shareToken_key" ON "Project"("shareToken")`,
+  // License-key lookup for API identity (owner.ts): a Bearer MRD-... key
+  // maps to the owner token it was activated with. Nullable column -
+  // multiple NULLs are allowed on both engines, like Project.shareToken.
+  `CREATE UNIQUE INDEX IF NOT EXISTS "OwnerBilling_licenseKey_key" ON "OwnerBilling"("licenseKey")`,
 ];
 
 // Column migrations - `CREATE TABLE IF NOT EXISTS` cannot add columns to

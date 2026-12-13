@@ -436,6 +436,18 @@ export function Header({ projects, loadingProjects, onOpenProject, onNewProject,
         {/* Zone 3 - actions: star badge, projects, the one solid CTA,
             and the Workspace toolbox that holds everything else. */}
         <nav aria-label="Workspace actions" className="flex items-center gap-1 sm:gap-1.5">
+          <a
+            href="/pricing"
+            className={
+              'gap-1.5 rounded-full px-2 py-2 text-sm transition-colors sm:px-3 ' +
+              (overSky
+                ? 'text-white/85 hover:bg-white/10 hover:text-white'
+                : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground')
+            }
+            title="Plans and pricing"
+          >
+            Pricing
+          </a>
           <GitHubStarButton overSky={overSky} />
 
           {mounted ? (

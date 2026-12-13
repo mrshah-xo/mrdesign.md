@@ -55,7 +55,7 @@ import {
   STALE_JOB_MS,
 } from '@/lib/server/jobs';
 import { withSchemaRetry } from '@/lib/server/ensure-schema';
-import { getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
+import { isInvalidLicenseError, getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
 import { rateLimit } from '@/lib/server/rate-limit';
 
 export const runtime = 'nodejs';
@@ -493,7 +493,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json({ ok: false, error: limited }, { status: 429 });
     }
     const { id } = await params;
-    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const { token, issuedCookie } = await getOrCreateOwnerToken(req);
     // Ownership gate BEFORE any job is queued: strangers see a plain 404.
     const project = await db.project.findUnique({
       where: { id },
@@ -533,6 +533,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     after(() => runThemesPipeline(id, job.id, userKey));
     return jsonWithCookie({ ok: true, data: { job: publicJob(job) } }, issuedCookie);
   } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
     console.error('POST /api/projects/[id]/design/themes failed:', err);
     const missing = isMissingUserKey(err);
     return NextResponse.json(
@@ -552,7 +555,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const { token, issuedCookie } = await getOrCreateOwnerToken(req);
     // Both the theme list and the status poll are scoped to the owner -
     // job ids are not capabilities.
     const project = await db.project.findUnique({ where: { id }, select: { ownerToken: true } });
@@ -578,6 +581,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     // Serverless fallback: derive state from DB timestamps.
     return jsonWithCookie({ ok: true, data: await fallbackJobPayload(id, jobId) }, issuedCookie);
   } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
     console.error('GET /api/projects/[id]/design/themes failed:', err);
     return NextResponse.json(
       { ok: false, error: 'Could not check theme generation status' },

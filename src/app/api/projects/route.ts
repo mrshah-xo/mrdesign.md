@@ -16,8 +16,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { ProjectSummary } from '@/lib/types';
 import { db } from '@/lib/db';
 import { toProjectSummary } from '@/lib/server/export';
-import { getOrCreateOwnerToken } from '@/lib/server/owner';
+import { isInvalidLicenseError, getOrCreateOwnerToken } from '@/lib/server/owner';
 import { rateLimit } from '@/lib/server/rate-limit';
+import { checkProjectQuota, consumeProject } from '@/lib/server/plans';
 import { LogoValidationError, thumbnailFromStored, validateLogoUpload } from '@/lib/server/upload-validate';
 import { withSchemaRetry } from '@/lib/server/ensure-schema';
 
@@ -31,7 +32,7 @@ const THUMB_CACHE = new Map<string, string>();
 
 export async function GET(req: NextRequest) {
   try {
-    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const { token, issuedCookie } = await getOrCreateOwnerToken(req);
     const projects = await withSchemaRetry(() =>
       db.project.findMany({ where: { ownerToken: token }, orderBy: { createdAt: 'desc' } }),
     );
@@ -54,6 +55,9 @@ export async function GET(req: NextRequest) {
     if (issuedCookie) response.headers.set('set-cookie', issuedCookie);
     return response;
   } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
     console.error('GET /api/projects failed:', err);
     return NextResponse.json({ ok: false, error: 'Failed to list projects' }, { status: 500 });
   }
@@ -112,7 +116,22 @@ export async function POST(req: NextRequest) {
 
     // Ownership: mint (or reuse) the caller's anonymous token and stamp
     // it on the row so only this browser can ever read or delete it.
-    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const { token, issuedCookie } = await getOrCreateOwnerToken(req);
+
+    // Plan quota (monetization): free accounts can start a bounded
+    // number of projects per calendar month. Checked after the token
+    // resolves and before the expensive create, with the minted cookie
+    // attached so a first visit that hits the wall still gets its
+    // identity (the caller then sees exactly which projects exist).
+    const quota = await checkProjectQuota(token);
+    if (!quota.allowed) {
+      const res = NextResponse.json(
+        { ok: false, error: quota.reason, upgrade: true },
+        { status: 402 },
+      );
+      if (issuedCookie) res.headers.set('set-cookie', issuedCookie);
+      return res;
+    }
 
     // withSchemaRetry: the row carries ownerToken, one of the columns the
     // self-healing baseline adds on databases created before ownership
@@ -124,6 +143,9 @@ export async function POST(req: NextRequest) {
         data: { name, description, logoData: logo.logoDataUrl, logoMime: logo.mime, ownerToken: token, status: 'uploaded' },
       }),
     );
+    // Count the project against the caller's monthly quota - after the
+    // row exists, never on a failed attempt.
+    await consumeProject(token);
 
     const response = NextResponse.json(
       { ok: true, data: toProjectSummary(project, { thumbnailUrl: logo.thumbnailDataUrl }) },
@@ -132,6 +154,9 @@ export async function POST(req: NextRequest) {
     if (issuedCookie) response.headers.set('set-cookie', issuedCookie);
     return response;
   } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
     if (err instanceof LogoValidationError) {
       return NextResponse.json({ ok: false, error: err.message }, { status: 400 });
     }

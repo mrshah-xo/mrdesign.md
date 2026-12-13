@@ -327,6 +327,76 @@ The CLI is a thin, honest client over the public REST API (see [API](#api)) — 
 
 ---
 
+## MCP server
+
+`mcp/server.mjs` is a zero-dependency [Model Context Protocol](https://modelcontextprotocol.io)
+server that lets AI agents (Claude Desktop, Claude Code, Cursor, any MCP host) drive the
+whole pipeline as tools: create a project from a local logo file or URL, run the AI
+analysis, read the generated DESIGN.md, download the 10-artifact export package, pull
+shared packages and mint public share links.
+
+```bash
+# Claude Code
+claude mcp add mrdesign -- node /absolute/path/to/mrdesign.md/mcp/server.mjs
+```
+
+Claude Desktop / Cursor (`claude_desktop_config.json` / MCP settings):
+
+```json
+{
+  "mcpServers": {
+    "mrdesign": {
+      "command": "node",
+      "args": ["/absolute/path/to/mrdesign.md/mcp/server.mjs"],
+      "env": { "MRDESIGN_SERVER": "http://localhost:3000" }
+    }
+  }
+}
+```
+
+| Env var | Purpose |
+| --- | --- |
+| `MRDESIGN_SERVER` | Base URL of a running instance (default `http://localhost:3000`; point it at your deployed URL to drive production) |
+| `MRDESIGN_OWNER_TOKEN` | Force a specific anonymous owner token (otherwise one is minted on first call and persisted in `~/.mrdesign-mcp.json`) |
+| `MRDESIGN_LICENSE` | Pro/Studio license key - sent as `Authorization: Bearer`, works as the API identity |
+| `MRDESIGN_KEY` / `ZAI_API_KEY` | Bring-your-own-key for AI stages on BYOK servers |
+
+Tools: `mrdesign_status`, `mrdesign_list_projects`, `mrdesign_create_project`,
+`mrdesign_get_project`, `mrdesign_analyze`, `mrdesign_get_design_md`, `mrdesign_export`,
+`mrdesign_share`, `mrdesign_pull_shared`, and a raw `mrdesign_api` escape hatch for
+endpoints without a dedicated tool. Nothing but JSON-RPC goes to stdout; logs go to stderr.
+
+---
+
+## Monetization
+
+The app ships with a complete, dependency-free monetization layer - see
+[docs/monetization.md](docs/monetization.md) for the full plan and
+[the pricing page](https://ltd-xo.vercel.app/pricing) for the buyer-facing view.
+
+- **Plans**: Free (3 projects/month, DESIGN.md + tokens + JSON), Pro $12/mo
+  (unlimited + the full 10-artifact ZIP package), Studio $49/mo (white-label,
+  volume API). Quotas are enforced server-side (`402` + `upgrade: true`).
+- **License keys**: HMAC-signed, minted offline, verified in-process - sell them
+  through Gumroad/Lemon Squeezy with zero extra infrastructure:
+
+  ```bash
+  node scripts/make-license.mjs --plan pro --count 10        # mint 10 Pro keys
+  node scripts/make-license.mjs --verify "MRD-..."           # check any key
+  ```
+
+  Buyers activate on `/pricing`, or use the key directly as an API credential
+  (`Authorization: Bearer MRD-...` from the CLI/MCP server).
+- **Stripe subscriptions**: set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
+  `MRDESIGN_STRIPE_PRICE_PRO`, `MRDESIGN_STRIPE_PRICE_STUDIO`, `MRDESIGN_PUBLIC_URL`
+  and the checkout buttons on `/pricing` go live end to end (signature-verified
+  webhook flips the plan; no SDK dependency).
+- Server env: `MRDESIGN_BILLING_SECRET` - the HMAC secret for license keys. REQUIRED
+  in production (otherwise a `.billing-secret` file is generated beside `package.json`,
+  which is fine for local dev but not for real deployments).
+
+---
+
 ## Deployment
 
 ### Vercel
@@ -390,13 +460,16 @@ restart; the provider flips back to `postgresql` on the next `bun run dev` or `b
 
 ## API
 
-All endpoints answer the standard envelope `{ ok, data }` or `{ ok: false, error }`. Project routes are scoped to the anonymous owner cookie; the share routes are public and strictly read-only.
+All endpoints answer the standard envelope `{ ok, data }` or `{ ok: false, error }`. Project routes are scoped to the anonymous owner cookie; the share routes are public and strictly read-only. Paid plans add server-side quotas: hitting a limit answers `402 { ok: false, error, upgrade: true }`.
 
 | Method | Route | Purpose |
 | :-: | --- | --- |
 | `GET` | `/api/projects` | List projects |
 | `POST` | `/api/projects` | Create a project (multipart logo upload) |
 | `GET` | `/api/projects/:id` | Full project state |
+| `POST` | `/api/license/activate` | Bind a purchased license key to the caller (Pro/Studio) |
+| `GET` | `/api/billing/status` | Current plan + monthly usage for the caller |
+| `POST` | `/api/billing/checkout` | Start a Stripe Checkout session (when Stripe env is configured) |
 | `DELETE` | `/api/projects/:id` | Delete the caller's own project |
 | `POST` | `/api/projects/:id/analyze` | Run logo analysis |
 | `PUT` | `/api/projects/:id/audience` | Save audience profile |

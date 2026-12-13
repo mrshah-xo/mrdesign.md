@@ -14,7 +14,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { withSchemaRetry } from '@/lib/server/ensure-schema';
-import { getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
+import { isInvalidLicenseError, getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
+import { planForOwner } from '@/lib/server/plans';
 import {
   appendA11ySection,
   buildA11yReport,
@@ -38,7 +39,7 @@ function withCookie(res: NextResponse, issuedCookie: string | null): NextRespons
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const { token, issuedCookie } = await getOrCreateOwnerToken(req);
     const project = await withSchemaRetry(() =>
       db.project.findUnique({
         where: { id },
@@ -107,6 +108,23 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     }
 
     // ---------- .zip download (default) ----------
+    // Monetization: the complete 10-artifact ZIP package is a Pro/Studio
+    // feature; DESIGN.md, tokens.json and the JSON payload stay free.
+    const plan = await planForOwner(token);
+    if (!plan.zipExport) {
+      return withCookie(
+        NextResponse.json(
+          {
+            ok: false,
+            error:
+              'The complete ZIP design package (10 artifacts: Tailwind, shadcn theme, Figma tokens, a11y report, brand sheet...) is a Pro feature. DESIGN.md, tokens.json and JSON export stay free on every plan - upgrade on /pricing or activate a license key.',
+            upgrade: true,
+          },
+          { status: 402 },
+        ),
+        issuedCookie,
+      );
+    }
     const zipBuffer = await buildExportZip(
       project,
       project.design,
@@ -125,6 +143,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     });
     return withCookie(res, issuedCookie);
   } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
     console.error('GET /api/projects/[id]/export failed:', err);
     return NextResponse.json({ ok: false, error: 'Export failed' }, { status: 500 });
   }

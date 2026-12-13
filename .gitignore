@@ -62,3 +62,6 @@ server.log
 /tool-results/
 /agent-ctx/
 /.zscripts/
+
+# monetization signing secret (license keys)
+.billing-secret

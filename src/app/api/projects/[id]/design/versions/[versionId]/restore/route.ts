@@ -18,7 +18,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { withSchemaRetry } from '@/lib/server/ensure-schema';
-import { getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
+import { isInvalidLicenseError, getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
 import { rateLimit } from '@/lib/server/rate-limit';
 import { toProjectDetail } from '@/lib/server/export';
 
@@ -38,7 +38,7 @@ export async function POST(
       return NextResponse.json({ ok: false, error: limited }, { status: 429 });
     }
     const { id, versionId } = await params;
-    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const { token, issuedCookie } = await getOrCreateOwnerToken(req);
     const project = await withSchemaRetry(() =>
       db.project.findUnique({ where: { id }, select: { ownerToken: true } }),
     );
@@ -110,6 +110,9 @@ export async function POST(
     if (issuedCookie) response.headers.set('set-cookie', issuedCookie);
     return response;
   } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
     console.error('POST /api/projects/[id]/design/versions/[versionId]/restore failed:', err);
     return NextResponse.json({ ok: false, error: 'Could not restore the version' }, { status: 500 });
   }

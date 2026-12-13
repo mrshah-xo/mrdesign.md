@@ -10,7 +10,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { db } from '@/lib/db';
 import { withSchemaRetry } from '@/lib/server/ensure-schema';
-import { getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
+import { isInvalidLicenseError, getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
 import { safeJsonParse } from '@/lib/server/export';
 
 export const runtime = 'nodejs';
@@ -21,7 +21,7 @@ const VERSIONS_TAKE = 10;
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const { token, issuedCookie } = await getOrCreateOwnerToken(req);
     const project = await withSchemaRetry(() =>
       db.project.findUnique({ where: { id }, select: { ownerToken: true } }),
     );
@@ -51,6 +51,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     if (issuedCookie) response.headers.set('set-cookie', issuedCookie);
     return response;
   } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
     console.error('GET /api/projects/[id]/design/versions failed:', err);
     return NextResponse.json({ ok: false, error: 'Could not load the version history' }, { status: 500 });
   }

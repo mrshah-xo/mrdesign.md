@@ -175,3 +175,20 @@ model GenerationJob {
 
   @@index([projectId, kind])
 }
+
+// Monetization state per anonymous owner (src/lib/server/plans.ts).
+// The owner token doubles as the row key: browsers carry it in the
+// mrdesign_owner cookie, API/MCP callers present a license key that
+// resolves to it (src/lib/server/owner.ts).
+model OwnerBilling {
+  ownerToken       String    @id
+  plan             String    @default("free") // base plan (Stripe-managed)
+  licenseKey       String?   @unique
+  licensePlan      String? // pro | studio once a key is activated
+  activatedAt      DateTime?
+  monthStamp       String    @default("")
+  projectsUsed     Int       @default(0)
+  exportsUsed      Int       @default(0)
+  stripeCustomerId String?
+  updatedAt        DateTime  @updatedAt
+}

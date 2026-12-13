@@ -59,7 +59,7 @@ import {
   JOB_TS_SKEW_MS,
   STALE_JOB_MS,
 } from '@/lib/server/jobs';
-import { getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
+import { isInvalidLicenseError, getOrCreateOwnerToken, ownsProject } from '@/lib/server/owner';
 import { rateLimit } from '@/lib/server/rate-limit';
 
 export const runtime = 'nodejs';
@@ -271,7 +271,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       return NextResponse.json({ ok: false, error: limited }, { status: 429 });
     }
     const { id } = await params;
-    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const { token, issuedCookie } = await getOrCreateOwnerToken(req);
     // Ownership gate BEFORE any job is queued: strangers see a plain 404.
     const project = await db.project.findUnique({
       where: { id },
@@ -326,6 +326,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     after(() => runDesignPipeline(id, job.id, userKey));
     return jsonWithCookie({ ok: true, data: { job: publicJob(job) } }, issuedCookie);
   } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
     console.error('POST /api/projects/[id]/design failed:', err);
     const missing = isMissingUserKey(err);
     return NextResponse.json(
@@ -345,7 +348,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const { token, issuedCookie } = await getOrCreateOwnerToken(req);
     // Status polling is scoped to the owner too - job ids are not capabilities.
     const project = await db.project.findUnique({ where: { id }, select: { ownerToken: true } });
     if (!project || !ownsProject(project.ownerToken, token)) {
@@ -370,6 +373,9 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     // Derive the state from DB timestamps instead of failing with 404.
     return jsonWithCookie({ ok: true, data: await fallbackJobPayload(id, jobId) }, issuedCookie);
   } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
     console.error('GET /api/projects/[id]/design failed:', err);
     return NextResponse.json(
       { ok: false, error: 'Could not check generation status' },
@@ -465,7 +471,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       return NextResponse.json({ ok: false, error: limited }, { status: 429 });
     }
     const { id } = await params;
-    const { token, issuedCookie } = getOrCreateOwnerToken(req);
+    const { token, issuedCookie } = await getOrCreateOwnerToken(req);
     const project = await db.project.findUnique({
       where: { id },
       include: { design: true, analysis: true },
@@ -518,6 +524,9 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     };
     return jsonWithCookie({ ok: true, data: { design } }, issuedCookie);
   } catch (err) {
+    if (isInvalidLicenseError(err)) {
+      return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 401 });
+    }
     console.error('PUT /api/projects/[id]/design failed:', err);
     return NextResponse.json(
       { ok: false, error: 'Failed to update design' },
