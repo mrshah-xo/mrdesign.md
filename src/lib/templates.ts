@@ -60,12 +60,6 @@ export interface TemplateMeta {
   colors: TemplateColorSet;
   typography: { display: TemplateDisplayType | null; body: TemplateBodyType | null };
   radius: Record<string, string>;
-  /** Official brand mark: monochrome SVG (tintable) or full-color favicon PNG. */
-  logo?: string;
-  /** "svg" = single-path mark tinted via CSS mask; "png" = official favicon. */
-  logoKind?: 'svg' | 'png';
-  /** Official brand hex for the svg tint; the UI falls back to fg on low contrast. */
-  logoColor?: string;
   /** Canonical upstream DESIGN.md path (the provenance clue agents can follow). */
   sourceUrl?: string;
 }

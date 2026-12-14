@@ -64,10 +64,9 @@ const TIERS = [
     tagline: 'For agencies shipping client brands.',
     features: [
       'Everything in Pro',
-      'Priority pipeline queue',
-      'White-label use in client work',
-      'Volume API limits',
-      'Early access to template marketplace',
+      'Direct support from the builder',
+      'A say in what ships next',
+      'Early access to new features as they land',
     ],
   },
 ];

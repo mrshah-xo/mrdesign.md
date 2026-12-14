@@ -275,6 +275,23 @@ async function toolPullShared(args) {
     headers: { 'user-agent': UA },
     signal: AbortSignal.timeout(180000),
   });
+  // The ZIP follows the OWNER's plan: a free-owned share link answers
+  // 402 instead of a package. Fall back to the free JSON payload
+  // (DESIGN.md + tokens + metadata) so pull still delivers value.
+  if (res.status === 402) {
+    const free = await fetch(`${origin}/api/share/${m[1]}/export?format=json`, {
+      headers: { 'user-agent': UA },
+      signal: AbortSignal.timeout(120000),
+    });
+    if (!free.ok) throw new Error(`export download failed: HTTP ${free.status}`);
+    const out = outPathFor(args, 'shared-design-package.json');
+    writeFileSync(out, Buffer.from(await free.arrayBuffer()));
+    return [
+      'This design\'s owner is on the Free plan, so the 10-artifact ZIP is not shared -',
+      `wrote the free JSON package (DESIGN.md + tokens + metadata) to ${out} instead.`,
+      'The ZIP unlocks when the owner upgrades on /pricing.',
+    ].join(' ');
+  }
   if (!res.ok) throw new Error(`export download failed: HTTP ${res.status}`);
   const out = outPathFor(args, 'shared-design-package.zip');
   writeFileSync(out, Buffer.from(await res.arrayBuffer()));

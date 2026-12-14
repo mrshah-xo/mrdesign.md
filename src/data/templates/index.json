@@ -155,8 +155,6 @@
         "card": "16px",
         "full": "999px"
       },
-      "logo": "/templates/logos/1win.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/1win/DESIGN.md"
     },
     {
@@ -211,9 +209,6 @@
         "xl": "32px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/airbnb.svg",
-      "logoKind": "svg",
-      "logoColor": "#FF5A5F",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/airbnb/DESIGN.md"
     },
     {
@@ -267,9 +262,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/airtable.svg",
-      "logoKind": "svg",
-      "logoColor": "#18BFFF",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/airtable/DESIGN.md"
     },
     {
@@ -323,8 +315,6 @@
         "xl": "22px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/aljazeera.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/aljazeera/DESIGN.md"
     },
     {
@@ -379,9 +369,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/apple.svg",
-      "logoKind": "svg",
-      "logoColor": "#000000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/apple/DESIGN.md"
     },
     {
@@ -436,9 +423,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/binance.svg",
-      "logoKind": "svg",
-      "logoColor": "#F0B90B",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/binance/DESIGN.md"
     },
     {
@@ -493,9 +477,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/bmw.svg",
-      "logoKind": "svg",
-      "logoColor": "#0066B1",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/bmw/DESIGN.md"
     },
     {
@@ -548,9 +529,6 @@
         "md": "6px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/bmw-m.svg",
-      "logoKind": "svg",
-      "logoColor": "#0066B1",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/bmw-m/DESIGN.md"
     },
     {
@@ -601,9 +579,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/bugatti.svg",
-      "logoKind": "svg",
-      "logoColor": "#000000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/bugatti/DESIGN.md"
     },
     {
@@ -658,9 +633,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/cal.svg",
-      "logoKind": "svg",
-      "logoColor": "#292929",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/cal/DESIGN.md"
     },
     {
@@ -715,9 +687,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/claude.svg",
-      "logoKind": "svg",
-      "logoColor": "#D97757",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/claude/DESIGN.md"
     },
     {
@@ -772,8 +741,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/clay.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/clay/DESIGN.md"
     },
     {
@@ -827,9 +794,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/clickhouse.svg",
-      "logoKind": "svg",
-      "logoColor": "#FFCC01",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/clickhouse/DESIGN.md"
     },
     {
@@ -884,8 +848,6 @@
         "pill": "32px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/cohere.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/cohere/DESIGN.md"
     },
     {
@@ -941,9 +903,6 @@
         "pill": "100px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/coinbase.svg",
-      "logoKind": "svg",
-      "logoColor": "#0052FF",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/coinbase/DESIGN.md"
     },
     {
@@ -999,8 +958,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/composio.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/composio/DESIGN.md"
     },
     {
@@ -1056,8 +1013,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/cursor.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/cursor/DESIGN.md"
     },
     {
@@ -1107,9 +1062,6 @@
         "none": "0px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/dell-1996.svg",
-      "logoKind": "svg",
-      "logoColor": "#007DB8",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/dell-1996/DESIGN.md"
     },
     {
@@ -1153,9 +1105,6 @@
         "pill": "100px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/dji.svg",
-      "logoKind": "svg",
-      "logoColor": "#000000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/dji/DESIGN.md"
     },
     {
@@ -1212,9 +1161,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/elevenlabs.svg",
-      "logoKind": "svg",
-      "logoColor": "#000000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/elevenlabs/DESIGN.md"
     },
     {
@@ -1271,9 +1217,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/expo.svg",
-      "logoKind": "svg",
-      "logoColor": "#000020",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/expo/DESIGN.md"
     },
     {
@@ -1328,9 +1271,6 @@
         "xl": "12px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/ferrari.svg",
-      "logoKind": "svg",
-      "logoColor": "#D40000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/ferrari/DESIGN.md"
     },
     {
@@ -1385,9 +1325,6 @@
         "pill": "50px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/figma.svg",
-      "logoKind": "svg",
-      "logoColor": "#F24E1E",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/figma/DESIGN.md"
     },
     {
@@ -1443,9 +1380,6 @@
         "pill": "100px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/framer.svg",
-      "logoKind": "svg",
-      "logoColor": "#0055FF",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/framer/DESIGN.md"
     },
     {
@@ -1501,9 +1435,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/hashicorp.svg",
-      "logoKind": "svg",
-      "logoColor": "#000000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/hashicorp/DESIGN.md"
     },
     {
@@ -1559,9 +1490,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/hp.svg",
-      "logoKind": "svg",
-      "logoColor": "#0096D6",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/hp/DESIGN.md"
     },
     {
@@ -1616,8 +1544,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/ibm.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/ibm/DESIGN.md"
     },
     {
@@ -1673,9 +1599,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/intercom.svg",
-      "logoKind": "svg",
-      "logoColor": "#6AFDEF",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/intercom/DESIGN.md"
     },
     {
@@ -1729,8 +1652,6 @@
         "card": "40px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/jobright.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/jobright/DESIGN.md"
     },
     {
@@ -1772,8 +1693,6 @@
         "body": null
       },
       "radius": {},
-      "logo": "/templates/logos/kraken.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/kraken/DESIGN.md"
     },
     {
@@ -1815,9 +1734,6 @@
         "body": null
       },
       "radius": {},
-      "logo": "/templates/logos/lamborghini.svg",
-      "logoKind": "svg",
-      "logoColor": "#B6A272",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/lamborghini/DESIGN.md"
     },
     {
@@ -1873,9 +1789,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/linear.app.svg",
-      "logoKind": "svg",
-      "logoColor": "#5E6AD2",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/linear.app/DESIGN.md"
     },
     {
@@ -1914,8 +1827,6 @@
         "body": null
       },
       "radius": {},
-      "logo": "/templates/logos/lovable.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/lovable/DESIGN.md"
     },
     {
@@ -1957,9 +1868,6 @@
         "body": null
       },
       "radius": {},
-      "logo": "/templates/logos/mastercard.svg",
-      "logoKind": "svg",
-      "logoColor": "#EB001B",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/mastercard/DESIGN.md"
     },
     {
@@ -2015,8 +1923,6 @@
         "pill": "40px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/mercury.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/mercury/DESIGN.md"
     },
     {
@@ -2074,9 +1980,6 @@
         "full": "100px",
         "circle": "9999px"
       },
-      "logo": "/templates/logos/meta.svg",
-      "logoKind": "svg",
-      "logoColor": "#0467DF",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/meta/DESIGN.md"
     },
     {
@@ -2133,8 +2036,6 @@
         "hero": "32px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/minimax.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/minimax/DESIGN.md"
     },
     {
@@ -2189,9 +2090,6 @@
         "xxl": "24px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/mintlify.svg",
-      "logoKind": "svg",
-      "logoColor": "#18E299",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/mintlify/DESIGN.md"
     },
     {
@@ -2248,9 +2146,6 @@
         "feature": "32px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/miro.svg",
-      "logoKind": "svg",
-      "logoColor": "#050038",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/miro/DESIGN.md"
     },
     {
@@ -2305,8 +2200,6 @@
         "xxl": "20px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/mistral.ai.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/mistral.ai/DESIGN.md"
     },
     {
@@ -2361,9 +2254,6 @@
         "xxl": "24px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/mongodb.svg",
-      "logoKind": "svg",
-      "logoColor": "#47A248",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/mongodb/DESIGN.md"
     },
     {
@@ -2416,8 +2306,6 @@
         "full": "540px",
         "circle": "9999px"
       },
-      "logo": "/templates/logos/mydealz.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/mydealz/DESIGN.md"
     },
     {
@@ -2476,8 +2364,6 @@
         "tooltip": "20px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/nerdwallet.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/nerdwallet/DESIGN.md"
     },
     {
@@ -2530,9 +2416,6 @@
         "lg": "30px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/nike.svg",
-      "logoKind": "svg",
-      "logoColor": "#111111",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/nike/DESIGN.md"
     },
     {
@@ -2575,9 +2458,6 @@
         "lg": "10px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/nintendo-2001.svg",
-      "logoKind": "svg",
-      "logoColor": "#E60012",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/nintendo-2001/DESIGN.md"
     },
     {
@@ -2633,9 +2513,6 @@
         "xxxl": "24px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/notion.svg",
-      "logoKind": "svg",
-      "logoColor": "#000000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/notion/DESIGN.md"
     },
     {
@@ -2687,9 +2564,6 @@
         "sm": "2px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/nvidia.svg",
-      "logoKind": "svg",
-      "logoColor": "#76B900",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/nvidia/DESIGN.md"
     },
     {
@@ -2742,9 +2616,6 @@
         "lg": "12px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/ollama.svg",
-      "logoKind": "svg",
-      "logoColor": "#000000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/ollama/DESIGN.md"
     },
     {
@@ -2795,8 +2666,6 @@
         "sm": "4px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/opencode.ai.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/opencode.ai/DESIGN.md"
     },
     {
@@ -2851,9 +2720,6 @@
         "xl": "15px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/oracle.svg",
-      "logoKind": "svg",
-      "logoColor": "#F80000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/oracle/DESIGN.md"
     },
     {
@@ -2908,8 +2774,6 @@
         "xl": "40px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/oura.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/oura/DESIGN.md"
     },
     {
@@ -2962,9 +2826,6 @@
         "lg": "32px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/pinterest.svg",
-      "logoKind": "svg",
-      "logoColor": "#BD081C",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/pinterest/DESIGN.md"
     },
     {
@@ -3017,9 +2878,6 @@
         "lg": "16px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/playstation.svg",
-      "logoKind": "svg",
-      "logoColor": "#0070D1",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/playstation/DESIGN.md"
     },
     {
@@ -3073,9 +2931,6 @@
         "lg": "8px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/posthog.svg",
-      "logoKind": "svg",
-      "logoColor": "#000000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/posthog/DESIGN.md"
     },
     {
@@ -3130,9 +2985,6 @@
         "xl": "16px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/raycast.svg",
-      "logoKind": "svg",
-      "logoColor": "#FF6363",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/raycast/DESIGN.md"
     },
     {
@@ -3186,9 +3038,6 @@
         "pill": "46px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/renault.svg",
-      "logoKind": "svg",
-      "logoColor": "#FFCC33",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/renault/DESIGN.md"
     },
     {
@@ -3242,9 +3091,6 @@
         "lg": "16px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/replicate.svg",
-      "logoKind": "svg",
-      "logoColor": "#000000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/replicate/DESIGN.md"
     },
     {
@@ -3299,9 +3145,6 @@
         "xl": "16px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/resend.svg",
-      "logoKind": "svg",
-      "logoColor": "#000000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/resend/DESIGN.md"
     },
     {
@@ -3355,9 +3198,6 @@
         "xl": "28px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/revolut.svg",
-      "logoKind": "svg",
-      "logoColor": "#191C1F",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/revolut/DESIGN.md"
     },
     {
@@ -3399,8 +3239,6 @@
         "body": null
       },
       "radius": {},
-      "logo": "/templates/logos/runwayml.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/runwayml/DESIGN.md"
     },
     {
@@ -3442,9 +3280,6 @@
         "body": null
       },
       "radius": {},
-      "logo": "/templates/logos/sanity.svg",
-      "logoKind": "svg",
-      "logoColor": "#F03E2F",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/sanity/DESIGN.md"
     },
     {
@@ -3496,9 +3331,6 @@
         "md": "8px",
         "lg": "12px"
       },
-      "logo": "/templates/logos/sap.svg",
-      "logoKind": "svg",
-      "logoColor": "#0FAAFF",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/sap/DESIGN.md"
     },
     {
@@ -3553,9 +3385,6 @@
         "xxl": "18px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/sentry.svg",
-      "logoKind": "svg",
-      "logoColor": "#362D59",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/sentry/DESIGN.md"
     },
     {
@@ -3609,9 +3438,6 @@
         "xl": "20px",
         "pill": "9999px"
       },
-      "logo": "/templates/logos/shopify.svg",
-      "logoKind": "svg",
-      "logoColor": "#7AB55C",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/shopify/DESIGN.md"
     },
     {
@@ -3666,9 +3492,6 @@
         "xxl": "48px",
         "pill": "90px"
       },
-      "logo": "/templates/logos/slack.svg",
-      "logoKind": "svg",
-      "logoColor": "#4A154B",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/slack/DESIGN.md"
     },
     {
@@ -3719,9 +3542,6 @@
         "pill": "32px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/spacex.svg",
-      "logoKind": "svg",
-      "logoColor": "#000000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/spacex/DESIGN.md"
     },
     {
@@ -3763,9 +3583,6 @@
         "body": null
       },
       "radius": {},
-      "logo": "/templates/logos/spotify.svg",
-      "logoKind": "svg",
-      "logoColor": "#1ED760",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/spotify/DESIGN.md"
     },
     {
@@ -3807,9 +3624,6 @@
         "body": null
       },
       "radius": {},
-      "logo": "/templates/logos/starbucks.svg",
-      "logoKind": "svg",
-      "logoColor": "#006241",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/starbucks/DESIGN.md"
     },
     {
@@ -3863,9 +3677,6 @@
         "xl": "16px",
         "pill": "9999px"
       },
-      "logo": "/templates/logos/stripe.svg",
-      "logoKind": "svg",
-      "logoColor": "#635BFF",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/stripe/DESIGN.md"
     },
     {
@@ -3919,9 +3730,6 @@
         "xl": "16px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/supabase.svg",
-      "logoKind": "svg",
-      "logoColor": "#3FCF8E",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/supabase/DESIGN.md"
     },
     {
@@ -3975,8 +3783,6 @@
         "xl": "16px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/superhuman.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/superhuman/DESIGN.md"
     },
     {
@@ -4017,9 +3823,6 @@
         "body": null
       },
       "radius": {},
-      "logo": "/templates/logos/tesla.svg",
-      "logoKind": "svg",
-      "logoColor": "#CC0000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/tesla/DESIGN.md"
     },
     {
@@ -4061,8 +3864,6 @@
         "body": null
       },
       "radius": {},
-      "logo": "/templates/logos/theverge.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/theverge/DESIGN.md"
     },
     {
@@ -4114,8 +3915,6 @@
         "md": "8px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/together.ai.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/together.ai/DESIGN.md"
     },
     {
@@ -4170,9 +3969,6 @@
         "pill-tab": "36px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/uber.svg",
-      "logoKind": "svg",
-      "logoColor": "#000000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/uber/DESIGN.md"
     },
     {
@@ -4229,9 +4025,6 @@
         "pill": "100px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/vercel.svg",
-      "logoKind": "svg",
-      "logoColor": "#000000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/vercel/DESIGN.md"
     },
     {
@@ -4282,9 +4075,6 @@
         "pill-lg": "60px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/vodafone.svg",
-      "logoKind": "svg",
-      "logoColor": "#E60000",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/vodafone/DESIGN.md"
     },
     {
@@ -4338,8 +4128,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/voltagent.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/voltagent/DESIGN.md"
     },
     {
@@ -4392,9 +4180,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/warp.svg",
-      "logoKind": "svg",
-      "logoColor": "#01A4FF",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/warp/DESIGN.md"
     },
     {
@@ -4447,9 +4232,6 @@
         "md": "8px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/webflow.svg",
-      "logoKind": "svg",
-      "logoColor": "#146EF5",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/webflow/DESIGN.md"
     },
     {
@@ -4496,8 +4278,6 @@
         "none": "0px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/wired.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/wired/DESIGN.md"
     },
     {
@@ -4552,9 +4332,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/wise.svg",
-      "logoKind": "svg",
-      "logoColor": "#9FE870",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/wise/DESIGN.md"
     },
     {
@@ -4606,8 +4383,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/x.ai.png",
-      "logoKind": "png",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/x.ai/DESIGN.md"
     },
     {
@@ -4659,9 +4434,6 @@
         "pill": "9999px",
         "full": "9999px"
       },
-      "logo": "/templates/logos/zapier.svg",
-      "logoKind": "svg",
-      "logoColor": "#FF4F00",
       "sourceUrl": "https://github.com/VoltAgent/awesome-design-md/blob/main/design-md/zapier/DESIGN.md"
     }
   ],

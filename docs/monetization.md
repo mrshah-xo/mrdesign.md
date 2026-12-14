@@ -12,7 +12,7 @@
 | Segment | Pain | Willingness to pay | Priority |
 | --- | --- | --- | --- |
 | Indie hackers / vibe-coders shipping fast | Setting up tokens by hand wastes hours, AI output looks "slop" | Medium ($5-20/mo) | **Now** - the MCP server is aimed exactly here |
-| Freelance designers / small agencies | Client brand handoff decks and token files are unpaid busywork | High ($49+/mo) | Now (Studio tier + white-label clause) |
+| Freelance designers / small agencies | Client brand handoff decks and token files are unpaid busywork | High ($49+/mo) | Now (Studio tier) |
 | Dev shops with a design-system backlog | Consistent multi-brand theming | High (API volume) | Next - after the API product |
 | Template/theme sellers | Need token-perfect starting points | Medium | Later (marketplace) |
 
@@ -22,7 +22,7 @@
 | --- | --- | --- | --- |
 | **Free** | $0 | Full pipeline, 3 projects/month, DESIGN.md + tokens.json + JSON, share link | `projectsPerMonth: 3`, no ZIP |
 | **Pro** | $12/mo | Unlimited projects, the **10-artifact ZIP package** (Tailwind config, shadcn theme, tokens.css, Figma JSON, a11y report, brand sheet SVG...), API/MCP access via license key | unlimited |
-| **Studio** | $49/mo | Everything in Pro + priority queue + white-label clause for client work + volume API limits | unlimited |
+| **Studio** | $49/mo | Everything in Pro + direct support from the builder + a say in what ships next + early access to new features. Code-feature claims (team seats, white-label terms, volume limits) are added ONLY when the code ships them | unlimited |
 
 Anchoring logic: the ZIP package is the "wow, it's all done for me" artifact and is
 Pro-gated; DESIGN.md alone stays free because it is the marketing asset people
@@ -85,7 +85,7 @@ paste into repos, tweets and issues (every DESIGN.md in the wild is an ad).
 **Days 61-90 - API product**
 - Metered API tier (per-export packs) with the same license identity.
 - Template marketplace private beta with 10 seed creators (70/30).
-- Studio white-label case study with one real agency.
+- Studio case study with one real agency.
 - Target: $1.5-2k MRR combined; marketplace GMV $200.
 
 ## 6. What is already shipped vs. what this plan assumes

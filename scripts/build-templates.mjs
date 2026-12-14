@@ -11,12 +11,12 @@
 //
 // The script is committed for provenance; its OUTPUT is committed
 // too, so the app never needs the upstream repo at runtime.
-// Follow-ups after a rebuild:
-//   node scripts/fetch-template-logos.mjs   (refresh brand marks)
 // Every written DESIGN.md carries the agent-readable provenance
-// comment (see stamp-template-provenance.mjs); logo/sourceUrl fields
-// are carried over from an existing index.json so a rebuild never
-// wipes them.
+// comment (see stamp-template-provenance.mjs); the per-template
+// sourceUrl is derived from the slug on each rebuild. Deliberately
+// NO brand-logo fields anywhere: official trademark marks in a
+// monetized gallery are a takedown risk - the UI renders neutral
+// typographic monograms instead.
 // ============================================================
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs'
@@ -311,15 +311,6 @@ const categories = parseReadmeCategories()
 mkdirSync(OUT_DATA, { recursive: true })
 mkdirSync(OUT_PUBLIC, { recursive: true })
 
-// Existing logo fields survive a rebuild (fetch-template-logos.mjs owns them).
-let previousTemplates = []
-try {
-  previousTemplates = JSON.parse(readFileSync(join(OUT_DATA, 'index.json'), 'utf8')).templates ?? []
-} catch {
-  /* first build - nothing to carry over */
-}
-const logoBySlug = new Map(previousTemplates.filter((t) => t.logo).map((t) => [t.slug, t]))
-
 const templates = []
 const catOf = {}
 for (const c of categories) {
@@ -397,15 +388,6 @@ const index = {
   categories: categoriesOut,
   bestFor: BEST_FOR,
   templates,
-}
-// Carry over brand-mark fields fetched by fetch-template-logos.mjs.
-for (const t of templates) {
-  const prev = logoBySlug.get(t.slug)
-  if (prev) {
-    t.logo = prev.logo
-    t.logoKind = prev.logoKind
-    if (prev.logoColor) t.logoColor = prev.logoColor
-  }
 }
 writeFileSync(join(OUT_DATA, 'index.json'), JSON.stringify(index, null, 2))
 

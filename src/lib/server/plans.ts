@@ -14,7 +14,9 @@
 // Free:  3 new projects / month, DESIGN.md + tokens + JSON export,
 //        no ZIP design package
 // Pro:   unlimited projects, the full 10-artifact ZIP package
-// Studio: everything Pro has (team/white-label features land later)
+// Studio: everything Pro has today, plus service-level promises
+//        (support, roadmap input). Code-feature claims live here
+//        ONLY once the code actually ships them.
 // ============================================================
 
 import { db } from '@/lib/db';
@@ -70,10 +72,9 @@ export const PLANS: Record<string, PlanDef> = {
     tagline: 'For agencies shipping client brands.',
     features: [
       'Everything in Pro',
-      'Priority pipeline queue',
-      'White-label use in client work',
-      'Volume API limits',
-      'Early access to template marketplace',
+      'Direct support from the builder',
+      'A say in what ships next',
+      'Early access to new features as they land',
     ],
   },
 };

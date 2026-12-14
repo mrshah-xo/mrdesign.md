@@ -247,8 +247,8 @@ export function TemplateDetail({
         </div>
         <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground/80">
           Independent analysis of publicly observable design patterns, curated as a starting point for
-          inspiration. Not affiliated with or endorsed by {template.name}; its name and logo are trademarks
-          of their respective owner.
+          inspiration. Not affiliated with or endorsed by {template.name}; its name is a trademark
+          of its respective owner.
         </p>
         {template.sourceUrl && (
           <p className="mt-1.5 flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground/80">

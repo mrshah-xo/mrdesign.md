@@ -10,6 +10,11 @@
 //   node scripts/make-license.mjs --plan studio --count 1 --days 365
 //   node scripts/make-license.mjs --verify "MRD-xxxx.yyyy"
 //
+// Keys default to ONE YEAR of validity (--days 365). A $12 key that
+// never expires is a lifetime Pro sale by accident - pick the term
+// deliberately: --days 31 for monthly keys, --days 0 only when you
+// truly mean a lifetime grant.
+//
 // The signing secret is MRDESIGN_BILLING_SECRET, or the
 // .billing-secret file beside package.json (created by the server
 // on first use, gitignored). Mint keys on the machine that holds
@@ -97,14 +102,23 @@ if (verifyTarget) {
 
 const plan = (argOf('--plan') || '').toLowerCase();
 const count = Math.max(1, Math.min(100, parseInt(argOf('--count') || '1', 10)));
-const days = parseInt(argOf('--days') || '0', 10); // 0 = never expires
+const days = parseInt(argOf('--days') || '365', 10); // default 365; 0 = explicit lifetime
 
 if (plan !== 'pro' && plan !== 'studio') {
-  console.error('usage: node scripts/make-license.mjs --plan pro|studio [--count N] [--days N]');
+  console.error('usage: node scripts/make-license.mjs --plan pro|studio [--count N] [--days N]  (default 365; 0 = lifetime)');
   console.error('       node scripts/make-license.mjs --verify "MRD-..."');
   process.exit(1);
 }
 
 for (let i = 0; i < count; i++) {
   console.log(mint(plan, days));
+}
+
+// Term report on stderr - stdout stays keys-only so piping/looping
+// over minted keys keeps working.
+if (days > 0) {
+  const until = new Date(Date.now() + days * 86400 * 1000).toISOString().slice(0, 10);
+  console.error(`[make-license] ${count} ${plan} key(s) minted, valid ${days} days (until ${until}). Pass --days 0 only for a deliberate lifetime grant.`);
+} else {
+  console.error(`[make-license] ${count} ${plan} key(s) minted, NEVER expiring (explicit lifetime via --days 0).`);
 }
