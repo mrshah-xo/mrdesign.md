@@ -233,12 +233,26 @@ export default function PricingPage() {
                 </ul>
                 <div className="mt-6">
                   {tier.key === 'free' ? (
-                    <Button variant="outline" className="w-full rounded-full" disabled={isCurrent}>
+                    // Status pill, not a fake button: the shadcn outline variant
+                    // paints bg-background (white) and inherits this page's
+                    // text-white - white-on-white, invisible. A plain pill with
+                    // explicit colors is always legible on the dark page.
+                    <div
+                      aria-current={isCurrent ? 'true' : undefined}
+                      className="flex h-9 w-full items-center justify-center rounded-full border border-white/20 bg-white/[0.04] text-sm text-white/75"
+                    >
                       {isCurrent ? 'Your plan' : 'Default plan'}
-                    </Button>
+                    </div>
                   ) : (
                     <Button
-                      className="w-full rounded-full"
+                      className={
+                        'w-full rounded-full ' +
+                        (tier.key === 'pro'
+                          ? ''
+                          : // Studio (outline): override the light-theme tokens -
+                            // bg-background + inherited text-white are white on white.
+                            'border-white/25 bg-transparent text-white hover:bg-white/10 hover:text-white')
+                      }
                       variant={tier.key === 'pro' ? 'default' : 'outline'}
                       disabled={isCurrent || checkoutBusy === tier.key}
                       onClick={() => checkout(tier.key)}
