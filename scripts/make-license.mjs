@@ -15,11 +15,16 @@
 // deliberately: --days 31 for monthly keys, --days 0 only when you
 // truly mean a lifetime grant.
 //
-// The signing secret is MRDESIGN_BILLING_SECRET, or the
-// .billing-secret file beside package.json (created by the server
-// on first use, gitignored). Mint keys on the machine that holds
-// the SAME secret as the deployment that will verify them - in
-// production set MRDESIGN_BILLING_SECRET on both.
+// The signing secret resolves in the same order the server uses:
+//   1. MRDESIGN_BILLING_SECRET in the environment
+//   2. MRDESIGN_BILLING_SECRET in .env.local, then .env (what Next.js
+//      loads for `next dev` / `next start`)
+//   3. the .billing-secret file beside package.json (created on first
+//      use, gitignored)
+// Keys ONLY verify on a deployment holding that same secret, so mint
+// keys on the machine that runs the app that will accept them. Minting
+// on a different machine (or a fresh clone) produces keys the app
+// rejects with a signing-secret mismatch.
 //
 // Key shape: MRD-<payload_b64url>.<hmac_b64url>
 //   payload = { p: "pro"|"studio", iat, exp, n }   exp 0 = never
@@ -39,22 +44,51 @@ function argOf(flag) {
 const REPO_ROOT = resolve(new URL('.', import.meta.url).pathname, '..');
 const SECRET_FILE = join(REPO_ROOT, '.billing-secret');
 
+// Minimal .env reader (no dependencies): NAME=VALUE lines, optional
+// quotes/export prefix, comments and blanks skipped. Returns the first
+// file that defines the name - .env.local before .env, matching
+// Next.js precedence so the minter agrees with `next dev`.
+function envFileValue(name) {
+  for (const file of ['.env.local', '.env']) {
+    const path = join(REPO_ROOT, file);
+    if (!existsSync(path)) continue;
+    for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
+      const m = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$/.exec(line);
+      if (!m || m[1] !== name || !m[2]) continue;
+      let value = m[2];
+      if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+        value = value.slice(1, -1);
+      }
+      if (value) return { value, file };
+    }
+  }
+  return null;
+}
+
 function billingSecret() {
   const fromEnv = process.env.MRDESIGN_BILLING_SECRET;
-  if (fromEnv && fromEnv.trim()) return fromEnv.trim();
+  if (fromEnv && fromEnv.trim()) return { secret: fromEnv.trim(), source: 'MRDESIGN_BILLING_SECRET (environment)' };
+  const fromEnvFile = envFileValue('MRDESIGN_BILLING_SECRET');
+  if (fromEnvFile) return { secret: fromEnvFile.value, source: `MRDESIGN_BILLING_SECRET (${fromEnvFile.file})` };
   if (existsSync(SECRET_FILE)) {
     const fromFile = readFileSync(SECRET_FILE, 'utf8').trim();
-    if (fromFile) return fromFile;
+    if (fromFile) return { secret: fromFile, source: '.billing-secret file' };
   }
   // Same fallback as the server: create the file once, use it forever.
   const generated = randomBytes(32).toString('hex');
   writeFileSync(SECRET_FILE, generated + '\n', { mode: 0o600 });
-  console.error(`[make-license] generated a new signing secret at ${SECRET_FILE}`);
-  return generated;
+  return { secret: generated, source: `.billing-secret file (newly generated at ${SECRET_FILE})` };
+}
+
+let resolvedSecret = null;
+
+function secret() {
+  if (!resolvedSecret) resolvedSecret = billingSecret();
+  return resolvedSecret;
 }
 
 function sign(payloadB64) {
-  return createHmac('sha256', billingSecret()).update(payloadB64).digest('base64url');
+  return createHmac('sha256', secret().secret).update(payloadB64).digest('base64url');
 }
 
 function mint(plan, days) {
@@ -94,6 +128,12 @@ function verify(key) {
 // ---------- CLI ----------
 
 const verifyTarget = argOf('--verify');
+
+// Make mismatches visible before anyone wastes a key: which secret is
+// signing (mint) or checking (verify), and the consequence of it.
+console.error(`[make-license] secret in use: ${secret().source}`);
+console.error('[make-license] keys verify only where that same secret exists (the machine that runs the app)');
+
 if (verifyTarget) {
   const result = verify(verifyTarget);
   console.log(JSON.stringify(result, null, 2));

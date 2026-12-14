@@ -21,7 +21,7 @@ import { db } from '@/lib/db';
 import { withSchemaRetry } from '@/lib/server/ensure-schema';
 import { isInvalidLicenseError, getOrCreateOwnerToken } from '@/lib/server/owner';
 import { rateLimit } from '@/lib/server/rate-limit';
-import { verifyLicenseKey } from '@/lib/server/license';
+import { verifyLicenseKeyDetailed } from '@/lib/server/license';
 
 export const runtime = 'nodejs';
 
@@ -40,13 +40,22 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: false, error: 'License key is required' }, { status: 400 });
     }
 
-    const license = verifyLicenseKey(key);
-    if (!license) {
-      return NextResponse.json(
-        { ok: false, error: 'That license key is not valid (bad signature or expired)' },
-        { status: 400 },
-      );
+    // Rejections explain themselves: the overwhelmingly common real-world
+    // failure is a key minted on a machine holding a DIFFERENT billing
+    // secret than this deployment (a fresh clone auto-generates its own
+    // .billing-secret) - so that message tells the holder exactly how to
+    // get keys that activate here.
+    const result = verifyLicenseKeyDetailed(key);
+    if (!result.license) {
+      const message =
+        result.reason === 'expired'
+          ? `This license key expired on ${result.expiredAt?.slice(0, 10) ?? 'an earlier date'}.`
+          : result.reason === 'bad-signature'
+            ? 'This key was not minted for this deployment (signing-secret mismatch). A key only verifies where the same MRDESIGN_BILLING_SECRET (or .billing-secret file) exists as on the machine that minted it. To get keys that activate here, run this on the machine that serves the app: node scripts/make-license.mjs --plan pro'
+            : "That doesn't look like a license key - expected the MRD-<payload>.<signature> shape printed by scripts/make-license.mjs.";
+      return NextResponse.json({ ok: false, error: message }, { status: 400 });
     }
+    const license = result.license;
 
     const { token, issuedCookie } = await getOrCreateOwnerToken(req);
 

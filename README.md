@@ -375,8 +375,9 @@ The app ships with a complete, dependency-free monetization layer - see
 [the pricing page](https://ltd-xo.vercel.app/pricing) for the buyer-facing view.
 
 - **Plans**: Free (3 projects/month, DESIGN.md + tokens + JSON), Pro $12/mo
-  (unlimited + the full 10-artifact ZIP package), Studio $49/mo (white-label,
-  volume API). Quotas are enforced server-side (`402` + `upgrade: true`).
+  (unlimited + the full 10-artifact ZIP package), Studio $49/mo (everything in
+  Pro + direct support from the builder + a say in what ships next + early
+  access). Quotas are enforced server-side (`402` + `upgrade: true`).
 - **License keys**: HMAC-signed, minted offline, verified in-process - sell them
   through Gumroad/Lemon Squeezy with zero extra infrastructure:
 
@@ -387,6 +388,15 @@ The app ships with a complete, dependency-free monetization layer - see
 
   Buyers activate on `/pricing`, or use the key directly as an API credential
   (`Authorization: Bearer MRD-...` from the CLI/MCP server).
+
+  **Mint keys on the machine that runs the app that will accept them.** The
+  signature is HMAC over that deployment's signing secret, resolved in this
+  order by BOTH the server and the minter: `MRDESIGN_BILLING_SECRET` in the
+  environment, then `MRDESIGN_BILLING_SECRET=` in `.env.local`/`.env`, then
+  the auto-generated `.billing-secret` file beside `package.json` - and the
+  minter prints which source it used. A key minted anywhere else (another
+  machine, another clone, another deployment) is rejected on activation with
+  a signing-secret mismatch message that says exactly this.
 - **Stripe subscriptions**: set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`,
   `MRDESIGN_STRIPE_PRICE_PRO`, `MRDESIGN_STRIPE_PRICE_STUDIO`, `MRDESIGN_PUBLIC_URL`
   and the checkout buttons on `/pricing` go live end to end (signature-verified

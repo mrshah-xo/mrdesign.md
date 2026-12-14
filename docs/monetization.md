@@ -38,6 +38,13 @@ paste into repos, tweets and issues (every DESIGN.md in the wild is an ad).
    serves browser users AND API/MCP users. 30-minute path from this repo to
    collectible money: create a Gumroad product "MrDesign Pro - $12", mint 100
    keys, paste them into the license delivery.
+   One rule when minting: a key only verifies on a deployment holding the SAME
+   signing secret as the machine that minted it (`MRDESIGN_BILLING_SECRET` env
+   var, then `.env.local`/`.env`, then the auto-created `.billing-secret` file -
+   the minter prints which source it used). Mint on the machine that serves the
+   app, or copy the secret to the host. A key minted elsewhere is rejected on
+   activation with a signing-secret mismatch message that explains this - a
+   self-diagnosing error, not a dead end.
 2. **Stripe subscriptions (code shipped, needs Stripe keys).** Set
    `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `MRDESIGN_STRIPE_PRICE_PRO`,
    `MRDESIGN_STRIPE_PRICE_STUDIO`, `MRDESIGN_PUBLIC_URL` on the deployment

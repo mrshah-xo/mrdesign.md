@@ -112,30 +112,56 @@ export interface VerifiedLicense extends LicensePayload {
   raw: string;
 }
 
+export type LicenseRejectReason =
+  | 'malformed' // not the MRD-<payload>.<sig> shape at all
+  | 'bad-signature' // well-formed, but signed with a DIFFERENT billing secret (or forged)
+  | 'expired'; // correctly signed, past its exp
+
+export interface LicenseVerifyResult {
+  license: VerifiedLicense | null;
+  reason?: LicenseRejectReason;
+  /** ISO timestamp of the expiry, present only for reason 'expired'. */
+  expiredAt?: string;
+}
+
+/**
+ * Verify a presented key and report WHY it failed, so the activation
+ * UI can give the holder an actionable message (the common real-world
+ * case: the key was minted on a machine/deployment holding a different
+ * billing secret than the one verifying it).
+ */
+export function verifyLicenseKeyDetailed(key: string): LicenseVerifyResult {
+  const trimmed = (key || '').trim();
+  if (!trimmed.startsWith(KEY_PREFIX)) return { license: null, reason: 'malformed' };
+  const rest = trimmed.slice(KEY_PREFIX.length);
+  const dot = rest.indexOf('.');
+  if (dot <= 0 || dot === rest.length - 1) return { license: null, reason: 'malformed' };
+  const payloadB64 = rest.slice(0, dot);
+  const sigB64 = rest.slice(dot + 1);
+  if (!sigMatches(payloadB64, sigB64)) return { license: null, reason: 'bad-signature' };
+
+  let payload: LicensePayload;
+  try {
+    const decoded = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as LicensePayload;
+    if ((decoded.p !== 'pro' && decoded.p !== 'studio') || typeof decoded.exp !== 'number') {
+      return { license: null, reason: 'malformed' };
+    }
+    payload = decoded;
+  } catch {
+    return { license: null, reason: 'malformed' };
+  }
+  if (payload.exp > 0 && payload.exp * 1000 < Date.now()) {
+    return { license: null, reason: 'expired', expiredAt: new Date(payload.exp * 1000).toISOString() };
+  }
+  return { license: { ...payload, raw: payloadB64 } };
+}
+
 /**
  * Verify a presented key. Returns the decoded payload with its raw
  * signed string, or null when the key is malformed, forged or expired.
  */
 export function verifyLicenseKey(key: string): VerifiedLicense | null {
-  const trimmed = (key || '').trim();
-  if (!trimmed.startsWith(KEY_PREFIX)) return null;
-  const rest = trimmed.slice(KEY_PREFIX.length);
-  const dot = rest.indexOf('.');
-  if (dot <= 0 || dot === rest.length - 1) return null;
-  const payloadB64 = rest.slice(0, dot);
-  const sigB64 = rest.slice(dot + 1);
-  if (!sigMatches(payloadB64, sigB64)) return null;
-
-  let payload: LicensePayload;
-  try {
-    const decoded = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as LicensePayload;
-    if ((decoded.p !== 'pro' && decoded.p !== 'studio') || typeof decoded.exp !== 'number') return null;
-    payload = decoded;
-  } catch {
-    return null;
-  }
-  if (payload.exp > 0 && payload.exp * 1000 < Date.now()) return null;
-  return { ...payload, raw: payloadB64 };
+  return verifyLicenseKeyDetailed(key).license;
 }
 
 /**
