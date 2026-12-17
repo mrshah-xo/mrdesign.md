@@ -13,11 +13,14 @@
 import { useState } from 'react'
 import {
   ArrowUpRight,
+  Boxes,
   Check,
   ChevronDown,
   Copy,
   ExternalLink,
   Globe,
+  Shapes,
+  Sparkles,
   Terminal,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -31,6 +34,7 @@ import type {
   LibraryResource,
   PatternResource,
   PromptResource,
+  ResourceCategory,
   ResourceLabel,
   ToolResource,
 } from '@/components/skills/skills-resources'
@@ -327,6 +331,240 @@ function LivePreview({ kind }: { kind: NonNullable<PatternResource['preview']> }
   )
 }
 
+// ---------------- card visuals ----------------
+
+/**
+ * Decorative card header art. Deliberately typographic / schematic -
+ * never a fake screenshot of someone else's UI. Each category gets its
+ * own motif so a scan of the grid reads by shape, not by text.
+ */
+function LibraryVisual({ resource }: { resource: LibraryResource }) {
+  const initial = (resource.name.replace(/[^A-Za-z0-9]/g, '').charAt(0) || '\u00b7').toUpperCase()
+  return (
+    <div className="relative flex h-24 items-center overflow-hidden rounded-lg border border-border/70 bg-gradient-to-br from-sky-500/10 via-transparent to-indigo-500/10">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-3 -top-7 select-none text-[72px] font-bold leading-none text-foreground/[0.06]"
+      >
+        {initial}
+      </span>
+      <span className="ml-4 inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-lg font-semibold text-gray-900 shadow-sm dark:text-gray-50">
+        {initial}
+      </span>
+      <span className="ml-3 flex min-w-0 flex-col">
+        <span className="truncate text-[13px] font-medium text-gray-900 dark:text-gray-50">
+          {resource.name}
+        </span>
+        <span className="truncate text-[11px] text-muted-foreground">
+          {resource.technologies.slice(0, 3).join(' \u00b7 ')}
+        </span>
+      </span>
+    </div>
+  )
+}
+
+function ToolVisual({ command }: { command?: string }) {
+  const first = (command ?? 'npx @mrdesign/cli init').split('\n')[0]
+  return (
+    <div className="h-24 overflow-hidden rounded-lg border border-border/70 bg-zinc-900 px-3 py-2.5 font-mono text-[12px] leading-relaxed text-zinc-100 shadow-inner dark:bg-black/70">
+      <div className="mb-1.5 flex items-center gap-1.5">
+        <span className="size-2 rounded-full bg-red-400/80" aria-hidden />
+        <span className="size-2 rounded-full bg-amber-400/80" aria-hidden />
+        <span className="size-2 rounded-full bg-emerald-400/80" aria-hidden />
+        <span className="ml-1 text-[10px] text-zinc-500">terminal</span>
+      </div>
+      <p className="truncate">
+        <span className="text-emerald-400">$</span> {first}
+      </p>
+      <p className="text-[11px] text-zinc-500">…runs where you already work</p>
+    </div>
+  )
+}
+
+function PromptVisual({ resource }: { resource: PromptResource }) {
+  return (
+    <div className="relative flex h-24 items-center overflow-hidden rounded-lg border border-border/70 bg-gradient-to-br from-amber-400/10 via-transparent to-fuchsia-500/10">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-1 -top-7 select-none font-serif text-[80px] leading-none text-foreground/[0.06]"
+      >
+        &ldquo;
+      </span>
+      <Sparkles className="ml-4 size-5 shrink-0 text-amber-500/80" aria-hidden />
+      <span className="ml-3 flex min-w-0 flex-col">
+        <span className="truncate text-[13px] font-medium text-gray-900 dark:text-gray-50">
+          {resource.name}
+        </span>
+        <span className="truncate text-[11px] text-muted-foreground">
+          paste-ready prompt · copy in one click
+        </span>
+      </span>
+    </div>
+  )
+}
+
+/** Full-width mini demo riding the real components - the pattern card header. */
+function PatternVisual({ resource }: { resource: PatternResource }) {
+  if (resource.preview) {
+    return (
+      <div className="flex h-32 items-center justify-center overflow-hidden rounded-lg border border-border/70 bg-muted/30">
+        <LivePreview kind={resource.preview} />
+      </div>
+    )
+  }
+  return (
+    <div className="flex h-24 items-center gap-3 overflow-hidden rounded-lg border border-border/70 bg-gradient-to-br from-emerald-500/10 via-transparent to-sky-500/10 px-4">
+      <Shapes className="size-5 shrink-0 text-emerald-600/70 dark:text-emerald-300/70" aria-hidden />
+      <p className="line-clamp-2 text-[12px] leading-relaxed text-muted-foreground">
+        {resource.what}
+      </p>
+    </div>
+  )
+}
+
+// ---------------- shared frames ----------------
+
+/**
+ * Mini browser chrome around real media (the app's own demo video or
+ * screenshots). Purely presentational - the frame makes a plain <video>
+ * or <Image> read as "this is the product running".
+ */
+export function BrowserFrame({
+  caption,
+  url = 'mrdesign.md',
+  children,
+}: {
+  caption?: string
+  url?: string
+  children: React.ReactNode
+}) {
+  return (
+    <figure className="w-full">
+      <div className="overflow-hidden rounded-xl border border-border bg-card shadow-[0_18px_50px_rgb(0_0_0/0.10)]">
+        <div className="flex items-center gap-2 border-b border-border/70 bg-muted/50 px-3 py-2">
+          <span className="size-2.5 rounded-full bg-red-400/80" aria-hidden />
+          <span className="size-2.5 rounded-full bg-amber-400/80" aria-hidden />
+          <span className="size-2.5 rounded-full bg-emerald-400/80" aria-hidden />
+          <span className="ml-2 min-w-0 flex-1 truncate rounded-md border border-border/70 bg-card px-2.5 py-1 text-center text-[11px] text-muted-foreground">
+            {url}
+          </span>
+        </div>
+        <div className="relative aspect-[16/10] bg-muted">{children}</div>
+      </div>
+      {caption && (
+        <figcaption className="mt-2.5 text-center text-xs leading-relaxed text-muted-foreground">
+          {caption}
+        </figcaption>
+      )}
+    </figure>
+  )
+}
+
+// ---------------- category tiles ----------------
+
+const CATEGORY_ICONS: Record<ResourceCategory, typeof Boxes> = {
+  libraries: Boxes,
+  tools: Terminal,
+  prompts: Sparkles,
+  patterns: Shapes,
+}
+
+/** Tiny schematic strip per category - shape, not text. */
+function TileMotif({ category }: { category: ResourceCategory }) {
+  if (category === 'libraries') {
+    return (
+      <span className="flex items-center gap-1.5" aria-hidden>
+        {['S', 'R', 'M', 'A'].map((letter) => (
+          <span
+            key={letter}
+            className="inline-flex size-7 items-center justify-center rounded-lg border border-border bg-card text-[11px] font-semibold text-gray-900 shadow-sm dark:text-gray-50"
+          >
+            {letter}
+          </span>
+        ))}
+        <span className="text-[11px] font-medium text-muted-foreground">+4</span>
+      </span>
+    )
+  }
+  if (category === 'tools') {
+    return (
+      <span
+        aria-hidden
+        className="inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-3 py-1.5 font-mono text-[11px] text-zinc-100 dark:bg-black/70"
+      >
+        <span className="text-emerald-400">&gt;_</span>
+        <span className="text-zinc-400">npx mrdesign</span>
+      </span>
+    )
+  }
+  if (category === 'prompts') {
+    return (
+      <span aria-hidden className="inline-flex items-center gap-1.5">
+        <Sparkles className="size-4 text-amber-500/80" />
+        <span className="inline-flex items-center rounded-lg border border-border bg-card px-3 py-1.5 text-[11px] text-muted-foreground shadow-sm">
+          paste &amp; run
+        </span>
+      </span>
+    )
+  }
+  return (
+    <span aria-hidden className="inline-flex items-center gap-1.5">
+      <span className="size-7 rounded-lg border border-border bg-gradient-to-br from-emerald-400/40 to-sky-400/40 shadow-sm" />
+      <span className="inline-flex h-7 items-center rounded-full bg-btn-ink px-3 text-[10px] font-medium text-btn-ink-fg">
+        ink
+      </span>
+      <span className="size-7 rounded-full border border-white/40 bg-white/30 shadow-sm backdrop-blur-[2px]" />
+    </span>
+  )
+}
+
+/** Direct-access tile: one click lands the visitor inside a category. */
+export function CategoryTile({
+  category,
+  count,
+  blurb,
+  onPick,
+}: {
+  category: ResourceCategory
+  count: number
+  blurb: string
+  onPick: () => void
+}) {
+  const Icon = CATEGORY_ICONS[category]
+  return (
+    <button
+      type="button"
+      onClick={onPick}
+      className="group flex cursor-pointer flex-col gap-3 rounded-xl border border-border bg-card p-5 text-left shadow-sm transition-all duration-150 hover:border-foreground/25 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:scale-[0.99]"
+    >
+      <span className="flex items-center justify-between gap-2">
+        <span className="inline-flex size-9 items-center justify-center rounded-lg border border-border bg-muted/60 text-muted-foreground transition-colors group-hover:text-foreground">
+          <Icon className="size-4.5" aria-hidden />
+        </span>
+        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+          {count} {count === 1 ? 'resource' : 'resources'}
+          <ArrowUpRight className="size-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden />
+        </span>
+      </span>
+      <span className="flex min-h-[34px] items-center">
+        <TileMotif category={category} />
+      </span>
+      <span className="flex flex-col">
+        <span className="text-[15px] font-semibold tracking-tight text-gray-900 dark:text-gray-50">
+          {category === 'libraries'
+            ? 'UI Libraries'
+            : category === 'tools'
+              ? 'CLI & Tools'
+              : category === 'prompts'
+                ? 'AI Prompts'
+                : 'Design Patterns'}
+        </span>
+        <span className="mt-0.5 text-[13px] leading-relaxed text-muted-foreground">{blurb}</span>
+      </span>
+    </button>
+  )
+}
+
 // ---------------- shared card frame ----------------
 
 function Card({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -351,6 +589,9 @@ function CardBody({ children }: { children: React.ReactNode }) {
 export function LibraryCard({ resource }: { resource: LibraryResource }) {
   return (
     <Card>
+      <div className="px-5 pt-5">
+        <LibraryVisual resource={resource} />
+      </div>
       <CardBody>
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-[13px] text-muted-foreground">
@@ -386,6 +627,9 @@ export function LibraryCard({ resource }: { resource: LibraryResource }) {
 export function ToolCard({ resource }: { resource: ToolResource }) {
   return (
     <Card>
+      <div className="px-5 pt-5">
+        <ToolVisual command={resource.command} />
+      </div>
       <CardBody>
         <div className="flex items-center justify-between gap-2">
           <EnvChip environment={resource.environment} />
@@ -419,6 +663,9 @@ export function PromptCard({ resource }: { resource: PromptResource }) {
   const [expanded, setExpanded] = useState(false)
   return (
     <Card>
+      <div className="px-5 pt-5">
+        <PromptVisual resource={resource} />
+      </div>
       <CardBody>
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-[13px] text-muted-foreground">
@@ -456,6 +703,9 @@ export function PatternCard({ resource }: { resource: PatternResource }) {
   const [expanded, setExpanded] = useState(false)
   return (
     <Card>
+      <div className="px-5 pt-5">
+        <PatternVisual resource={resource} />
+      </div>
       <CardBody>
         <div className="flex items-center justify-between gap-2">
           <p className="truncate text-[13px] text-muted-foreground">{resource.group}</p>
@@ -468,7 +718,6 @@ export function PatternCard({ resource }: { resource: PatternResource }) {
           <p className="-mt-1.5 text-xs text-muted-foreground/80">{resource.originNote}</p>
         )}
         <p className="text-sm leading-relaxed text-muted-foreground">{resource.what}</p>
-        {resource.preview && <LivePreview kind={resource.preview} />}
         <p className="text-[13px] leading-relaxed text-muted-foreground/90">
           <span className="font-medium text-foreground">Where: </span>
           {resource.where}
