@@ -556,6 +556,10 @@ The repository bundles two AI-agent skills in `.claude/skills/`, so any coding a
 
 Use **unslop** when a screen looks AI-generated and needs a full de-slop pass; follow **pro-ui** for component, animation and review work. Claude Code discovers both automatically; other agents can read the `SKILL.md` files directly (see [`AGENTS.md`](AGENTS.md)).
 
+### Design Director Brief — paste your design into any agent
+
+[`DESIGN-DIRECTOR.md`](DESIGN-DIRECTOR.md) is the outbound companion to the "Want a prompt?" flows: a self-contained prompt you paste into any coding agent (Claude Code, Cursor, Codex CLI, Gemini CLI, ...) together with your links — a DESIGN.md (raw file or share URL), GitHub repos, a live site. The agent fetches everything, deep-reads the DESIGN.md against the canonical 11-section outline, checks the repo and its prompts, classifies the product (SaaS, hackathon project, portfolio, ...), runs an anti-generic ("AI slop") audit, and returns a scorecard plus an ordered list of next actions with concrete elements and techniques — ending in a ready-to-paste build prompt.
+
 ## Contributing
 
 Issues and pull requests are welcome. For larger changes, please open an issue first to discuss the approach.
